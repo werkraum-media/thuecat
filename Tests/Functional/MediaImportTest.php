@@ -822,10 +822,7 @@ final class MediaImportTest extends AbstractImportTestCase
 
         $this->assertWarnsWithoutError('An unfetchable image stays a warning.');
 
-        $entries = $this->getSkippedReferenceLogEntries();
-        $this->assertCount(1, $entries);
-        $this->assertIsString($entries[0]['message']);
-        $this->assertStringContainsString('after 3 attempts', $entries[0]['message'], 'The message names how many attempts were made.');
+        $this->assertSingleSkippedReferenceNaming('after 3 attempts', 'The message names how many attempts were made.');
     }
 
     /**

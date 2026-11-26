@@ -1,0 +1,113 @@
+{
+    "@context": {
+        "dcterms": "http://purl.org/dc/terms/",
+        "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+        "schema": "http://schema.org/",
+        "thuecat": "https://thuecat.org/ontology/thuecat/1.0/",
+        "ttgds": "https://thuecat.org/ontology/ttgds/1.0/"
+    },
+    "@graph": [
+        {
+            "@id": "https://thuecat.org/resources/place-with-facts",
+            "@type": [
+                "schema:Thing",
+                "schema:Place",
+                "schema:CivicStructure",
+                "ttgds:OtherInfraStructure"
+            ],
+            "schema:name": [
+                {
+                    "@language": "de",
+                    "@value": "Burgruine am Berg"
+                },
+                {
+                    "@language": "en",
+                    "@value": "Castle ruin on the hill"
+                }
+            ],
+            "rdfs:label": [
+                {
+                    "@language": "de",
+                    "@value": "Burgruine am Berg"
+                },
+                {
+                    "@language": "en",
+                    "@value": "Castle ruin on the hill"
+                }
+            ],
+            "dcterms:title": [
+                {
+                    "@language": "de",
+                    "@value": "Burgruine am Berg"
+                },
+                {
+                    "@language": "en",
+                    "@value": "Castle ruin on the hill"
+                }
+            ],
+            "schema:isAccessibleForFree": {
+                "@type": "schema:Boolean",
+                "@value": "true"
+            },
+            "thuecat:startOfConstruction": {
+                "@language": "de",
+                "@value": "um 1200"
+            },
+            "thuecat:minAge": {
+                "@id": "genid-test-min-age",
+                "@type": [
+                    "schema:Thing",
+                    "schema:Intangible",
+                    "schema:QuantitativeValue",
+                    "schema:StructuredValue"
+                ],
+                "schema:unitCode": {
+                    "@type": "thuecat:Unit",
+                    "@value": "thuecat:ANN"
+                },
+                "schema:value": {
+                    "@type": "schema:Number",
+                    "@value": "6"
+                }
+            },
+            "thuecat:maxElevation": {
+                "@type": "schema:Number",
+                "@value": "840"
+            },
+            "schema:slogan": [
+                {
+                    "@type": "thuecat:ThuSlogan",
+                    "@value": "thuecat:Highlight"
+                },
+                {
+                    "@language": "de",
+                    "@value": "Seit 1890"
+                }
+            ],
+            "schema:typicalAgeRange": [
+                {
+                    "@language": "de",
+                    "@value": "ab 6 Jahren"
+                },
+                {
+                    "@language": "en",
+                    "@value": "from 6 years"
+                },
+                {
+                    "@language": "fr",
+                    "@value": "à partir de 6 ans"
+                }
+            ],
+            "schema:award": [
+                {
+                    "@language": "de",
+                    "@value": "Burg des Jahres 2020"
+                },
+                {
+                    "@language": "de",
+                    "@value": "Wanderziel 2024"
+                }
+            ]
+        }
+    ]
+}

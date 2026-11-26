@@ -171,10 +171,6 @@ final class PlaceTermImportTest extends AbstractImportTestCase
             $this->fetchMmRelatedUidsByRemoteId('tx_thuecat_place', 'https://thuecat.org/resources/place-with-tourist-types', 'terms')
         );
 
-        $skipped = $this->getSkippedReferenceLogEntries();
-        $this->assertCount(1, $skipped);
-        $message = $skipped[0]['message'] ?? null;
-        $this->assertIsString($message);
-        $this->assertStringContainsString('tourist-type-gone', $message);
+        $this->assertSingleSkippedReferenceNaming('tourist-type-gone');
     }
 }

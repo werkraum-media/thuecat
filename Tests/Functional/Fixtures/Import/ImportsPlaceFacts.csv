@@ -1,0 +1,12 @@
+"pages"
+,"uid","pid","title","doktype","is_siteroot"
+,1,0,"Rootpage",1,1
+,10,1,"Storage folder",254,0
+"tx_thuecat_import_configuration"
+,"uid","pid","title","type","storage_pid"
+,1,0,"Place with facts","static",10
+,2,0,"Place naming persons","static",10
+"tx_thuecat_import_configuration_url"
+,"uid","pid","configuration","sorting","url"
+,1,0,1,1,"https://thuecat.org/resources/place-with-facts"
+,2,0,2,1,"https://thuecat.org/resources/place-with-persons"

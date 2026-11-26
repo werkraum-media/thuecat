@@ -93,8 +93,30 @@ class PlaceEntity extends AbstractPlaceEntity
         'thuecat:EbikeChargingStation',
     ];
 
+    // Transient bucket => property. Their targets are persons, kept by name only.
+    public const NAME_FACT_BUCKETS = [
+        'whoWasHere' => 'thuecat:whoWasHere',
+        'architect' => 'thuecat:architect',
+    ];
+
     // Their targets are vocabulary, published as resources rather than as ontology classes.
     protected const TERM_REFERENCE_PROPERTIES = ['schema:touristType'];
+
+    // Dropped silently, each with the reason it is.
+    public const KNOWN_SKIPPED = [
+        'rdfs:label' => 'mirrors schema:name',
+        'dcterms:title' => 'mirrors schema:name',
+        'dcterms:description' => 'mirrors schema:description',
+        'dcterms:identifier' => 'mirrors schema:identifier',
+    ];
+
+    // Read by a column or a child, so their literals are no facts.
+    protected const COLUMN_PROPERTIES = [
+        'schema:name',
+        'schema:description',
+        'schema:additionalProperty',
+        'schema:identifier',
+    ];
 
     // A prefix and a local name: no slashes, so URLs and times stay literals.
     protected const CURIE_PATTERN = '/^[a-z]+:[A-Za-z][A-Za-z0-9_-]*$/';
@@ -254,6 +276,76 @@ class PlaceEntity extends AbstractPlaceEntity
 
         $this->buildAddress($node, $this->remote_id, $language, $translationLanguages);
         $this->recordTerms($node);
+        $this->buildFacts($node, $language, $translationLanguages);
+        foreach (self::NAME_FACT_BUCKETS as $bucket => $property) {
+            $this->recordTransient($bucket, $node[$property] ?? null);
+        }
+    }
+
+    /**
+     * A language-tagged value pairs with the value at the same position in each translation language. A value
+     * without a default-language counterpart has nothing to translate and is dropped.
+     *
+     * @param array<string, mixed> $node
+     * @param array<string, int> $translationLanguages
+     */
+    protected function buildFacts(array $node, string $language, array $translationLanguages): void
+    {
+        $consumed = [
+            ...self::COLUMN_PROPERTIES,
+            ...array_keys(self::KNOWN_SKIPPED),
+            ...self::URLS,
+            ...self::BOOLEANS,
+            ...self::CAPACITIES,
+            ...self::TIMES,
+            ...self::DISTANCES,
+        ];
+        $ordinal = 0;
+        foreach ($node as $property => $values) {
+            if (in_array($property, $consumed, true)) {
+                continue;
+            }
+
+            $taggedByLanguage = [];
+            $translatable = [];
+            foreach ($this->nodesOf($values) as $value) {
+                $literal = $value['schema:value'] ?? $value;
+                if (!is_array($literal) || !is_string($literal['@value'] ?? null)) {
+                    continue;
+                }
+
+                $tag = $literal['@language'] ?? null;
+                if (is_string($tag)) {
+                    $taggedByLanguage[$tag][] = $literal['@value'];
+                    if ($tag !== $language) {
+                        continue;
+                    }
+                } elseif (isset($literal['@type']) && preg_match(self::CURIE_PATTERN, $literal['@value']) === 1) {
+                    continue;
+                }
+
+                $fact = new PlaceFactEntity();
+                $fact->configure(
+                    $this->remote_id,
+                    $ordinal++,
+                    $property,
+                    $literal['@value'],
+                    $this->extractValue($value['schema:unitCode'] ?? null, $language),
+                    is_string($literal['@type'] ?? null) ? $literal['@type'] : ''
+                );
+                if (is_string($tag)) {
+                    $translatable[count($taggedByLanguage[$tag]) - 1] = $fact;
+                }
+
+                $this->children[] = $fact;
+            }
+
+            foreach ($translatable as $position => $fact) {
+                foreach ($translationLanguages as $code => $sysLanguageUid) {
+                    $fact->translate($taggedByLanguage[$code][$position] ?? '', $sysLanguageUid);
+                }
+            }
+        }
     }
 
     /**

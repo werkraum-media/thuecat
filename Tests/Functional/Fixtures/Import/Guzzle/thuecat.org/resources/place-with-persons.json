@@ -1,0 +1,52 @@
+{
+    "@context": {
+        "schema": "http://schema.org/",
+        "thuecat": "https://thuecat.org/ontology/thuecat/1.0/",
+        "ttgds": "https://thuecat.org/ontology/ttgds/1.0/"
+    },
+    "@graph": [
+        {
+            "@id": "https://thuecat.org/resources/place-with-persons",
+            "@type": [
+                "schema:Thing",
+                "schema:Place",
+                "schema:CivicStructure",
+                "ttgds:OtherInfraStructure"
+            ],
+            "schema:name": [
+                {
+                    "@language": "de",
+                    "@value": "Gartenhaus am Fluss"
+                },
+                {
+                    "@language": "en",
+                    "@value": "Garden house by the river"
+                }
+            ],
+            "thuecat:startOfConstruction": {
+                "@language": "de",
+                "@value": "1776"
+            },
+            "thuecat:whoWasHere": [
+                {
+                    "@id": "https://thuecat.org/resources/person-goethe"
+                },
+                {
+                    "@id": "https://thuecat.org/resources/person-gone"
+                },
+                {
+                    "@id": "https://thuecat.org/resources/person-schiller"
+                }
+            ],
+            "thuecat:architect": [
+                {
+                    "@language": "de",
+                    "@value": "unbekannt"
+                },
+                {
+                    "@id": "https://thuecat.org/resources/person-builder"
+                }
+            ]
+        }
+    ]
+}

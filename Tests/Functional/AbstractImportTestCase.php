@@ -628,6 +628,15 @@ abstract class AbstractImportTestCase extends AbstractBackendTestCase
         $this->assertStringContainsString($value, $message);
     }
 
+    protected function assertSingleSkippedReferenceNaming(string $needle, string $message = ''): void
+    {
+        $entries = $this->getSkippedReferenceLogEntries();
+        $this->assertCount(1, $entries);
+        $logged = $entries[0]['message'] ?? null;
+        $this->assertIsString($logged);
+        $this->assertStringContainsString($needle, $logged, $message);
+    }
+
     /**
      * @return list<array<string, mixed>>
      */

@@ -49,6 +49,8 @@ use WerkraumMedia\ThueCat\Import\Parser\Entity\KeywordTermEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\MeetingRoomEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\MeetingVenueEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\ParkingFacilityEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceFactEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Support\CurieExpander;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Support\LocalisedValueReader;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Support\MediaFieldMap;
@@ -173,6 +175,10 @@ class Resolver
         'tx_thuecat_address' => [
             'separator' => AddressEntity::SEPARATOR,
             'field' => 'address_inline',
+        ],
+        PlaceFactEntity::TABLE => [
+            'separator' => PlaceFactEntity::SEPARATOR,
+            'field' => 'facts_inline',
         ],
         'tx_thuecat_parking_facility' => [
             'separator' => ParkingFacilityEntity::INLINE_SEPARATOR,
@@ -2135,6 +2141,11 @@ class Resolver
         string $bucket,
         array $references
     ): void {
+        if ($ownerTable === PlaceEntity::TABLE) {
+            $this->stageNameFacts($payload, $context, $ownerRemoteId, $bucket, $references);
+            return;
+        }
+
         $languages = [$context->language, ...array_keys($context->translationLanguages)];
         $reader = new LocalisedValueReader();
         $names = [];
@@ -2170,6 +2181,46 @@ class Resolver
                 );
             }
         }
+    }
+
+    /**
+     * A name is identified by its property and its reference's position, as the referenced person is no record of
+     * ours. The rows are staged after the payload was keyed, so they are keyed and wired to their place here.
+     *
+     * @param list<string> $references
+     */
+    protected function stageNameFacts(
+        DataHandlerPayload $payload,
+        ResolverContext $context,
+        string $ownerRemoteId,
+        string $bucket,
+        array $references
+    ): void {
+        $property = PlaceEntity::NAME_FACT_BUCKETS[$bucket];
+        $reader = new LocalisedValueReader();
+        foreach ($references as $position => $reference) {
+            $payload->removeTransient(PlaceEntity::TABLE, $ownerRemoteId, $bucket, $reference);
+
+            $node = $this->fetchNamedReference($context, PlaceEntity::TABLE, $ownerRemoteId, $property, $reference);
+            if ($node === null) {
+                continue;
+            }
+
+            $remoteId = $ownerRemoteId . PlaceFactEntity::SEPARATOR . $property . '::' . $position;
+            $payload->addRow(PlaceFactEntity::TABLE, $remoteId, [
+                'remote_id' => $remoteId,
+                'property' => $property,
+                'value' => $reader->read($node['schema:name'] ?? null, $context->language),
+            ]);
+            foreach ($context->translationLanguages as $language => $sysLanguageUid) {
+                $name = $reader->read($node['schema:name'] ?? null, $language);
+                if ($name !== '') {
+                    $payload->addTranslationField(PlaceFactEntity::TABLE, $remoteId, $sysLanguageUid, 'value', $name);
+                }
+            }
+        }
+
+        $this->rekeyRowsAndInjectPid($payload, $context, $context->depthByRemoteId[$ownerRemoteId] ?? 0);
     }
 
     /**
