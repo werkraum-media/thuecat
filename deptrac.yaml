@@ -93,7 +93,7 @@ deptrac:
     - name: Service
       collectors:
         - type: classNameRegex
-          value: '#^WerkraumMedia\\ThueCat\\(Domain\\TimingFormat|Domain\\Model\\TrailSeason)$#'
+          value: '#^WerkraumMedia\\ThueCat\\(Domain\\TimingFormat|Domain\\Model\\(PlaceFacet|TrailSeason))$#'
         - type: classNameRegex
           value: '#^WerkraumMedia\\ThueCat\\(Domain\\DetailRecordKind|Pagination|Typo3Wrapper)\\#'
         - type: classNameRegex

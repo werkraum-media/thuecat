@@ -22,6 +22,7 @@ namespace WerkraumMedia\ThueCat\Tests\Unit\Import\Parser\Entity;
 
 use PHPUnit\Framework\TestCase;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\EntityInterface;
+use WerkraumMedia\ThueCat\Import\Parser\ParserContext;
 
 class AbstractImportTestCase extends TestCase
 {
@@ -43,6 +44,19 @@ class AbstractImportTestCase extends TestCase
         }
 
         return $rows;
+    }
+
+    /**
+     * @param array<string, mixed> $node
+     *
+     * @return array<string, string|int|float>
+     */
+    protected function parsedRow(EntityInterface $entity, array $node, ParserContext $parserContext = new ParserContext(0)): array
+    {
+        $entity->resetPerRecordState();
+        $entity->parse($node, 'de', $parserContext, []);
+
+        return $entity->toArray();
     }
 
     /**
@@ -76,6 +90,18 @@ class AbstractImportTestCase extends TestCase
         }
 
         return null;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected static function quantity(string $value, string $unit): array
+    {
+        return [
+            '@type' => ['schema:QuantitativeValue'],
+            'schema:unitCode' => ['@type' => 'thuecat:Unit', '@value' => $unit],
+            'schema:value' => ['@type' => 'schema:Number', '@value' => $value],
+        ];
     }
 
     /**

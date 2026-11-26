@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace WerkraumMedia\ThueCat\Import\Parser\Entity;
 
+use WerkraumMedia\ThueCat\Import\Parser\Entity\Support\QuantityNormaliser;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\TransientEntity\OfferEntity;
 use WerkraumMedia\ThueCat\Import\Parser\ParserContext;
 
@@ -227,5 +228,44 @@ abstract class AbstractPlaceEntity extends AbstractEntity
             'property' => $property,
             'value' => $value,
         ];
+    }
+
+    /**
+     * @param array<string, mixed> $node
+     */
+    protected function normalisedQuantity(array $node, string $property, ParserContext $parserContext): int
+    {
+        $quantity = $this->nodesOf($node[$property] ?? null)[0] ?? null;
+        if ($quantity === null) {
+            return 0;
+        }
+
+        $normaliser = new QuantityNormaliser();
+        $value = $normaliser->normalise($quantity);
+        if ($value === null) {
+            $this->reportUnmatched($parserContext, $property, $normaliser->unitOf($quantity));
+            return 0;
+        }
+
+        return (int)round($value);
+    }
+
+    /**
+     * URLs keep their colon, which the enum lists strip as a namespace prefix.
+     *
+     * @return list<string>
+     */
+    protected function extractUrls(mixed $value, string $language): array
+    {
+        if (in_array($value, [null, '', []], true)) {
+            return [];
+        }
+
+        $items = is_array($value) && array_is_list($value) ? $value : [$value];
+
+        return array_values(array_filter(array_map(
+            fn (mixed $item): string => $this->extractValue($item, $language),
+            $items
+        )));
     }
 }

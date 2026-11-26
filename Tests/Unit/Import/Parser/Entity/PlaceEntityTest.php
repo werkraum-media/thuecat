@@ -1,0 +1,474 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the TYPO3 CMS extension "thuecat".
+ *
+ * Copyright (C) werkraum-media <https://werkraum-media.de/>
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the Free
+ * Software Foundation; either version 2 of the License, or (at your option)
+ * any later version.
+ *
+ * For the full license text, see the LICENSE file distributed with this
+ * extension.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+namespace WerkraumMedia\ThueCat\Tests\Unit\Import\Parser\Entity;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
+use PHPUnit\Framework\Attributes\Test;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\ChargingPointEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceEntity;
+use WerkraumMedia\ThueCat\Import\Parser\ParserContext;
+
+final class PlaceEntityTest extends AbstractImportTestCase
+{
+    private const array POINT_OF_INTEREST = ['@id' => 'test:place', '@type' => ['schema:Place', 'ttgds:PointOfInterest']];
+
+    private const array LODGING = ['@id' => 'test:place', '@type' => ['schema:Place', 'ttgds:FoodEstablishmentLodgingBusiness']];
+
+    private const array CHARGING_STATION = [
+        '@id' => 'test:place-station',
+        '@type' => ['schema:Place', 'thuecat:ElectricCarChargingStation', 'ttgds:OtherInfraStructure'],
+        'schema:additionalProperty' => [
+            [
+                'schema:name' => ['@language' => 'de', '@value' => 'In Betrieb'],
+                'schema:value' => ['@type' => 'schema:Boolean', '@value' => 'true'],
+            ],
+            [
+                'schema:name' => ['@language' => 'de', '@value' => 'Anzahl Ladepunkte'],
+                'schema:value' => ['@type' => 'schema:Integer', '@value' => '2'],
+            ],
+            [
+                'schema:name' => ['@language' => 'de', '@value' => 'Nennleistung Ladeeinrichtung [kW]'],
+                'schema:unitCode' => ['@type' => 'xsd:string', '@value' => 'KWT'],
+                'schema:value' => ['@type' => 'schema:Float', '@value' => '22.5'],
+            ],
+            [
+                'schema:name' => ['@language' => 'de', '@value' => 'Inbetriebnahmedatum'],
+                'schema:value' => ['@type' => 'schema:Date', '@value' => '2020-08-10'],
+            ],
+            [
+                'schema:name' => ['@language' => 'de', '@value' => 'Stecker'],
+                'schema:value' => [
+                    [
+                        'schema:additionalProperty' => [
+                            [
+                                'schema:name' => ['@language' => 'de', '@value' => 'Steckertyp'],
+                                'schema:value' => ['@language' => 'de', '@value' => 'AC Typ 2 Steckdose'],
+                            ],
+                            [
+                                'schema:name' => ['@language' => 'de', '@value' => 'Nennleistung Stecker'],
+                                'schema:unitCode' => ['@type' => 'xsd:string', '@value' => 'KWT'],
+                                'schema:value' => ['@type' => 'schema:Float', '@value' => '11'],
+                            ],
+                            [
+                                'schema:name' => ['@language' => 'de', '@value' => 'EVSE-ID'],
+                                'schema:value' => ['@language' => 'de', '@value' => 'DE*TST*E0001'],
+                            ],
+                            [
+                                'schema:name' => ['@language' => 'de', '@value' => 'Public Key'],
+                                'schema:value' => ['@language' => 'de', '@value' => 'test-public-key'],
+                            ],
+                        ],
+                    ],
+                    [
+                        'schema:additionalProperty' => [
+                            [
+                                'schema:name' => ['@language' => 'de', '@value' => 'Steckertyp'],
+                                'schema:value' => ['@language' => 'de', '@value' => 'DC Kupplung Combo'],
+                            ],
+                            [
+                                'schema:name' => ['@language' => 'de', '@value' => 'Nennleistung Stecker'],
+                                'schema:unitCode' => ['@type' => 'xsd:string', '@value' => 'KWT'],
+                                'schema:value' => ['@type' => 'schema:Float', '@value' => '50'],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ],
+        'schema:identifier' => [
+            [
+                'schema:name' => ['@type' => 'xsd:string', '@value' => 'thirdparty_source'],
+                'schema:value' => ['@type' => 'xsd:string', '@value' => 'Test Source'],
+            ],
+            [
+                'schema:name' => ['@type' => 'xsd:string', '@value' => 'thirdparty_reference_id'],
+                'schema:value' => ['@type' => 'xsd:string', '@value' => 'test-reference-1'],
+            ],
+        ],
+    ];
+
+    // A node without schema:Place is still claimed by its top-level class.
+    #[Test]
+    public function claimsEveryPlaceTopLevelClassAndThePlaceFallback(): void
+    {
+        $this->assertSame([
+            'ttgds:PointOfInterest',
+            'ttgds:OtherInfraStructure',
+            'ttgds:FoodEstablishmentLodgingBusiness',
+            'schema:Place',
+        ], new PlaceEntity()->handlesTypes());
+    }
+
+    #[Test]
+    public function writesIdentityTitleAndDescription(): void
+    {
+        $row = $this->parsedRow(new PlaceEntity(), [
+            '@id' => 'test:place-museum',
+            '@type' => ['schema:Place', 'schema:Museum', 'ttgds:PointOfInterest'],
+            'schema:name' => ['@language' => 'de', '@value' => 'Museum'],
+            'schema:description' => ['@language' => 'de', '@value' => 'Ein Museum.'],
+        ]);
+
+        $this->assertSame('test:place-museum', $row['remote_id']);
+        $this->assertSame('Museum', $row['title']);
+        $this->assertSame('Ein Museum.', $row['description']);
+    }
+
+    // Upstream sends an area's outline as a second geo node without coordinates.
+    #[Test]
+    public function writesGeoFromTheCoordinatesNodeAndIgnoresTheShape(): void
+    {
+        $row = $this->parsedRow(new PlaceEntity(), [
+            '@id' => 'test:place-castle',
+            '@type' => ['schema:Place', 'ttgds:PointOfInterest'],
+            'schema:geo' => [
+                [
+                    '@type' => ['schema:GeoShape'],
+                    'schema:polygon' => ['@type' => 'xsd:string', '@value' => '50.6415, 11.9237;\n50.6416, 11.9230'],
+                ],
+                [
+                    '@type' => ['schema:GeoCoordinates'],
+                    'schema:latitude' => ['@type' => 'schema:Number', '@value' => '50.64156958353935'],
+                    'schema:longitude' => ['@type' => 'schema:Number', '@value' => '11.92372560797794'],
+                    'schema:elevation' => ['@type' => 'schema:Number', '@value' => '312'],
+                ],
+            ],
+        ]);
+
+        $this->assertSame('50.64156958353935', $row['latitude']);
+        $this->assertSame('11.92372560797794', $row['longitude']);
+        $this->assertSame('312', $row['elevation']);
+    }
+
+    #[Test]
+    public function writesGeoFromASingleCoordinatesNode(): void
+    {
+        $row = $this->parsedRow(new PlaceEntity(), [
+            '@id' => 'test:place-square',
+            '@type' => ['schema:Place', 'ttgds:OtherInfraStructure'],
+            'schema:geo' => [
+                '@type' => ['schema:GeoCoordinates'],
+                'schema:latitude' => ['@type' => 'schema:Number', '@value' => '50.978'],
+                'schema:longitude' => ['@type' => 'schema:Number', '@value' => '11.029'],
+            ],
+        ]);
+
+        $this->assertSame('50.978', $row['latitude']);
+        $this->assertSame('11.029', $row['longitude']);
+        $this->assertArrayNotHasKey('elevation', $row);
+    }
+
+    // Restaurants also carry schema:TouristAttraction, which signals no facet.
+    #[Test]
+    public function writesTheFacetsOfItsTypes(): void
+    {
+        $row = $this->parsedRow(new PlaceEntity(), [
+            '@id' => 'test:place-restaurant',
+            '@type' => [
+                'schema:Thing',
+                'schema:Place',
+                'schema:TouristAttraction',
+                'schema:FoodEstablishment',
+                'schema:Restaurant',
+                'ttgds:FoodEstablishmentLodgingBusiness',
+            ],
+        ]);
+
+        $this->assertSame(2, $row['facets']);
+    }
+
+    // Reconciliation resets a column no longer written, so a place without facets writes none.
+    #[Test]
+    public function writesNoFacetsForAPlaceWithoutSignal(): void
+    {
+        $row = $this->parsedRow(new PlaceEntity(), [
+            '@id' => 'test:place-playground',
+            '@type' => ['schema:Thing', 'schema:Place', 'schema:Playground', 'ttgds:OtherInfraStructure'],
+        ]);
+
+        $this->assertArrayNotHasKey('facets', $row);
+    }
+
+    #[Test]
+    public function writesEveryDeliveredUrlOfAProperty(): void
+    {
+        $row = $this->parsedRow(new PlaceEntity(), [
+            '@id' => 'test:place-cinema',
+            '@type' => ['schema:Place', 'ttgds:PointOfInterest'],
+            'schema:url' => [
+                ['@type' => 'schema:URL', '@value' => 'https://example.com/cinema'],
+                ['@type' => 'schema:URL', '@value' => 'https://example.com/events'],
+            ],
+            'schema:hasMap' => ['@type' => 'schema:URL', '@value' => 'https://example.com/map'],
+            'schema:tourBookingPage' => ['@type' => 'schema:URL', '@value' => 'https://example.com/booking'],
+        ]);
+
+        $this->assertSame("https://example.com/cinema\nhttps://example.com/events", $row['url']);
+        $this->assertSame('https://example.com/map', $row['has_map']);
+        $this->assertSame('https://example.com/booking', $row['tour_booking_page']);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function booleans(): iterable
+    {
+        yield 'smoking' => ['smoking_allowed', 'schema:smokingAllowed'];
+        yield 'pets' => ['pets_allowed', 'schema:petsAllowed'];
+        yield 'free entry' => ['is_accessible_for_free', 'schema:isAccessibleForFree'];
+        yield 'public access' => ['public_access', 'schema:publicAccess'];
+        yield 'ruin' => ['is_ruin', 'thuecat:isRuin'];
+        yield 'open-air museum' => ['open_air_museum', 'thuecat:openAirMuseum'];
+        yield 'bookable' => ['bookable', 'thuecat:bookable'];
+        yield 'drive-through' => ['has_drive_through_service', 'schema:hasDriveThroughService'];
+        yield 'beer garden' => ['beer_garden', 'thuecat:beerGarden'];
+        yield 'catering' => ['catering', 'thuecat:catering'];
+        yield 'delivery' => ['delivery_service', 'thuecat:deliveryService'];
+        yield 'hot cuisine' => ['hot_cuisine_throughout', 'thuecat:hotCuisineThroughout'];
+        yield 'late kitchen' => ['late_kitchen', 'thuecat:lateKitchen'];
+        yield 'self service' => ['self_service', 'thuecat:selfService'];
+        yield 'take away' => ['take_away', 'thuecat:takeAway'];
+        yield 'reservations' => ['accepts_reservations', 'schema:acceptsReservations'];
+    }
+
+    // The column is tri-state: "false" is a statement, an empty value means upstream said nothing.
+    #[Test]
+    #[DataProvider('booleans')]
+    public function keepsFalseAndAbsentApart(string $field, string $property): void
+    {
+        $this->assertSame('true', $this->parsedRow(new PlaceEntity(), [
+            ...self::POINT_OF_INTEREST,
+            $property => ['@type' => 'schema:Boolean', '@value' => 'true'],
+        ])[$field]);
+        $this->assertSame('false', $this->parsedRow(new PlaceEntity(), [
+            ...self::POINT_OF_INTEREST,
+            $property => ['@type' => 'schema:Boolean', '@value' => 'false'],
+        ])[$field]);
+        $this->assertArrayNotHasKey($field, $this->parsedRow(new PlaceEntity(), self::POINT_OF_INTEREST));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function capacities(): iterable
+    {
+        yield 'attendees' => ['maximum_attendee_capacity', 'schema:maximumAttendeeCapacity'];
+        yield 'rooms' => ['number_of_rooms', 'schema:numberOfRooms'];
+        yield 'single rooms' => ['single_rooms', 'thuecat:singleRoomsInHouse'];
+        yield 'double rooms' => ['double_rooms', 'thuecat:doubleRoomsInHouse'];
+        yield 'twin rooms' => ['twin_rooms', 'thuecat:twinRoomsInHouse'];
+        yield 'three-bed rooms' => ['three_bed_rooms', 'thuecat:threeRoomsInHouse'];
+        yield 'suites' => ['suites', 'thuecat:suitenInHouse'];
+        yield 'seats inside' => ['seats_inside', 'thuecat:seatsInside'];
+        yield 'seats outside' => ['seats_outside', 'thuecat:seatsOutside'];
+        yield 'pitches for tents' => ['pitches_tents', 'thuecat:numberOfPitchesTents'];
+        yield 'pitches for motorhomes' => ['pitches_motorhomes', 'thuecat:numberOfPitchesMotorhomes'];
+        yield 'pitches for caravans or motorhomes' => [
+            'pitches_caravans_or_motorhomes',
+            'thuecat:numberOfPitchesCaravansOrMotorhomes',
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('capacities')]
+    public function writesACapacity(string $field, string $property): void
+    {
+        $row = $this->parsedRow(new PlaceEntity(), [
+            ...self::LODGING,
+            $property => ['@type' => 'schema:Number', '@value' => '31'],
+        ]);
+
+        $this->assertSame(31, $row[$field]);
+    }
+
+    // The column holds one number; the first of several delivered counts is kept.
+    #[Test]
+    public function writesTheFirstOfSeveralCapacities(): void
+    {
+        $row = $this->parsedRow(new PlaceEntity(), [
+            ...self::LODGING,
+            'thuecat:seatsInside' => [
+                ['@type' => 'schema:Number', '@value' => '60'],
+                ['@type' => 'schema:Number', '@value' => '150'],
+            ],
+        ]);
+
+        $this->assertSame(60, $row['seats_inside']);
+    }
+
+    #[Test]
+    public function writesACapacityDeliveredAsQuantitativeValue(): void
+    {
+        $row = $this->parsedRow(new PlaceEntity(), [
+            ...self::LODGING,
+            'schema:numberOfRooms' => [
+                '@type' => ['schema:QuantitativeValue'],
+                'schema:value' => ['@type' => 'schema:Number', '@value' => '31'],
+            ],
+        ]);
+
+        $this->assertSame(31, $row['number_of_rooms']);
+    }
+
+    #[Test]
+    public function writesCheckInAndCheckOutTime(): void
+    {
+        $row = $this->parsedRow(new PlaceEntity(), [
+            ...self::LODGING,
+            'schema:checkinTime' => ['@type' => 'schema:Time', '@value' => '15:00:00'],
+            'schema:checkoutTime' => ['@type' => 'schema:Time', '@value' => '11:00:00'],
+        ]);
+
+        $this->assertSame('15:00:00', $row['checkin_time']);
+        $this->assertSame('11:00:00', $row['checkout_time']);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function distances(): iterable
+    {
+        yield 'city centre' => ['distance_city_center', 'thuecat:distanceCityCenter'];
+        yield 'freeway' => ['distance_freeway', 'thuecat:distanceFreeway'];
+        yield 'ICE station' => ['distance_ice_station', 'thuecat:distanceICECStation'];
+        yield 'airport' => ['distance_airport', 'thuecat:distanceAirport'];
+        yield 'fair' => ['distance_fair', 'thuecat:distanceFair'];
+    }
+
+    #[Test]
+    #[DataProvider('distances')]
+    public function writesADistanceInMetres(string $field, string $property): void
+    {
+        $this->assertSame(4500, $this->parsedRow(new PlaceEntity(), [
+            ...self::POINT_OF_INTEREST,
+            $property => $this->quantity('4.5', 'thuecat:KTM'),
+        ])[$field]);
+        $this->assertSame(100, $this->parsedRow(new PlaceEntity(), [
+            ...self::POINT_OF_INTEREST,
+            $property => $this->quantity('100', 'thuecat:MTR'),
+        ])[$field]);
+    }
+
+    #[Test]
+    public function reportsADistanceInAnUnknownUnitAndStoresNothing(): void
+    {
+        $parserContext = new ParserContext(0);
+        $row = $this->parsedRow(new PlaceEntity(), [
+            ...self::POINT_OF_INTEREST,
+            'thuecat:distanceAirport' => $this->quantity('3', 'test:Mile'),
+        ], $parserContext);
+
+        $this->assertArrayNotHasKey('distance_airport', $row);
+        $this->assertSame([[
+            'table' => 'tx_thuecat_place',
+            'remoteId' => 'test:place',
+            'property' => 'thuecat:distanceAirport',
+            'value' => 'test:Mile',
+        ]], $parserContext->unmatchedValues);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function chargingStationTypes(): iterable
+    {
+        yield 'electric car' => ['thuecat:ElectricCarChargingStation'];
+        yield 'e-bike' => ['thuecat:EbikeChargingStation'];
+    }
+
+    #[Test]
+    #[DataProvider('chargingStationTypes')]
+    public function chargingStationWritesItsAdditionalPropertiesAndThirdPartyIdentifier(string $type): void
+    {
+        $node = self::CHARGING_STATION;
+        $node['@type'] = ['schema:Place', $type, 'ttgds:OtherInfraStructure'];
+
+        $row = $this->parsedRow(new PlaceEntity(), $node);
+
+        $this->assertSame('true', $row['charging_in_operation']);
+        $this->assertSame(2, $row['number_of_charging_points']);
+        $this->assertSame('22.5', $row['charging_rated_power']);
+        $this->assertSame('2020-08-10', $row['charging_commissioning_date']);
+        $this->assertSame('Test Source', $row['third_party_source']);
+        $this->assertSame('test-reference-1', $row['third_party_id']);
+    }
+
+    #[Test]
+    public function chargingStationWritesAChargingPointPerPlug(): void
+    {
+        $entity = new PlaceEntity();
+        $this->parsedRow($entity, self::CHARGING_STATION);
+
+        $this->assertSame([
+            [
+                'remote_id' => 'test:place-station::plug::0',
+                'plug_type' => 'AC Typ 2 Steckdose',
+                'power' => '11',
+                'evse_id' => 'DE*TST*E0001',
+                'public_key' => 'test-public-key',
+            ],
+            [
+                'remote_id' => 'test:place-station::plug::1',
+                'plug_type' => 'DC Kupplung Combo',
+                'power' => '50',
+            ],
+        ], $this->childRowsOf($entity, ChargingPointEntity::TABLE));
+    }
+
+    #[Test]
+    public function chargingStationWritesASinglePlug(): void
+    {
+        $node = self::CHARGING_STATION;
+        $node['schema:additionalProperty'][4]['schema:value'] = $node['schema:additionalProperty'][4]['schema:value'][1];
+
+        $entity = new PlaceEntity();
+        $this->parsedRow($entity, $node);
+
+        $this->assertSame(
+            ['test:place-station::plug::0'],
+            array_column($this->childRowsOf($entity, ChargingPointEntity::TABLE), 'remote_id')
+        );
+    }
+
+    #[Test]
+    public function additionalPropertyOfAnotherPlaceIsNotStored(): void
+    {
+        $node = self::CHARGING_STATION;
+        $node['@type'] = ['schema:Place', 'schema:ParkingFacility', 'ttgds:OtherInfraStructure'];
+
+        $entity = new PlaceEntity();
+        $row = $this->parsedRow($entity, $node);
+
+        foreach (['charging_in_operation', 'number_of_charging_points', 'charging_rated_power', 'charging_commissioning_date', 'third_party_source', 'third_party_id'] as $field) {
+            $this->assertArrayNotHasKey($field, $row);
+        }
+
+        $this->assertSame([], $this->childRowsOf($entity, ChargingPointEntity::TABLE));
+    }
+
+    #[Test]
+    #[DoesNotPerformAssertions]
+    public function additionalPropertyOfAnotherPlaceIsReportedAsUnmapped(): void
+    {
+        $this->markTestSkipped('The unmappedProperty log entry arrives with 9.2; 9.3 writes this assertion and un-skips it.');
+    }
+}
