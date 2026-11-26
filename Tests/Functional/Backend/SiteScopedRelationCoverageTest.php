@@ -38,6 +38,9 @@ final class SiteScopedRelationCoverageTest extends AbstractBackendTestCase
             'tx_events_domain_model_location' => [
                 'children',
             ],
+            'tx_thuecat_accommodation_unit' => [
+                'amenities',
+            ],
             'tx_thuecat_meeting_room' => [
                 'contained_rooms',
                 'managed_by',
@@ -51,6 +54,12 @@ final class SiteScopedRelationCoverageTest extends AbstractBackendTestCase
                 'contained_in_trail',
                 'managed_by',
                 'town',
+            ],
+            'tx_thuecat_parking_space' => [
+                'vehicle_type',
+            ],
+            'tx_thuecat_place' => [
+                'terms',
             ],
             'tx_thuecat_tourist_attraction' => [
                 'contained_in_attraction',

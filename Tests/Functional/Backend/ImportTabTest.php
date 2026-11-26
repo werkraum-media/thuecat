@@ -179,12 +179,8 @@ final class ImportTabTest extends AbstractFunctionalTestCase
     {
         $importFields = array_values(array_diff(array_merge(...array_values($importPalettes)), ['--linebreak--']));
 
-        $columns = $this->getTcaOfTable($table)['columns'] ?? null;
-        $this->assertIsArray($columns);
-
         foreach ($importFields as $field) {
-            $column = $columns[$field] ?? null;
-            $this->assertIsArray($column, $table . '.' . $field);
+            $column = $this->getTcaOfColumn($table, $field);
             $config = $column['config'] ?? null;
             $this->assertIsArray($config, $table . '.' . $field);
             $this->assertTrue($config['readOnly'] ?? false, $table . '.' . $field);
@@ -206,15 +202,10 @@ final class ImportTabTest extends AbstractFunctionalTestCase
     #[DataProvider('eventsTables')]
     public function originColumnsOfEventsTablesKeepTheirEventsDefinition(string $table): void
     {
-        $columns = $this->getTcaOfTable($table)['columns'] ?? null;
-        $this->assertIsArray($columns);
-
         foreach (['origin_configuration_uid', 'origin_configuration_title', 'origin_sync_id'] as $field) {
-            $column = $columns[$field] ?? null;
-            $this->assertIsArray($column, $table . '.' . $field);
             $this->assertSame(
                 'LLL:EXT:events/Resources/Private/Language/locallang_db.xlf:origin.' . $field,
-                $column['label'] ?? null,
+                $this->getTcaOfColumn($table, $field)['label'] ?? null,
                 $table . '.' . $field
             );
         }
@@ -223,14 +214,9 @@ final class ImportTabTest extends AbstractFunctionalTestCase
     #[Test]
     public function theLastImportingConfigurationOfAnEventIsDescribed(): void
     {
-        $columns = $this->getTcaOfTable('tx_events_domain_model_event')['columns'] ?? null;
-        $this->assertIsArray($columns);
-        $column = $columns['thuecat_import_configuration'] ?? null;
-        $this->assertIsArray($column);
-
         $this->assertSame(
             'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_events_domain_model_event.thuecat_import_configuration.description',
-            $column['description'] ?? null
+            $this->getTcaOfColumn('tx_events_domain_model_event', 'thuecat_import_configuration')['description'] ?? null
         );
     }
 }

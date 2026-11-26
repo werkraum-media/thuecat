@@ -66,6 +66,474 @@
             <trans-unit id="tx_thuecat_place.hosts_events" xml:space="preserve">
                 <source>Hosts events</source>
             </trans-unit>
+            <trans-unit id="tx_thuecat_place.slug" xml:space="preserve">
+                <source>URL segment</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.facets" xml:space="preserve">
+                <source>Facets</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.facets.tourist_attraction" xml:space="preserve">
+                <source>Tourist attraction</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.facets.gastronomy" xml:space="preserve">
+                <source>Gastronomy</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.facets.lodging" xml:space="preserve">
+                <source>Lodging</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.facets.shopping" xml:space="preserve">
+                <source>Shopping</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.facets.meeting_venue" xml:space="preserve">
+                <source>Meeting venue</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.palette.geo" xml:space="preserve">
+                <source>Geo position</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.latitude" xml:space="preserve">
+                <source>Latitude</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.longitude" xml:space="preserve">
+                <source>Longitude</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.elevation" xml:space="preserve">
+                <source>Elevation</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.url" xml:space="preserve">
+                <source>URL</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.has_map" xml:space="preserve">
+                <source>Map</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.tour_booking_page" xml:space="preserve">
+                <source>Tour booking page</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.checkin_time" xml:space="preserve">
+                <source>Check-in time</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.checkout_time" xml:space="preserve">
+                <source>Check-out time</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.third_party_source" xml:space="preserve">
+                <source>Third-party source</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.third_party_id" xml:space="preserve">
+                <source>Third-party reference ID</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.boolean.true" xml:space="preserve">
+                <source>Yes</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.boolean.false" xml:space="preserve">
+                <source>No</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.smoking_allowed" xml:space="preserve">
+                <source>Smoking allowed</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.pets_allowed" xml:space="preserve">
+                <source>Pets allowed</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.is_accessible_for_free" xml:space="preserve">
+                <source>Free entry</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.public_access" xml:space="preserve">
+                <source>Public access</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.is_ruin" xml:space="preserve">
+                <source>Ruin</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.open_air_museum" xml:space="preserve">
+                <source>Open-air museum</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.bookable" xml:space="preserve">
+                <source>Bookable</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.has_drive_through_service" xml:space="preserve">
+                <source>Drive-through service</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.beer_garden" xml:space="preserve">
+                <source>Beer garden</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.catering" xml:space="preserve">
+                <source>Catering</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.delivery_service" xml:space="preserve">
+                <source>Delivery service</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.hot_cuisine_throughout" xml:space="preserve">
+                <source>Hot cuisine throughout the day</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.late_kitchen" xml:space="preserve">
+                <source>Late kitchen</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.self_service" xml:space="preserve">
+                <source>Self-service</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.take_away" xml:space="preserve">
+                <source>Take away</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.accepts_reservations" xml:space="preserve">
+                <source>Accepts reservations</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.charging_in_operation" xml:space="preserve">
+                <source>Charging station in operation</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.maximum_attendee_capacity" xml:space="preserve">
+                <source>Maximum attendee capacity</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.number_of_rooms" xml:space="preserve">
+                <source>Number of rooms</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.single_rooms" xml:space="preserve">
+                <source>Single rooms</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.double_rooms" xml:space="preserve">
+                <source>Double rooms</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.twin_rooms" xml:space="preserve">
+                <source>Twin rooms</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.three_bed_rooms" xml:space="preserve">
+                <source>Three-bed rooms</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.suites" xml:space="preserve">
+                <source>Suites</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.seats_inside" xml:space="preserve">
+                <source>Seats inside</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.seats_outside" xml:space="preserve">
+                <source>Seats outside</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.pitches_tents" xml:space="preserve">
+                <source>Pitches for tents</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.pitches_motorhomes" xml:space="preserve">
+                <source>Pitches for motorhomes</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.pitches_caravans_or_motorhomes" xml:space="preserve">
+                <source>Pitches for caravans or motorhomes</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.distance_city_center" xml:space="preserve">
+                <source>Distance to city centre (m)</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.distance_freeway" xml:space="preserve">
+                <source>Distance to freeway (m)</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.distance_ice_station" xml:space="preserve">
+                <source>Distance to ICE station (m)</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.distance_airport" xml:space="preserve">
+                <source>Distance to airport (m)</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.distance_fair" xml:space="preserve">
+                <source>Distance to fair (m)</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.number_of_charging_points" xml:space="preserve">
+                <source>Number of charging points</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.charging_rated_power" xml:space="preserve">
+                <source>Rated power (kW)</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.charging_commissioning_date" xml:space="preserve">
+                <source>Commissioning date</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.terms" xml:space="preserve">
+                <source>Properties</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.main_image" xml:space="preserve">
+                <source>Main image</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.media_files" xml:space="preserve">
+                <source>Images</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.editorial_images" xml:space="preserve">
+                <source>Editorial images</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.categories" xml:space="preserve">
+                <source>Categories</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.keywords" xml:space="preserve">
+                <source>Keywords</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.opening_hours_inline" xml:space="preserve">
+                <source>Opening hours</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.special_opening_hours_inline" xml:space="preserve">
+                <source>Special opening hours</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.public_transport_distances_inline" xml:space="preserve">
+                <source>Distances to public transport</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.offers_inline" xml:space="preserve">
+                <source>Offers</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.parking_inline" xml:space="preserve">
+                <source>Parking facilities</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.parking_spaces_inline" xml:space="preserve">
+                <source>Parking spaces</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.accommodation_units_inline" xml:space="preserve">
+                <source>Accommodation units</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.charging_points_inline" xml:space="preserve">
+                <source>Charging points</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.certifications_inline" xml:space="preserve">
+                <source>Certifications</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.additional_descriptions_inline" xml:space="preserve">
+                <source>Additional descriptions</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.facts_inline" xml:space="preserve">
+                <source>Facts</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.tab.details" xml:space="preserve">
+                <source>Details</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.tab.gastronomy" xml:space="preserve">
+                <source>Gastronomy</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.tab.lodging" xml:space="preserve">
+                <source>Lodging</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.tab.mobility" xml:space="preserve">
+                <source>Parking and charging</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.tab.editorial_additions" xml:space="preserve">
+                <source>Editorial additions</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_vocabulary_term" xml:space="preserve">
+                <source>Vocabulary term</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_vocabulary_term.remote_id" xml:space="preserve">
+                <source>Remote ID</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_vocabulary_term.title" xml:space="preserve">
+                <source>Title</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place_fact" xml:space="preserve">
+                <source>Fact</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place_fact.remote_id" xml:space="preserve">
+                <source>Remote ID</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place_fact.property" xml:space="preserve">
+                <source>Property</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place_fact.value" xml:space="preserve">
+                <source>Value</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place_fact.value_number" xml:space="preserve">
+                <source>Number</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place_fact.unit" xml:space="preserve">
+                <source>Unit</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place_fact.datatype" xml:space="preserve">
+                <source>Datatype</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_public_transport_distance" xml:space="preserve">
+                <source>Distance to public transport</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_public_transport_distance.remote_id" xml:space="preserve">
+                <source>Remote ID</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_public_transport_distance.means_of_transport" xml:space="preserve">
+                <source>Means of transport</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_public_transport_distance.distance" xml:space="preserve">
+                <source>Distance</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_public_transport_distance.unit_code" xml:space="preserve">
+                <source>Unit</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_offer" xml:space="preserve">
+                <source>Offer</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_offer.remote_id" xml:space="preserve">
+                <source>Remote ID</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_offer.title" xml:space="preserve">
+                <source>Title</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_offer.description" xml:space="preserve">
+                <source>Description</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_offer.offer_type" xml:space="preserve">
+                <source>Offer type</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_offer.availability" xml:space="preserve">
+                <source>Availability</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_offer.url" xml:space="preserve">
+                <source>URL</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_offer.price_specifications_inline" xml:space="preserve">
+                <source>Prices</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_price_specification" xml:space="preserve">
+                <source>Price</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_price_specification.remote_id" xml:space="preserve">
+                <source>Remote ID</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_price_specification.title" xml:space="preserve">
+                <source>Title</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_price_specification.description" xml:space="preserve">
+                <source>Description</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_price_specification.price" xml:space="preserve">
+                <source>Price</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_price_specification.currency" xml:space="preserve">
+                <source>Currency</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_price_specification.calculation_rule" xml:space="preserve">
+                <source>Calculation rule</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_price_specification.price_type" xml:space="preserve">
+                <source>Price type</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_price_specification.valid_from" xml:space="preserve">
+                <source>Valid from</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_price_specification.valid_through" xml:space="preserve">
+                <source>Valid through</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_parking" xml:space="preserve">
+                <source>Parking facility</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_parking.remote_id" xml:space="preserve">
+                <source>Remote ID</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_parking.title" xml:space="preserve">
+                <source>Title</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_parking.description" xml:space="preserve">
+                <source>Description</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_parking.entry_height" xml:space="preserve">
+                <source>Entry height (m)</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_parking.opening_hours_inline" xml:space="preserve">
+                <source>Opening hours</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_parking.special_opening_hours_inline" xml:space="preserve">
+                <source>Special opening hours</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_parking.parking_spaces_inline" xml:space="preserve">
+                <source>Parking spaces</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_parking_space" xml:space="preserve">
+                <source>Parking space</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_parking_space.remote_id" xml:space="preserve">
+                <source>Remote ID</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_parking_space.spaces" xml:space="preserve">
+                <source>Spaces</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_parking_space.vehicle_type" xml:space="preserve">
+                <source>Vehicle type</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_charging_point" xml:space="preserve">
+                <source>Charging point</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_charging_point.remote_id" xml:space="preserve">
+                <source>Remote ID</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_charging_point.plug_type" xml:space="preserve">
+                <source>Plug type</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_charging_point.power" xml:space="preserve">
+                <source>Power (kW)</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_charging_point.evse_id" xml:space="preserve">
+                <source>EVSE ID</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_charging_point.public_key" xml:space="preserve">
+                <source>Public key</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_accommodation_unit" xml:space="preserve">
+                <source>Accommodation unit</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_accommodation_unit.remote_id" xml:space="preserve">
+                <source>Remote ID</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_accommodation_unit.title" xml:space="preserve">
+                <source>Title</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_accommodation_unit.description" xml:space="preserve">
+                <source>Description</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_accommodation_unit.number_of_rooms" xml:space="preserve">
+                <source>Number of rooms</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_accommodation_unit.number_of_bedrooms" xml:space="preserve">
+                <source>Number of bedrooms</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_accommodation_unit.floor_size" xml:space="preserve">
+                <source>Floor size</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_accommodation_unit.floor_level" xml:space="preserve">
+                <source>Floor level</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_accommodation_unit.bookable" xml:space="preserve">
+                <source>Bookable</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_accommodation_unit.pets_allowed" xml:space="preserve">
+                <source>Pets allowed</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_accommodation_unit.boolean.true" xml:space="preserve">
+                <source>Yes</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_accommodation_unit.boolean.false" xml:space="preserve">
+                <source>No</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_accommodation_unit.amenities" xml:space="preserve">
+                <source>Amenities</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_certification" xml:space="preserve">
+                <source>Certification</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_certification.remote_id" xml:space="preserve">
+                <source>Remote ID</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_certification.title" xml:space="preserve">
+                <source>Title</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_certification.description" xml:space="preserve">
+                <source>Description</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_certification.url" xml:space="preserve">
+                <source>URL</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_certification.identifier" xml:space="preserve">
+                <source>Identifier</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_certification.valid_from" xml:space="preserve">
+                <source>Valid from</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_certification.expires" xml:space="preserve">
+                <source>Expires</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_certification.audit_date" xml:space="preserve">
+                <source>Audit date</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_additional_description" xml:space="preserve">
+                <source>Additional description</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_additional_description.remote_id" xml:space="preserve">
+                <source>Remote ID</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_additional_description.description_type" xml:space="preserve">
+                <source>Type</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_additional_description.text" xml:space="preserve">
+                <source>Text</source>
+            </trans-unit>
 
             <trans-unit id="tx_thuecat_tourist_information" xml:space="preserve">
                 <source>Tourist Information</source>

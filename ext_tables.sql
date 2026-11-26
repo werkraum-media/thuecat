@@ -61,6 +61,39 @@ CREATE TABLE tx_thuecat_parking_facility (
     distance_to_public_transport text,
 );
 
+CREATE TABLE tx_thuecat_place (
+    url text,
+    has_map text,
+    tour_booking_page text,
+);
+
+-- fieldname holds the property CURIE; one term may be related under several properties of one place.
+CREATE TABLE tx_thuecat_place_term_mm (
+    uid_local int(10) unsigned DEFAULT '0' NOT NULL,
+    uid_foreign int(10) unsigned DEFAULT '0' NOT NULL,
+    fieldname varchar(255) DEFAULT '' NOT NULL,
+    sorting int(10) unsigned DEFAULT '0' NOT NULL,
+    sorting_foreign int(10) unsigned DEFAULT '0' NOT NULL,
+
+    PRIMARY KEY (uid_local, uid_foreign, fieldname),
+    KEY uid_local (uid_local),
+    KEY uid_foreign (uid_foreign)
+);
+
+CREATE TABLE tx_thuecat_vocabulary_term (
+    remote_id varchar(255) DEFAULT '' NOT NULL,
+
+    KEY remote_id (remote_id, pid)
+);
+
+CREATE TABLE tx_thuecat_offer (
+    url text,
+);
+
+CREATE TABLE tx_thuecat_certification (
+    url text,
+);
+
 CREATE TABLE tx_thuecat_trail (
     route_line mediumtext,
 );

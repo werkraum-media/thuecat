@@ -130,6 +130,19 @@ abstract class AbstractFunctionalTestCase extends FunctionalTestCase
     }
 
     /**
+     * @return array<array-key, mixed>
+     */
+    protected function getTcaOfColumn(string $table, string $field): array
+    {
+        $columns = $this->getTcaOfTable($table)['columns'] ?? null;
+        $this->assertIsArray($columns, $table);
+        $column = $columns[$field] ?? null;
+        $this->assertIsArray($column, $table . '.' . $field);
+
+        return $column;
+    }
+
+    /**
      * @param array<string, int|string> $criteria
      */
     protected function countRowsMatching(string $table, array $criteria): int

@@ -89,6 +89,19 @@ abstract class AbstractBackendTestCase extends AbstractFunctionalTestCase
     }
 
     /**
+     * The columns of the record's edit form, left after the form evaluated every display condition.
+     *
+     * @return array<array-key, mixed>
+     */
+    protected function compileEditFormColumns(string $table, int $uid): array
+    {
+        $formData = $this->compileEditForm($table, $uid);
+        $processedTca = is_array($formData['processedTca'] ?? null) ? $formData['processedTca'] : [];
+
+        return is_array($processedTca['columns'] ?? null) ? $processedTca['columns'] : [];
+    }
+
+    /**
      * The HTML of one field of the record's edit form, rendered the way the form's field container hands it over.
      */
     protected function renderFormField(string $table, int $uid, string $field): string

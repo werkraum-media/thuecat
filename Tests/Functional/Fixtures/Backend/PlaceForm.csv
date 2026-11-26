@@ -1,0 +1,11 @@
+"pages"
+,"uid","pid","doktype","title","is_siteroot"
+,4000,0,1,"First site root",1
+,4010,4000,254,"First site record storage",0
+"tx_thuecat_place"
+,"uid","pid","sys_language_uid","l10n_parent","remote_id","title","facets","number_of_charging_points","pitches_tents"
+,4901,4010,0,0,"https://thuecat.org/resources/museum","Museum",1,0,0
+,4902,4010,0,0,"https://thuecat.org/resources/conference-hotel","Conference hotel",22,0,0
+,4903,4010,0,0,"https://thuecat.org/resources/charging-station","Charging station",0,2,0
+,4904,4010,0,0,"https://thuecat.org/resources/playground","Playground",0,0,0
+,4905,4010,0,0,"https://thuecat.org/resources/campground","Campground",0,0,40
