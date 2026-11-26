@@ -94,7 +94,7 @@ class DataHandlerPayload
      * Enum values per owner row, keyed table => remote_id. Terms are found or created by the resolver, so they wait
      * here until the owner has a key.
      *
-     * @var array<string, array<string, list<array{property: string, value: string, reference: bool}>>>
+     * @var array<string, array<string, list<array{property: string, value: string, reference: bool, field?: string}>>>
      */
     protected array $terms = [];
 
@@ -651,7 +651,7 @@ class DataHandlerPayload
     }
 
     /**
-     * @return array<string, array<string, list<array{property: string, value: string, reference: bool}>>>
+     * @return array<string, array<string, list<array{property: string, value: string, reference: bool, field?: string}>>>
      */
     public function getTerms(): array
     {

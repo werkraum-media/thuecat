@@ -114,7 +114,7 @@ interface EntityInterface
      * Enum values the resolver relates as vocabulary terms, each with the property it was delivered under, in upstream
      * order. A reference names a resource the resolver fetches for the term's title. Default: none.
      *
-     * @return list<array{property: string, value: string, reference: bool}>
+     * @return list<array{property: string, value: string, reference: bool, field?: string}>
      */
     public function getTerms(): array;
 

@@ -201,6 +201,31 @@ abstract class AbstractPlaceEntity extends AbstractEntity
     }
 
     /**
+     * One child per inline node of each property, numbered per property. A bare reference names a record of its
+     * own, never a child. The parser adds one level of children, so a child's own children are handed on.
+     *
+     * @param array<string, mixed> $node
+     * @param array<string, class-string<AbstractPlaceChildEntity>> $childClasses property => child class
+     * @param array<string, int> $translationLanguages
+     */
+    protected function buildInlineChildren(array $node, array $childClasses, string $language, array $translationLanguages): void
+    {
+        foreach ($childClasses as $property => $childClass) {
+            $ordinal = 0;
+            foreach ($this->nodesOf($node[$property] ?? null) as $childNode) {
+                if ($this->isBareReference($childNode)) {
+                    continue;
+                }
+
+                $child = new $childClass();
+                $child->configure($childNode, $language, $translationLanguages, $this->remote_id, $ordinal++);
+                $this->children[] = $child;
+                array_push($this->children, ...$child->getChildren());
+            }
+        }
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     protected function nodesOf(mixed $value): array

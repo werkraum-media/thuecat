@@ -69,7 +69,7 @@ abstract class AbstractEntity implements EntityInterface
     /**
      * Enum values to relate as vocabulary terms, in upstream order; not DB columns.
      *
-     * @var list<array{property: string, value: string, reference: bool}>
+     * @var list<array{property: string, value: string, reference: bool, field?: string}>
      */
     protected array $_terms = [];
 
@@ -498,7 +498,7 @@ abstract class AbstractEntity implements EntityInterface
         return $filtered;
     }
 
-    /** @return list<array{property: string, value: string, reference: bool}> */
+    /** @return list<array{property: string, value: string, reference: bool, field?: string}> */
     public function getTerms(): array
     {
         return $this->_terms;

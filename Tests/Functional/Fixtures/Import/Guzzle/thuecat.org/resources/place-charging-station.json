@@ -1,0 +1,99 @@
+{
+    "@context": {
+        "schema": "http://schema.org/",
+        "thuecat": "https://thuecat.org/ontology/thuecat/1.0/",
+        "ttgds": "https://thuecat.org/ontology/ttgds/1.0/",
+        "xsd": "http://www.w3.org/2001/XMLSchema#"
+    },
+    "@graph": [
+        {
+            "@id": "https://thuecat.org/resources/place-charging-station",
+            "@type": [
+                "schema:Thing",
+                "schema:Place",
+                "thuecat:ElectricCarChargingStation",
+                "ttgds:OtherInfraStructure"
+            ],
+            "schema:name": {
+                "@language": "de",
+                "@value": "Ladestation am Markt"
+            },
+            "schema:additionalProperty": [
+                {
+                    "schema:name": {
+                        "@language": "de",
+                        "@value": "Anzahl Ladepunkte"
+                    },
+                    "schema:value": {
+                        "@type": "schema:Integer",
+                        "@value": "2"
+                    }
+                },
+                {
+                    "schema:name": {
+                        "@language": "de",
+                        "@value": "Stecker"
+                    },
+                    "schema:value": [
+                        {
+                            "schema:additionalProperty": [
+                                {
+                                    "schema:name": {
+                                        "@language": "de",
+                                        "@value": "Steckertyp"
+                                    },
+                                    "schema:value": {
+                                        "@language": "de",
+                                        "@value": "AC Typ 2 Steckdose"
+                                    }
+                                },
+                                {
+                                    "schema:name": {
+                                        "@language": "de",
+                                        "@value": "Nennleistung Stecker"
+                                    },
+                                    "schema:unitCode": {
+                                        "@type": "xsd:string",
+                                        "@value": "KWT"
+                                    },
+                                    "schema:value": {
+                                        "@type": "schema:Float",
+                                        "@value": "11"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "schema:additionalProperty": [
+                                {
+                                    "schema:name": {
+                                        "@language": "de",
+                                        "@value": "Steckertyp"
+                                    },
+                                    "schema:value": {
+                                        "@language": "de",
+                                        "@value": "DC Kupplung Combo"
+                                    }
+                                },
+                                {
+                                    "schema:name": {
+                                        "@language": "de",
+                                        "@value": "Nennleistung Stecker"
+                                    },
+                                    "schema:unitCode": {
+                                        "@type": "xsd:string",
+                                        "@value": "KWT"
+                                    },
+                                    "schema:value": {
+                                        "@type": "schema:Float",
+                                        "@value": "50"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

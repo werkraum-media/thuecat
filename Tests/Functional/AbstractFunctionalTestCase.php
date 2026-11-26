@@ -475,6 +475,35 @@ abstract class AbstractFunctionalTestCase extends FunctionalTestCase
     }
 
     /**
+     * Default-language rows in uid order, each reduced to the given columns in the given order. Values come as the
+     * database returns them, so a decimal reads as its stored string.
+     *
+     * @param list<string> $columns
+     * @param array<string, int|string> $criteria
+     *
+     * @return list<list<mixed>>
+     */
+    protected function fetchChildColumns(string $table, array $columns, array $criteria = []): array
+    {
+        $schema = $this->get(TcaSchemaFactory::class)->get($table);
+        if ($schema->hasCapability(TcaSchemaCapability::Language)) {
+            $criteria[$schema->getCapability(TcaSchemaCapability::Language)->getLanguageField()->getName()] = 0;
+        }
+
+        $queryBuilder = $this->getConnectionPool()->getQueryBuilderForTable($table);
+        $queryBuilder->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        $queryBuilder->select(...$columns)->from($table)->orderBy('uid');
+        foreach ($criteria as $column => $value) {
+            $queryBuilder->andWhere($queryBuilder->expr()->eq(
+                $column,
+                $queryBuilder->createNamedParameter($value, is_int($value) ? Connection::PARAM_INT : Connection::PARAM_STR)
+            ));
+        }
+
+        return array_map(array_values(...), $queryBuilder->executeQuery()->fetchAllAssociative());
+    }
+
+    /**
      * @return list<string>
      */
     protected function fetchChildRemoteIds(string $table): array

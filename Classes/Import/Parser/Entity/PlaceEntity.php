@@ -99,6 +99,17 @@ class PlaceEntity extends AbstractPlaceEntity
         'architect' => 'thuecat:architect',
     ];
 
+    // Each inline node becomes a child row; bare references are records of their own.
+    protected const CHILD_CLASSES = [
+        'thuecat:distanceToPublicTransport' => PublicTransportDistanceEntity::class,
+        'schema:makesOffer' => PlaceOfferEntity::class,
+        'thuecat:parkingFacility' => ParkingEntity::class,
+        'thuecat:numberOfParkingSpace' => ParkingSpaceEntity::class,
+        'schema:containsPlace' => AccommodationUnitEntity::class,
+        'schema:hasCertification' => CertificationEntity::class,
+        'thuecat:additionalDescriptions' => AdditionalDescriptionEntity::class,
+    ];
+
     // Their targets are vocabulary, published as resources rather than as ontology classes.
     protected const TERM_REFERENCE_PROPERTIES = ['schema:touristType'];
 
@@ -116,6 +127,9 @@ class PlaceEntity extends AbstractPlaceEntity
         'schema:description',
         'schema:additionalProperty',
         'schema:identifier',
+        'schema:address',
+        'schema:openingHoursSpecification',
+        'schema:specialOpeningHoursSpecification',
     ];
 
     // A prefix and a local name: no slashes, so URLs and times stay literals.
@@ -275,6 +289,8 @@ class PlaceEntity extends AbstractPlaceEntity
         }
 
         $this->buildAddress($node, $this->remote_id, $language, $translationLanguages);
+        $this->buildOpeningHourSpecifications($node, $this->remote_id);
+        $this->buildInlineChildren($node, self::CHILD_CLASSES, $language, $translationLanguages);
         $this->recordTerms($node);
         $this->buildFacts($node, $language, $translationLanguages);
         foreach (self::NAME_FACT_BUCKETS as $bucket => $property) {
@@ -293,6 +309,7 @@ class PlaceEntity extends AbstractPlaceEntity
     {
         $consumed = [
             ...self::COLUMN_PROPERTIES,
+            ...array_keys(self::CHILD_CLASSES),
             ...array_keys(self::KNOWN_SKIPPED),
             ...self::URLS,
             ...self::BOOLEANS,

@@ -40,7 +40,11 @@ use WerkraumMedia\ThueCat\Import\Importer\FetchData;
 use WerkraumMedia\ThueCat\Import\Importer\FetchData\ResourceNotFoundException;
 use WerkraumMedia\ThueCat\Import\Parser\DataHandlerPayload;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\AbstractEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\AccommodationUnitEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\AdditionalDescriptionEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\AddressEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\CertificationEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\ChargingPointEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Events\EventEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Events\LocationEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Events\OrganizerEntity;
@@ -48,9 +52,14 @@ use WerkraumMedia\ThueCat\Import\Parser\Entity\Events\Support\StaleDateReaper;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\KeywordTermEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\MeetingRoomEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\MeetingVenueEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\ParkingEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\ParkingFacilityEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\ParkingSpaceEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceFactEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceOfferEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\PriceSpecificationEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\PublicTransportDistanceEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Support\CurieExpander;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Support\LocalisedValueReader;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Support\MediaFieldMap;
@@ -90,7 +99,7 @@ class Resolver
 
     protected const TERM_TABLE = 'tx_thuecat_vocabulary_term';
 
-    /** Relation column vocabulary terms occupy on their owner's table. */
+    /** Relation column vocabulary terms occupy on their owner's table, unless a term names its own. */
     protected const TERM_FIELD = 'terms';
 
     /**
@@ -179,6 +188,42 @@ class Resolver
         PlaceFactEntity::TABLE => [
             'separator' => PlaceFactEntity::SEPARATOR,
             'field' => 'facts_inline',
+        ],
+        PublicTransportDistanceEntity::TABLE => [
+            'separator' => PublicTransportDistanceEntity::SEPARATOR,
+            'field' => 'public_transport_distances_inline',
+        ],
+        PlaceOfferEntity::TABLE => [
+            'separator' => PlaceOfferEntity::SEPARATOR,
+            'field' => 'offers_inline',
+        ],
+        PriceSpecificationEntity::TABLE => [
+            'separator' => PriceSpecificationEntity::SEPARATOR,
+            'field' => 'price_specifications_inline',
+        ],
+        ParkingEntity::TABLE => [
+            'separator' => ParkingEntity::SEPARATOR,
+            'field' => 'parking_inline',
+        ],
+        ParkingSpaceEntity::TABLE => [
+            'separator' => ParkingSpaceEntity::SEPARATOR,
+            'field' => 'parking_spaces_inline',
+        ],
+        AccommodationUnitEntity::TABLE => [
+            'separator' => AccommodationUnitEntity::SEPARATOR,
+            'field' => 'accommodation_units_inline',
+        ],
+        ChargingPointEntity::TABLE => [
+            'separator' => ChargingPointEntity::SEPARATOR,
+            'field' => 'charging_points_inline',
+        ],
+        CertificationEntity::TABLE => [
+            'separator' => CertificationEntity::SEPARATOR,
+            'field' => 'certifications_inline',
+        ],
+        AdditionalDescriptionEntity::TABLE => [
+            'separator' => AdditionalDescriptionEntity::SEPARATOR,
+            'field' => 'additional_descriptions_inline',
         ],
         'tx_thuecat_parking_facility' => [
             'separator' => ParkingFacilityEntity::INLINE_SEPARATOR,
@@ -546,7 +591,7 @@ class Resolver
                     $payload->setRelationField(
                         $table,
                         $ownerKey,
-                        self::TERM_FIELD,
+                        $term['field'] ?? self::TERM_FIELD,
                         $this->termKey($payload, $context, $term['property'], $term['value'], $titles)
                     );
                 }

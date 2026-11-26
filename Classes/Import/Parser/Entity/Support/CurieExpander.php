@@ -45,4 +45,18 @@ class CurieExpander
 
         return $base . $localPart;
     }
+
+    /**
+     * An unknown base has no prefix to write, so the URI stays as delivered.
+     */
+    public function compact(string $uri): string
+    {
+        foreach (self::BASE_BY_PREFIX as $prefix => $base) {
+            if (str_starts_with($uri, $base)) {
+                return $prefix . ':' . substr($uri, strlen($base));
+            }
+        }
+
+        return $uri;
+    }
 }

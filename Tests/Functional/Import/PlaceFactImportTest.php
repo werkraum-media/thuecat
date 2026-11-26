@@ -44,28 +44,20 @@ final class PlaceFactImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $placeUid = $this->fetchUidByRemoteId('tx_thuecat_place', self::PLACE);
         $this->assertSame(
             [
-                [$placeUid, 'thuecat:startOfConstruction', 'um 1200', null, '', ''],
-                [$placeUid, 'thuecat:minAge', '6', 6.0, 'thuecat:ANN', 'schema:Number'],
-                [$placeUid, 'thuecat:maxElevation', '840', 840.0, '', 'schema:Number'],
-                [$placeUid, 'schema:slogan', 'Seit 1890', null, '', ''],
-                [$placeUid, 'schema:typicalAgeRange', 'ab 6 Jahren', null, '', ''],
-                [$placeUid, 'schema:award', 'Burg des Jahres 2020', null, '', ''],
-                [$placeUid, 'schema:award', 'Wanderziel 2024', null, '', ''],
+                ['thuecat:startOfConstruction', 'um 1200', null, '', ''],
+                ['thuecat:minAge', '6', '6.00', 'thuecat:ANN', 'schema:Number'],
+                ['thuecat:maxElevation', '840', '840.00', '', 'schema:Number'],
+                ['schema:slogan', 'Seit 1890', null, '', ''],
+                ['schema:typicalAgeRange', 'ab 6 Jahren', null, '', ''],
+                ['schema:award', 'Burg des Jahres 2020', null, '', ''],
+                ['schema:award', 'Wanderziel 2024', null, '', ''],
             ],
-            array_map(
-                static fn (array $fact): array => [
-                    $fact['parentid'] ?? null,
-                    $fact['property'] ?? null,
-                    $fact['value'] ?? null,
-                    is_numeric($fact['value_number'] ?? null) ? (float)$fact['value_number'] : null,
-                    $fact['unit'] ?? null,
-                    $fact['datatype'] ?? null,
-                ],
-                $this->fetchChildren(self::FACT_TABLE)
-            )
+            $this->fetchChildColumns(self::FACT_TABLE, ['property', 'value', 'value_number', 'unit', 'datatype'], [
+                'parenttable' => 'tx_thuecat_place',
+                'parentid' => $this->fetchUidByRemoteId('tx_thuecat_place', self::PLACE),
+            ])
         );
     }
 

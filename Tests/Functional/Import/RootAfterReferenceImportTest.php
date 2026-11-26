@@ -148,18 +148,9 @@ final class RootAfterReferenceImportTest extends AbstractImportTestCase
 
         $this->importJob(3);
 
-        $children = $this->fetchChildren('tx_thuecat_parking_facility');
-        $this->assertSame([[
-            'remote_id' => self::PARKING_VENUE . '::parking::0',
-            'parentid' => $this->fetchUidByRemoteId(self::TABLE, self::PARKING_VENUE),
-            'parenttable' => self::TABLE,
-        ]], array_map(
-            static fn (array $row): array => [
-                'remote_id' => $row['remote_id'],
-                'parentid' => $row['parentid'],
-                'parenttable' => $row['parenttable'],
-            ],
-            $children
-        ));
+        $this->assertSame(
+            [[self::PARKING_VENUE . '::parking::0', $this->fetchUidByRemoteId(self::TABLE, self::PARKING_VENUE), self::TABLE]],
+            $this->fetchChildColumns('tx_thuecat_parking_facility', ['remote_id', 'parentid', 'parenttable'])
+        );
     }
 }

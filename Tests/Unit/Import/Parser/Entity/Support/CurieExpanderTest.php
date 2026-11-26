@@ -55,4 +55,16 @@ final class CurieExpanderTest extends TestCase
     {
         $this->assertSame('https://thuecat.org/ontology/thuecat/1.0/KeywordSportAndLeisure', new CurieExpander()->expand('thuecat:KeywordSportAndLeisure'));
     }
+
+    #[Test]
+    public function compactsAKnownOntologyUriToItsCurie(): void
+    {
+        $this->assertSame('thuecat:DescriptionCulturePortal', new CurieExpander()->compact('https://thuecat.org/ontology/thuecat/1.0/DescriptionCulturePortal'));
+    }
+
+    #[Test]
+    public function keepsAnUnknownUriAsDelivered(): void
+    {
+        $this->assertSame('https://example.com/ontology/Text', new CurieExpander()->compact('https://example.com/ontology/Text'));
+    }
 }

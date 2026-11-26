@@ -1,0 +1,11 @@
+"pages"
+,"uid","pid","title","doktype","is_siteroot"
+,1,0,"Rootpage",1,1
+,10,1,"Storage folder",254,0
+"tx_thuecat_import_configuration"
+,"uid","pid","title","type","storage_pid"
+,1,0,"Place with children and a charging station","static",10
+"tx_thuecat_import_configuration_url"
+,"uid","pid","configuration","sorting","url"
+,1,0,1,1,"https://thuecat.org/resources/place-with-children"
+,2,0,1,2,"https://thuecat.org/resources/place-charging-station"

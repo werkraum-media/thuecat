@@ -1,0 +1,608 @@
+{
+    "@context": {
+        "dcterms": "http://purl.org/dc/terms/",
+        "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+        "schema": "http://schema.org/",
+        "thuecat": "https://thuecat.org/ontology/thuecat/1.0/",
+        "tourism": "https://thuecat.org/ontology/tourism/1.0/",
+        "ttgds": "https://thuecat.org/ontology/ttgds/1.0/"
+    },
+    "@graph": [
+        {
+            "@id": "https://thuecat.org/resources/place-with-children",
+            "@type": [
+                "schema:Thing",
+                "schema:Place",
+                "schema:CivicStructure",
+                "ttgds:OtherInfraStructure"
+            ],
+            "schema:name": [
+                {
+                    "@language": "de",
+                    "@value": "Burg mit Kindern"
+                },
+                {
+                    "@language": "en",
+                    "@value": "Castle with children"
+                }
+            ],
+            "schema:address": {
+                "@id": "genid-test-children-b1",
+                "@type": [
+                    "schema:Thing",
+                    "schema:Intangible",
+                    "schema:StructuredValue",
+                    "schema:ContactPoint",
+                    "schema:PostalAddress"
+                ],
+                "schema:streetAddress": {
+                    "@language": "de",
+                    "@value": "Burgweg 1"
+                },
+                "schema:postalCode": {
+                    "@language": "de",
+                    "@value": "99999"
+                },
+                "schema:addressLocality": {
+                    "@language": "de",
+                    "@value": "Teststadt"
+                }
+            },
+            "schema:openingHoursSpecification": {
+                "@id": "genid-test-children-b2",
+                "@type": [
+                    "schema:Thing",
+                    "schema:Intangible",
+                    "schema:StructuredValue",
+                    "schema:OpeningHoursSpecification"
+                ],
+                "schema:dayOfWeek": [
+                    {
+                        "@type": "schema:DayOfWeek",
+                        "@value": "schema:Monday"
+                    },
+                    {
+                        "@type": "schema:DayOfWeek",
+                        "@value": "schema:Tuesday"
+                    }
+                ],
+                "schema:opens": {
+                    "@type": "schema:Time",
+                    "@value": "10:00:00"
+                },
+                "schema:closes": {
+                    "@type": "schema:Time",
+                    "@value": "18:00:00"
+                },
+                "schema:validFrom": {
+                    "@type": "schema:Date",
+                    "@value": "2026-01-01"
+                },
+                "schema:validThrough": {
+                    "@type": "schema:Date",
+                    "@value": "2026-12-31"
+                }
+            },
+            "schema:specialOpeningHoursSpecification": {
+                "@id": "genid-test-children-b3",
+                "@type": [
+                    "schema:Thing",
+                    "schema:Intangible",
+                    "schema:StructuredValue",
+                    "schema:OpeningHoursSpecification"
+                ],
+                "schema:dayOfWeek": {
+                    "@type": "schema:DayOfWeek",
+                    "@value": "schema:PublicHolidays"
+                },
+                "schema:validFrom": {
+                    "@type": "schema:Date",
+                    "@value": "2026-12-24"
+                },
+                "schema:validThrough": {
+                    "@type": "schema:Date",
+                    "@value": "2026-12-26"
+                }
+            },
+            "thuecat:distanceToPublicTransport": [
+                {
+                    "@id": "genid-test-children-b4",
+                    "@type": [
+                        "schema:Thing",
+                        "schema:Intangible"
+                    ],
+                    "schema:unitCode": {
+                        "@type": "thuecat:Unit",
+                        "@value": "thuecat:MTR"
+                    },
+                    "schema:value": {
+                        "@type": "schema:Number",
+                        "@value": "100"
+                    },
+                    "thuecat:meansOfTransport": [
+                        {
+                            "@type": "thuecat:MeansOfTransport",
+                            "@value": "thuecat:RegionalBus"
+                        },
+                        {
+                            "@type": "thuecat:MeansOfTransport",
+                            "@value": "thuecat:SchoolBus"
+                        }
+                    ]
+                },
+                {
+                    "@id": "genid-test-children-b5",
+                    "@type": [
+                        "schema:Thing",
+                        "schema:Intangible"
+                    ],
+                    "schema:unitCode": {
+                        "@type": "thuecat:Unit",
+                        "@value": "thuecat:KTM"
+                    },
+                    "schema:value": {
+                        "@type": "schema:Number",
+                        "@value": "1.5"
+                    },
+                    "thuecat:meansOfTransport": {
+                        "@type": "thuecat:MeansOfTransport",
+                        "@value": "thuecat:TrainStation"
+                    }
+                }
+            ],
+            "schema:makesOffer": [
+                {
+                    "@id": "genid-test-children-b6",
+                    "@type": [
+                        "schema:Thing",
+                        "schema:Intangible",
+                        "schema:Offer"
+                    ],
+                    "schema:name": [
+                        {
+                            "@language": "de",
+                            "@value": "Eintritt"
+                        },
+                        {
+                            "@language": "en",
+                            "@value": "Admission"
+                        }
+                    ],
+                    "schema:description": [
+                        {
+                            "@language": "de",
+                            "@value": "Eintritt in die Burg."
+                        },
+                        {
+                            "@language": "en",
+                            "@value": "Admission to the castle."
+                        }
+                    ],
+                    "schema:offeredBy": {
+                        "@id": "https://thuecat.org/resources/place-with-children"
+                    },
+                    "schema:url": {
+                        "@type": "schema:URL",
+                        "@value": "https://example.com/tickets"
+                    },
+                    "schema:availability": {
+                        "@type": "schema:ItemAvailability",
+                        "@value": "schema:PreOrder"
+                    },
+                    "thuecat:offerType": [
+                        {
+                            "@type": "thuecat:OfferType",
+                            "@value": "thuecat:GuidedTourOffer"
+                        },
+                        {
+                            "@type": "thuecat:OfferType",
+                            "@value": "thuecat:EntryOffer"
+                        }
+                    ],
+                    "schema:priceSpecification": [
+                        {
+                            "@id": "genid-test-children-b7",
+                            "@type": [
+                                "schema:Thing",
+                                "schema:Intangible"
+                            ],
+                            "schema:name": [
+                                {
+                                    "@language": "de",
+                                    "@value": "Erwachsene"
+                                },
+                                {
+                                    "@language": "en",
+                                    "@value": "Adults"
+                                }
+                            ],
+                            "schema:price": {
+                                "@type": "schema:Number",
+                                "@value": "11.5"
+                            },
+                            "schema:priceCurrency": {
+                                "@type": "thuecat:Currency",
+                                "@value": "thuecat:EUR"
+                            },
+                            "thuecat:calculationRule": {
+                                "@type": "thuecat:CalculationRule",
+                                "@value": "thuecat:PerPerson"
+                            },
+                            "thuecat:priceType": {
+                                "@type": "thuecat:PriceType",
+                                "@value": "thuecat:NormalPrice"
+                            },
+                            "schema:validFrom": {
+                                "@type": "schema:Date",
+                                "@value": "2026-04-01"
+                            },
+                            "schema:validThrough": {
+                                "@type": "schema:Date",
+                                "@value": "2026-10-31"
+                            }
+                        },
+                        {
+                            "@id": "genid-test-children-b8",
+                            "@type": [
+                                "schema:Thing",
+                                "schema:Intangible"
+                            ],
+                            "schema:name": [
+                                {
+                                    "@language": "de",
+                                    "@value": "Kinder"
+                                },
+                                {
+                                    "@language": "en",
+                                    "@value": "Children"
+                                }
+                            ],
+                            "schema:price": {
+                                "@type": "schema:Number",
+                                "@value": "6"
+                            },
+                            "schema:priceCurrency": {
+                                "@type": "thuecat:Currency",
+                                "@value": "thuecat:EUR"
+                            },
+                            "thuecat:calculationRule": {
+                                "@type": "thuecat:CalculationRule",
+                                "@value": "thuecat:PerPerson"
+                            },
+                            "thuecat:priceType": {
+                                "@type": "thuecat:PriceType",
+                                "@value": "thuecat:ReducedPrice"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "@id": "genid-test-children-b9",
+                    "@type": [
+                        "schema:Thing",
+                        "schema:Intangible",
+                        "schema:Offer"
+                    ],
+                    "schema:name": [
+                        {
+                            "@language": "de",
+                            "@value": "Parken"
+                        },
+                        {
+                            "@language": "en",
+                            "@value": "Parking"
+                        }
+                    ],
+                    "thuecat:offerType": {
+                        "@type": "thuecat:OfferType",
+                        "@value": "thuecat:ParkingFee"
+                    },
+                    "schema:priceSpecification": {
+                        "@id": "genid-test-children-b10",
+                        "@type": [
+                            "schema:Thing",
+                            "schema:Intangible"
+                        ],
+                        "schema:name": [
+                            {
+                                "@language": "de",
+                                "@value": "Tagesticket"
+                            },
+                            {
+                                "@language": "en",
+                                "@value": "Day ticket"
+                            }
+                        ],
+                        "schema:price": {
+                            "@type": "schema:Number",
+                            "@value": "3"
+                        },
+                        "schema:priceCurrency": {
+                            "@type": "thuecat:Currency",
+                            "@value": "thuecat:EUR"
+                        }
+                    }
+                },
+                {
+                    "@id": "https://thuecat.org/resources/offer-elsewhere"
+                }
+            ],
+            "thuecat:parkingFacility": {
+                "@id": "genid-test-children-b11",
+                "@type": [
+                    "schema:Thing",
+                    "schema:Place"
+                ],
+                "schema:name": [
+                    {
+                        "@language": "de",
+                        "@value": "Parkplatz an der Burg"
+                    },
+                    {
+                        "@language": "en",
+                        "@value": "Castle car park"
+                    }
+                ],
+                "schema:description": [
+                    {
+                        "@language": "de",
+                        "@value": "Unterhalb der Burg."
+                    },
+                    {
+                        "@language": "en",
+                        "@value": "Below the castle."
+                    }
+                ],
+                "thuecat:entryHeight": {
+                    "@id": "genid-test-children-b12",
+                    "@type": [
+                        "schema:Thing",
+                        "schema:Intangible"
+                    ],
+                    "schema:unitCode": {
+                        "@type": "thuecat:Unit",
+                        "@value": "thuecat:MTR"
+                    },
+                    "schema:value": {
+                        "@type": "schema:Number",
+                        "@value": "2.1"
+                    }
+                },
+                "schema:openingHoursSpecification": {
+                    "@id": "genid-test-children-b13",
+                    "@type": [
+                        "schema:Thing",
+                        "schema:Intangible",
+                        "schema:StructuredValue",
+                        "schema:OpeningHoursSpecification"
+                    ],
+                    "schema:dayOfWeek": {
+                        "@type": "schema:DayOfWeek",
+                        "@value": "schema:Saturday"
+                    },
+                    "schema:opens": {
+                        "@type": "schema:Time",
+                        "@value": "08:00:00"
+                    },
+                    "schema:closes": {
+                        "@type": "schema:Time",
+                        "@value": "20:00:00"
+                    }
+                },
+                "thuecat:numberOfParkingSpace": [
+                    {
+                        "@id": "genid-test-children-b14",
+                        "@type": [
+                            "schema:Thing",
+                            "schema:Intangible"
+                        ],
+                        "schema:unitText": {
+                            "@type": "thuecat:TypeOfVehicle",
+                            "@value": "thuecat:Car"
+                        },
+                        "schema:value": {
+                            "@type": "schema:Number",
+                            "@value": "12"
+                        }
+                    },
+                    {
+                        "@id": "genid-test-children-b15",
+                        "@type": [
+                            "schema:Thing",
+                            "schema:Intangible"
+                        ],
+                        "schema:unitText": {
+                            "@type": "thuecat:TypeOfVehicle",
+                            "@value": "thuecat:HandicappedParking"
+                        },
+                        "schema:value": {
+                            "@type": "schema:Integer",
+                            "@value": "1"
+                        }
+                    }
+                ]
+            },
+            "thuecat:numberOfParkingSpace": [
+                {
+                    "@id": "genid-test-children-b16",
+                    "@type": [
+                        "schema:Thing",
+                        "schema:Intangible"
+                    ],
+                    "schema:unitText": {
+                        "@type": "thuecat:TypeOfVehicle",
+                        "@value": "thuecat:Car"
+                    },
+                    "schema:value": {
+                        "@type": "schema:Integer",
+                        "@value": "40"
+                    }
+                },
+                {
+                    "@id": "genid-test-children-b17",
+                    "@type": [
+                        "schema:Thing",
+                        "schema:Intangible"
+                    ],
+                    "schema:unitText": {
+                        "@type": "thuecat:TypeOfVehicle",
+                        "@value": "thuecat:BusOrCoach"
+                    },
+                    "schema:value": {
+                        "@type": "schema:Integer",
+                        "@value": "2"
+                    }
+                }
+            ],
+            "schema:containsPlace": [
+                {
+                    "@id": "genid-test-children-b18",
+                    "@type": [
+                        "schema:Thing",
+                        "schema:Place"
+                    ],
+                    "schema:name": [
+                        {
+                            "@language": "de",
+                            "@value": "Ferienwohnung Turm"
+                        },
+                        {
+                            "@language": "en",
+                            "@value": "Tower apartment"
+                        }
+                    ],
+                    "schema:description": {
+                        "@language": "de",
+                        "@value": "Im zweiten Obergeschoss."
+                    },
+                    "schema:containedInPlace": {
+                        "@id": "https://thuecat.org/resources/place-with-children"
+                    },
+                    "schema:amenityFeature": {
+                        "@id": "genid-test-children-b19",
+                        "@type": [
+                            "schema:Thing",
+                            "schema:Intangible"
+                        ],
+                        "thuecat:featureName": [
+                            {
+                                "@type": "thuecat:AccommodationFeatures",
+                                "@value": "thuecat:CookingFacilities"
+                            },
+                            {
+                                "@type": "thuecat:AccommodationFeatures",
+                                "@value": "thuecat:WCAndShower"
+                            }
+                        ]
+                    },
+                    "schema:floorSize": {
+                        "@id": "genid-test-children-b20",
+                        "@type": [
+                            "schema:Thing",
+                            "schema:Intangible"
+                        ],
+                        "schema:unitCode": {
+                            "@type": "thuecat:Unit",
+                            "@value": "thuecat:MTK"
+                        },
+                        "schema:value": {
+                            "@type": "schema:Number",
+                            "@value": "50.5"
+                        }
+                    },
+                    "schema:numberOfRooms": {
+                        "@type": "schema:Number",
+                        "@value": "2"
+                    },
+                    "schema:numberOfBedrooms": {
+                        "@type": "schema:Number",
+                        "@value": "1"
+                    },
+                    "schema:floorLevel": {
+                        "@language": "de",
+                        "@value": "2. OG"
+                    },
+                    "thuecat:bookable": {
+                        "@type": "schema:Boolean",
+                        "@value": "true"
+                    },
+                    "schema:petsAllowed": {
+                        "@type": "schema:Boolean",
+                        "@value": "false"
+                    }
+                },
+                {
+                    "@id": "https://thuecat.org/resources/contained-elsewhere"
+                }
+            ],
+            "schema:hasCertification": {
+                "@id": "genid-test-children-b21",
+                "@type": [
+                    "schema:Thing",
+                    "schema:CreativeWork",
+                    "schema:Certification"
+                ],
+                "schema:name": [
+                    {
+                        "@language": "de",
+                        "@value": "Reisen für Alle"
+                    },
+                    {
+                        "@language": "en",
+                        "@value": "Travel for all"
+                    }
+                ],
+                "schema:expires": {
+                    "@type": "schema:Date",
+                    "@value": "2027-06-30"
+                },
+                "thuecat:hasCertificate": {
+                    "@id": "https://thuecat.org/resources/certificate-elsewhere"
+                }
+            },
+            "thuecat:additionalDescriptions": [
+                {
+                    "@id": "genid-test-children-b22",
+                    "@type": [
+                        "schema:Thing",
+                        "schema:CreativeWork"
+                    ],
+                    "schema:additionalType": {
+                        "@id": "https://thuecat.org/ontology/thuecat/1.0/DescriptionCulturePortal"
+                    },
+                    "schema:text": [
+                        {
+                            "@language": "de",
+                            "@value": "Text für das Kulturportal."
+                        },
+                        {
+                            "@language": "en",
+                            "@value": "Text for the culture portal."
+                        }
+                    ]
+                },
+                {
+                    "@id": "genid-test-children-b23",
+                    "@type": [
+                        "schema:Thing",
+                        "schema:CreativeWork",
+                        "schema:MediaObject",
+                        "schema:TextObject",
+                        "tourism:WebTextObject",
+                        "tourism:SustainabilityText"
+                    ],
+                    "schema:text": [
+                        {
+                            "@language": "de",
+                            "@value": "Wir heizen mit Holz."
+                        },
+                        {
+                            "@language": "en",
+                            "@value": "We heat with wood."
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

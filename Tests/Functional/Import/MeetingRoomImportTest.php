@@ -194,10 +194,7 @@ final class MeetingRoomImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $this->assertSame([[1, 160]], array_map(
-            static fn (array $room): array => [$room['uid'], $room['capacity_banquet']],
-            $this->fetchChildren(self::TABLE)
-        ));
+        $this->assertSame([[1, 160]], $this->fetchChildColumns(self::TABLE, ['uid', 'capacity_banquet']));
     }
 
     #[Test]
@@ -210,10 +207,10 @@ final class MeetingRoomImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $this->assertSame([[7, 50, 'Galerie of the second site'], [8, 10, 'Galerie']], array_map(
-            static fn (array $room): array => [$room['uid'], $room['pid'], $room['title']],
-            $this->fetchChildren(self::TABLE)
-        ));
+        $this->assertSame(
+            [[7, 50, 'Galerie of the second site'], [8, 10, 'Galerie']],
+            $this->fetchChildColumns(self::TABLE, ['uid', 'pid', 'title'])
+        );
     }
 
     #[Test]
@@ -225,10 +222,7 @@ final class MeetingRoomImportTest extends AbstractImportTestCase
         $this->importJob(2);
 
         $tripleRoom = 'https://thuecat.org/resources/853365081548-bobo';
-        $this->assertCount(1, array_filter(
-            $this->fetchChildren(self::TABLE),
-            static fn (array $room): bool => $room['remote_id'] === $tripleRoom
-        ));
+        $this->assertCount(1, $this->fetchChildColumns(self::TABLE, ['uid'], ['remote_id' => $tripleRoom]));
         $uid = $this->fetchUidByRemoteId(self::TABLE, $tripleRoom);
         $this->assertContains($uid, $this->fetchMmRelatedUidsByRemoteId(
             'tx_thuecat_tourist_attraction',

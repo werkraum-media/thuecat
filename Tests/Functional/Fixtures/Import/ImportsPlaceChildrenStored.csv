@@ -1,0 +1,32 @@
+"tx_thuecat_place"
+,"uid","pid","sys_language_uid","l10n_parent","remote_id","title","public_transport_distances_inline","offers_inline","parking_inline","parking_spaces_inline","accommodation_units_inline","certifications_inline","additional_descriptions_inline","charging_points_inline"
+,1,10,0,0,"https://thuecat.org/resources/place-with-children","Alte Burg",1,1,1,1,1,1,1,0
+,2,10,0,0,"https://thuecat.org/resources/place-charging-station","Alte Ladestation",0,0,0,0,0,0,0,1
+"tx_thuecat_public_transport_distance"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","parentid","parenttable","means_of_transport"
+,1,10,0,0,"https://thuecat.org/resources/place-with-children::transport::0",1,"tx_thuecat_place","thuecat:CityBus"
+"tx_thuecat_offer"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","parentid","parenttable","title","price_specifications_inline"
+,1,10,0,0,"https://thuecat.org/resources/place-with-children::offer::0",1,"tx_thuecat_place","Alter Eintritt",1
+"tx_thuecat_price_specification"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","parentid","parenttable","title"
+,1,10,0,0,"https://thuecat.org/resources/place-with-children::offer::0::price::0",1,"tx_thuecat_offer","Alte Erwachsene"
+"tx_thuecat_parking"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","parentid","parenttable","title","parking_spaces_inline"
+,1,10,0,0,"https://thuecat.org/resources/place-with-children::parking::0",1,"tx_thuecat_place","Alter Parkplatz",1
+"tx_thuecat_parking_space"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","parentid","parenttable","spaces"
+,1,10,0,0,"https://thuecat.org/resources/place-with-children::parking::0::space::0",1,"tx_thuecat_parking",3
+,2,10,0,0,"https://thuecat.org/resources/place-with-children::space::0",1,"tx_thuecat_place",30
+"tx_thuecat_accommodation_unit"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","parentid","parenttable","title"
+,1,10,0,0,"https://thuecat.org/resources/place-with-children::unit::0",1,"tx_thuecat_place","Alte Wohnung"
+"tx_thuecat_certification"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","parentid","parenttable","title"
+,1,10,0,0,"https://thuecat.org/resources/place-with-children::cert::0",1,"tx_thuecat_place","Altes Siegel"
+"tx_thuecat_additional_description"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","parentid","parenttable","text"
+,1,10,0,0,"https://thuecat.org/resources/place-with-children::desc::0",1,"tx_thuecat_place","Alter Text"
+"tx_thuecat_charging_point"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","parentid","parenttable","plug_type"
+,1,10,0,0,"https://thuecat.org/resources/place-charging-station::plug::0",2,"tx_thuecat_place","Alter Stecker"
