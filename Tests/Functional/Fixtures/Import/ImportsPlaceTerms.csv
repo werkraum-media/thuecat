@@ -1,0 +1,15 @@
+"pages"
+,"uid","pid","title","doktype","is_siteroot"
+,1,0,"Rootpage",1,1
+,10,1,"Storage folder",254,0
+"tx_thuecat_import_configuration"
+,"uid","pid","title","type","storage_pid"
+,1,0,"Place with terms","static",10
+,2,0,"Two places sharing a term","static",10
+,3,0,"Place with tourist types","static",10
+"tx_thuecat_import_configuration_url"
+,"uid","pid","configuration","sorting","url"
+,1,0,1,1,"https://thuecat.org/resources/place-with-terms"
+,2,0,2,1,"https://thuecat.org/resources/place-with-terms"
+,3,0,2,2,"https://thuecat.org/resources/place-sharing-terms"
+,4,0,3,1,"https://thuecat.org/resources/place-with-tourist-types"

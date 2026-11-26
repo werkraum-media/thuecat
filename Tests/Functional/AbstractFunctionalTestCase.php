@@ -365,6 +365,16 @@ abstract class AbstractFunctionalTestCase extends FunctionalTestCase
     }
 
     /**
+     * The foreign uids an MM relation field of the default-language record with this remote_id relates, in stored order.
+     *
+     * @return list<int>
+     */
+    protected function fetchMmRelatedUidsByRemoteId(string $table, string $ownerRemoteId, string $field): array
+    {
+        return $this->fetchMmRelatedUids($table, $this->fetchUidByRemoteId($table, $ownerRemoteId), $field);
+    }
+
+    /**
      * The remote_ids an MM relation field of one record relates, in stored order.
      *
      * @return list<string>
@@ -379,7 +389,7 @@ abstract class AbstractFunctionalTestCase extends FunctionalTestCase
         $this->assertIsString($foreignTable, $table . '.' . $field . ' names no foreign table.');
 
         $remoteIds = [];
-        foreach ($this->fetchMmRelatedUids($table, $this->fetchUidByRemoteId($table, $ownerRemoteId), $field) as $uid) {
+        foreach ($this->fetchMmRelatedUidsByRemoteId($table, $ownerRemoteId, $field) as $uid) {
             $queryBuilder = $this->getConnectionPool()->getQueryBuilderForTable($foreignTable);
             $queryBuilder->getRestrictions()->removeAll()->add(new DeletedRestriction());
             $remoteId = $queryBuilder

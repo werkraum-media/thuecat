@@ -91,6 +91,14 @@ class DataHandlerPayload
     protected array $placeReferences = [];
 
     /**
+     * Enum values per owner row, keyed table => remote_id. Terms are found or created by the resolver, so they wait
+     * here until the owner has a key.
+     *
+     * @var array<string, array<string, list<array{property: string, value: string, reference: bool}>>>
+     */
+    protected array $terms = [];
+
+    /**
      * Staged DataHandler cmdmap entries. Outer key is the table; second key
      * is the target uid (as string, since cmdmap targets are existing rows);
      * inner is a list of `[$command, $value]` tuples. The Importer fans these
@@ -157,6 +165,11 @@ class DataHandlerPayload
         $entityCategories = $entity->getCategories();
         if ($entityCategories !== []) {
             $this->categories[$table][$remoteId] = $entityCategories;
+        }
+
+        $entityTerms = $entity->getTerms();
+        if ($entityTerms !== []) {
+            $this->terms[$table][$remoteId] = $entityTerms;
         }
 
         $entityInlineMedia = $entity->getInlineMedia();
@@ -509,6 +522,12 @@ class DataHandlerPayload
             }
         }
 
+        foreach ($other->terms as $table => $rowsByRemoteId) {
+            foreach ($rowsByRemoteId as $remoteId => $terms) {
+                $this->terms[$table][$remoteId] ??= $terms;
+            }
+        }
+
         foreach ($other->placeReferences as $table => $rowsByRemoteId) {
             foreach ($rowsByRemoteId as $remoteId => $references) {
                 if (isset($this->placeReferences[$table][$remoteId])) {
@@ -629,6 +648,25 @@ class DataHandlerPayload
     public function getPlaceReferences(): array
     {
         return $this->placeReferences;
+    }
+
+    /**
+     * @return array<string, array<string, list<array{property: string, value: string, reference: bool}>>>
+     */
+    public function getTerms(): array
+    {
+        return $this->terms;
+    }
+
+    /**
+     * Drop an owner's terms once related, so a further resolve pass does not relate them again.
+     */
+    public function clearTerms(string $table, string $remoteId): void
+    {
+        unset($this->terms[$table][$remoteId]);
+        if (($this->terms[$table] ?? []) === []) {
+            unset($this->terms[$table]);
+        }
     }
 
     /**

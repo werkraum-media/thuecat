@@ -1,0 +1,68 @@
+{
+    "@context": {
+        "schema": "http://schema.org/",
+        "thuecat": "https://thuecat.org/ontology/thuecat/1.0/",
+        "ttgds": "https://thuecat.org/ontology/ttgds/1.0/"
+    },
+    "@graph": [
+        {
+            "@id": "https://thuecat.org/resources/place-with-terms",
+            "@type": [
+                "schema:Thing",
+                "schema:Place",
+                "schema:CivicStructure",
+                "ttgds:OtherInfraStructure"
+            ],
+            "schema:name": [
+                {
+                    "@language": "de",
+                    "@value": "Zeltplatz am See"
+                },
+                {
+                    "@language": "en",
+                    "@value": "Campsite by the lake"
+                }
+            ],
+            "schema:paymentAccepted": [
+                {
+                    "@type": "thuecat:PaymentAcceptedEnum",
+                    "@value": "thuecat:CashPayment"
+                },
+                {
+                    "@type": "thuecat:PaymentAcceptedEnum",
+                    "@value": "thuecat:EC"
+                },
+                {
+                    "@type": "thuecat:PaymentAcceptedEnum",
+                    "@value": "thuecat:CashPayment"
+                }
+            ],
+            "thuecat:sanitation": {
+                "@type": "thuecat:Sanitation",
+                "@value": "thuecat:Toilets"
+            },
+            "thuecat:campgroundFacility": [
+                {
+                    "@type": "thuecat:CampgroundFacility",
+                    "@value": "thuecat:Toilets"
+                },
+                {
+                    "@type": "thuecat:CampgroundFacility",
+                    "@value": "thuecat:Playground"
+                }
+            ],
+            "thuecat:architecturalStyle": {
+                "@type": "thuecat:ArchitecturalStyle",
+                "@value": "thuecat:ZeroInformationArchitecturalStyle"
+            },
+            "schema:medicalSpecialty": {
+                "@type": "schema:MedicalSpecialty",
+                "@value": "schema:Pulmonary"
+            },
+            "thuecat:somethingNeverSeen": {
+                "@type": "thuecat:X",
+                "@value": "thuecat:Y"
+            }
+        }
+    ]
+}

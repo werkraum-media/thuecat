@@ -180,7 +180,7 @@ return (static function (string $tableName): array {
             ],
         ],
 
-        // The MM row's fieldname names the property the term was delivered under.
+        // Each term carries the property it was delivered under.
         'terms' => [
             'label' => $languagePath . '.terms',
             'l10n_mode' => 'exclude',

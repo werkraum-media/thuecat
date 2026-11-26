@@ -135,6 +135,7 @@ final class PlaceTcaTest extends AbstractFunctionalTestCase
         ],
         'tx_thuecat_vocabulary_term' => [
             'remote_id' => self::INPUT,
+            'property' => self::INPUT,
             'title' => self::INPUT,
         ],
         'tx_thuecat_place_fact' => [
@@ -298,7 +299,7 @@ final class PlaceTcaTest extends AbstractFunctionalTestCase
     }
 
     #[Test]
-    public function termRelationRecordsThePropertyItCameFrom(): void
+    public function termRelationLeavesThePropertyToTheTerm(): void
     {
         $columns = $this->getConnectionPool()
             ->getConnectionForTable('tx_thuecat_place_term_mm')
@@ -306,6 +307,6 @@ final class PlaceTcaTest extends AbstractFunctionalTestCase
             ->listTableColumns('tx_thuecat_place_term_mm')
         ;
 
-        $this->assertArrayHasKey('fieldname', $columns);
+        $this->assertArrayNotHasKey('fieldname', $columns);
     }
 }

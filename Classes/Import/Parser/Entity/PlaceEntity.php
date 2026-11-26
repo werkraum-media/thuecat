@@ -93,6 +93,12 @@ class PlaceEntity extends AbstractPlaceEntity
         'thuecat:EbikeChargingStation',
     ];
 
+    // Their targets are vocabulary, published as resources rather than as ontology classes.
+    protected const TERM_REFERENCE_PROPERTIES = ['schema:touristType'];
+
+    // A prefix and a local name: no slashes, so URLs and times stay literals.
+    protected const CURIE_PATTERN = '/^[a-z]+:[A-Za-z][A-Za-z0-9_-]*$/';
+
     // schema:Place sits on nearly every node, so every other entity must outrank this one.
     protected int $priority = 0;
 
@@ -247,6 +253,33 @@ class PlaceEntity extends AbstractPlaceEntity
         }
 
         $this->buildAddress($node, $this->remote_id, $language, $translationLanguages);
+        $this->recordTerms($node);
+    }
+
+    /**
+     * Any property may carry enum values, known or not, so none is named: a typed literal whose value is a CURIE is
+     * an enum value wherever it appears.
+     *
+     * @param array<string, mixed> $node
+     */
+    protected function recordTerms(array $node): void
+    {
+        foreach ($node as $property => $values) {
+            foreach ($this->nodesOf($values) as $value) {
+                $reference = $value['@id'] ?? null;
+                if (in_array($property, self::TERM_REFERENCE_PROPERTIES, true) && is_string($reference)) {
+                    $this->_terms[] = ['property' => $property, 'value' => $reference, 'reference' => true];
+                    continue;
+                }
+
+                $curie = $value['@value'] ?? null;
+                if (!isset($value['@type']) || !is_string($curie) || preg_match(self::CURIE_PATTERN, $curie) !== 1) {
+                    continue;
+                }
+
+                $this->_terms[] = ['property' => $property, 'value' => $curie, 'reference' => false];
+            }
+        }
     }
 
     /**

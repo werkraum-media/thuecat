@@ -221,6 +221,14 @@ final class ResolverContext
     public array $collectedKeywords = [];
 
     /**
+     * Term keys by property and value, so a term two owners of the root share is staged once. Promoted with the other
+     * key maps.
+     *
+     * @var array<string, string>
+     */
+    public array $termKeyByIdentity = [];
+
+    /**
      * The event uids these carry are placeholders until the persist loop has
      * promoted them, so the flush happens after it.
      *
@@ -530,6 +538,12 @@ final class ResolverContext
         foreach ($this->keywordKeyByRemoteId as $remoteId => $key) {
             if (isset($substNEWwithIDs[$key])) {
                 $this->keywordKeyByRemoteId[$remoteId] = (string)$substNEWwithIDs[$key];
+            }
+        }
+
+        foreach ($this->termKeyByIdentity as $identity => $key) {
+            if (isset($substNEWwithIDs[$key])) {
+                $this->termKeyByIdentity[$identity] = (string)$substNEWwithIDs[$key];
             }
         }
     }

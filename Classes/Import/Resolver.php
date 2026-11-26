@@ -86,6 +86,11 @@ class Resolver
     /** Marks a sys_category identifier as this run's `@type` tree. */
     protected const TYPE_IDENTIFIER_PREFIX = 'type:';
 
+    protected const TERM_TABLE = 'tx_thuecat_vocabulary_term';
+
+    /** Relation column vocabulary terms occupy on their owner's table. */
+    protected const TERM_FIELD = 'terms';
+
     /**
      * Transient bucket → [target table → relation field on the owning row].
      *
@@ -277,6 +282,8 @@ class Resolver
         // Before the translations are drained into rows and removed.
         $this->resolveAddressVocabularyValues($payload, $context);
         $this->drainTransients($payload, $context, $context->remoteIdToKey);
+        $this->relateTerms($payload, $context);
+        $this->drainTranslationsUsing($payload, $context, $context->termKeyByIdentity);
         $this->wireCategories($payload, $context);
         $this->drainTranslationsUsing($payload, $context, $context->categoryKeyByRemoteId);
         $this->collectPlaceMatches($payload, $context);
@@ -505,6 +512,127 @@ class Resolver
         );
 
         return null;
+    }
+
+    /**
+     * Runs once the owners have keys. A term is shared by every owner delivering the same value under the same
+     * property, so it is looked up before it is created.
+     */
+    protected function relateTerms(DataHandlerPayload $payload, ResolverContext $context): void
+    {
+        $termsByTable = $payload->getTerms();
+        if ($termsByTable === []) {
+            return;
+        }
+
+        $labels = new VocabularyLabelResolver($this->vocabularyProvider);
+        foreach ($termsByTable as $table => $termsByOwner) {
+            foreach ($termsByOwner as $ownerRemoteId => $terms) {
+                $ownerKey = $context->remoteIdToKey[$ownerRemoteId] ?? $ownerRemoteId;
+                foreach ($terms as $term) {
+                    $titles = $term['reference']
+                        ? $this->referencedTermTitles($context, $table, $ownerRemoteId, $term['property'], $term['value'])
+                        : $this->vocabularyTermTitles($context, $labels, $term['value']);
+                    if ($titles === null) {
+                        continue;
+                    }
+
+                    $payload->setRelationField(
+                        $table,
+                        $ownerKey,
+                        self::TERM_FIELD,
+                        $this->termKey($payload, $context, $term['property'], $term['value'], $titles)
+                    );
+                }
+
+                $payload->clearTerms($table, $ownerRemoteId);
+            }
+        }
+    }
+
+    /**
+     * One term per property, value and storage folder. Its translations are staged under the identity rather than a
+     * key, as the drain resolves them through the term key map once the row has a uid.
+     *
+     * @param array<string, string> $titles language code => title, one per site language
+     */
+    protected function termKey(
+        DataHandlerPayload $payload,
+        ResolverContext $context,
+        string $property,
+        string $value,
+        array $titles
+    ): string {
+        $identity = $property . ' ' . $value;
+        $known = $context->termKeyByIdentity[$identity] ?? null;
+        if ($known !== null) {
+            return $known;
+        }
+
+        $uid = $this->findUidByColumn(self::TERM_TABLE, 'remote_id', $value, [$context->storagePid], ['property' => $property]);
+        $key = $uid > 0 ? (string)$uid : StringUtility::getUniqueId('NEW');
+        if ($uid === 0) {
+            $payload->addRow(self::TERM_TABLE, $key, [
+                'pid' => $context->storagePid,
+                'property' => $property,
+                'remote_id' => $value,
+                'title' => $titles[$context->language],
+            ]);
+        }
+
+        foreach ($context->translationLanguages as $language => $sysLanguageUid) {
+            $payload->addTranslationField(self::TERM_TABLE, $identity, $sysLanguageUid, 'title', $titles[$language]);
+        }
+
+        $context->termKeyByIdentity[$identity] = $key;
+
+        return $key;
+    }
+
+    /**
+     * Every site language gets a title: a strict language shows no term it has no row for. The label resolver hands
+     * back a CURIE it cannot expand unchanged; a term reads with its local name instead.
+     *
+     * @return array<string, string>
+     */
+    protected function vocabularyTermTitles(ResolverContext $context, VocabularyLabelResolver $labels, string $value): array
+    {
+        $titles = [];
+        foreach ([$context->language, ...array_keys($context->translationLanguages)] as $language) {
+            $title = $labels->resolve($value, $language, $context->apiKey);
+            $titles[$language] = $title === $value ? substr($value, (int)strpos($value, ':') + 1) : $title;
+        }
+
+        return $titles;
+    }
+
+    /**
+     * The referenced resource's name per site language, the default language's where it has none. Fetched once per
+     * root; null when it cannot be fetched, which is reported per owner.
+     *
+     * @return array<string, string>|null
+     */
+    protected function referencedTermTitles(
+        ResolverContext $context,
+        string $ownerTable,
+        string $ownerRemoteId,
+        string $property,
+        string $reference
+    ): ?array {
+        $node = $this->fetchNamedReference($context, $ownerTable, $ownerRemoteId, $property, $reference);
+        if ($node === null) {
+            return null;
+        }
+
+        $reader = new LocalisedValueReader();
+        $default = $reader->read($node['schema:name'] ?? null, $context->language);
+        $titles = [$context->language => $default];
+        foreach (array_keys($context->translationLanguages) as $language) {
+            $title = $reader->read($node['schema:name'] ?? null, $language);
+            $titles[$language] = $title !== '' ? $title : $default;
+        }
+
+        return $titles;
     }
 
     /**
@@ -2013,7 +2141,7 @@ class Resolver
         foreach ($references as $reference) {
             $payload->removeTransient($ownerTable, $ownerRemoteId, $bucket, $reference);
 
-            $node = $this->fetchNamedReference($context, $ownerTable, $ownerRemoteId, $bucket, $reference);
+            $node = $this->fetchNamedReference($context, $ownerTable, $ownerRemoteId, self::NAMED_REFERENCE_FIELDS[$bucket], $reference);
             if ($node === null) {
                 continue;
             }
@@ -2051,14 +2179,14 @@ class Resolver
         ResolverContext $context,
         string $ownerTable,
         string $ownerRemoteId,
-        string $bucket,
+        string $field,
         string $reference
     ): ?array {
         if ($context->hasReferenceFailed($reference)) {
             $this->importLogger->recordSkippedReference(
                 $ownerTable,
                 $ownerRemoteId,
-                self::NAMED_REFERENCE_FIELDS[$bucket],
+                $field,
                 $reference,
                 (string)$context->getReferenceFailureReason($reference)
             );
@@ -2076,7 +2204,7 @@ class Resolver
                 $this->importLogger->recordSkippedReference(
                     $ownerTable,
                     $ownerRemoteId,
-                    self::NAMED_REFERENCE_FIELDS[$bucket],
+                    $field,
                     $reference,
                     $reason
                 );

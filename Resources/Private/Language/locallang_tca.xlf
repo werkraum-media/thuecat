@@ -309,6 +309,9 @@
             <trans-unit id="tx_thuecat_vocabulary_term.remote_id" xml:space="preserve">
                 <source>Remote ID</source>
             </trans-unit>
+            <trans-unit id="tx_thuecat_vocabulary_term.property" xml:space="preserve">
+                <source>Property</source>
+            </trans-unit>
             <trans-unit id="tx_thuecat_vocabulary_term.title" xml:space="preserve">
                 <source>Title</source>
             </trans-unit>

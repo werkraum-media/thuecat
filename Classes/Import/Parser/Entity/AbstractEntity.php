@@ -67,6 +67,13 @@ abstract class AbstractEntity implements EntityInterface
     protected array $_inlineMedia = [];
 
     /**
+     * Enum values to relate as vocabulary terms, in upstream order; not DB columns.
+     *
+     * @var list<array{property: string, value: string, reference: bool}>
+     */
+    protected array $_terms = [];
+
+    /**
      * Per-record side channel for unresolved references (e.g. schema:containedInPlace).
      *
      * The parser cannot decide the target table for a bare {"@id": "…"} stub — the
@@ -489,6 +496,12 @@ abstract class AbstractEntity implements EntityInterface
         /** @var array<string, string|int|float> $filtered */
         $filtered = array_filter($array);
         return $filtered;
+    }
+
+    /** @return list<array{property: string, value: string, reference: bool}> */
+    public function getTerms(): array
+    {
+        return $this->_terms;
     }
 
     public function getPriority(): int

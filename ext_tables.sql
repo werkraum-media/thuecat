@@ -67,23 +67,11 @@ CREATE TABLE tx_thuecat_place (
     tour_booking_page text,
 );
 
--- fieldname holds the property CURIE; one term may be related under several properties of one place.
-CREATE TABLE tx_thuecat_place_term_mm (
-    uid_local int(10) unsigned DEFAULT '0' NOT NULL,
-    uid_foreign int(10) unsigned DEFAULT '0' NOT NULL,
-    fieldname varchar(255) DEFAULT '' NOT NULL,
-    sorting int(10) unsigned DEFAULT '0' NOT NULL,
-    sorting_foreign int(10) unsigned DEFAULT '0' NOT NULL,
-
-    PRIMARY KEY (uid_local, uid_foreign, fieldname),
-    KEY uid_local (uid_local),
-    KEY uid_foreign (uid_foreign)
-);
-
 CREATE TABLE tx_thuecat_vocabulary_term (
     remote_id varchar(255) DEFAULT '' NOT NULL,
+    property varchar(255) DEFAULT '' NOT NULL,
 
-    KEY remote_id (remote_id, pid)
+    KEY remote_id (property, remote_id, pid)
 );
 
 CREATE TABLE tx_thuecat_offer (

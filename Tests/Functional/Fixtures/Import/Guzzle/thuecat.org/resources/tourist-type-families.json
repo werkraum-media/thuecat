@@ -1,0 +1,28 @@
+{
+    "@context": {
+        "schema": "http://schema.org/",
+        "thuecat": "https://thuecat.org/ontology/thuecat/1.0/",
+        "ttgds": "https://thuecat.org/ontology/ttgds/1.0/"
+    },
+    "@graph": [
+        {
+            "@id": "https://thuecat.org/resources/tourist-type-families",
+            "@type": [
+                "schema:Thing",
+                "schema:Intangible",
+                "schema:Audience",
+                "ttgds:Audience"
+            ],
+            "schema:name": [
+                {
+                    "@language": "de",
+                    "@value": "Familien"
+                },
+                {
+                    "@language": "en",
+                    "@value": "Families"
+                }
+            ]
+        }
+    ]
+}

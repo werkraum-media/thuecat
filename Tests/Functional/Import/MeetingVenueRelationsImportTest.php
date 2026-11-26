@@ -82,7 +82,7 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $this->assertSame([901], $this->fetchMmRelatedUids(self::TABLE, $this->fetchUidByRemoteId(self::TABLE, self::WIELANDGUT), 'hosts_events'));
+        $this->assertSame([901], $this->fetchMmRelatedUidsByRemoteId(self::TABLE, self::WIELANDGUT, 'hosts_events'));
     }
 
     // The faker fails the test on any fetch it was not told to expect.
@@ -94,7 +94,7 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $this->assertSame([], $this->fetchMmRelatedUids(self::TABLE, $this->fetchUidByRemoteId(self::TABLE, self::WIELANDGUT), 'hosts_events'));
+        $this->assertSame([], $this->fetchMmRelatedUidsByRemoteId(self::TABLE, self::WIELANDGUT, 'hosts_events'));
         $entries = $this->getConnectionPool()
             ->getConnectionForTable('tx_thuecat_import_log_entry')
             ->select(['type', 'message', 'context'], 'tx_thuecat_import_log_entry')
@@ -116,7 +116,7 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $this->assertSame([], $this->fetchMmRelatedUids(self::TABLE, $this->fetchUidByRemoteId(self::TABLE, self::WIELANDGUT), 'hosts_events'));
+        $this->assertSame([], $this->fetchMmRelatedUidsByRemoteId(self::TABLE, self::WIELANDGUT, 'hosts_events'));
     }
 
     #[Test]

@@ -32,6 +32,15 @@ return (static function (string $tableName): array {
                     'searchable' => false,
                 ],
             ],
+            // A value delivered under two properties is one term per property.
+            'property' => [
+                'label' => $languagePath . '.property',
+                'l10n_mode' => 'exclude',
+                'config' => [
+                    'type' => 'input',
+                    'searchable' => false,
+                ],
+            ],
             'title' => [
                 'label' => $languagePath . '.title',
                 'config' => [
@@ -45,7 +54,7 @@ return (static function (string $tableName): array {
         ],
         'types' => [
             '0' => [
-                'showitem' => 'title, remote_id, --palette--;;language',
+                'showitem' => 'title, property, remote_id, --palette--;;language',
             ],
         ],
     ];

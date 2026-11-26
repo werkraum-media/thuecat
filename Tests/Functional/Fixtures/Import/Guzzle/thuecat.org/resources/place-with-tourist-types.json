@@ -1,0 +1,33 @@
+{
+    "@context": {
+        "schema": "http://schema.org/",
+        "thuecat": "https://thuecat.org/ontology/thuecat/1.0/",
+        "ttgds": "https://thuecat.org/ontology/ttgds/1.0/"
+    },
+    "@graph": [
+        {
+            "@id": "https://thuecat.org/resources/place-with-tourist-types",
+            "@type": [
+                "schema:Thing",
+                "schema:Place",
+                "schema:CivicStructure",
+                "ttgds:OtherInfraStructure"
+            ],
+            "schema:name": {
+                "@language": "de",
+                "@value": "Spielplatz am Markt"
+            },
+            "schema:touristType": [
+                {
+                    "@id": "https://thuecat.org/resources/tourist-type-families"
+                },
+                {
+                    "@id": "https://thuecat.org/resources/tourist-type-gone"
+                },
+                {
+                    "@id": "https://thuecat.org/resources/tourist-type-families"
+                }
+            ]
+        }
+    ]
+}

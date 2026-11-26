@@ -230,14 +230,14 @@ final class MeetingRoomImportTest extends AbstractImportTestCase
             static fn (array $room): bool => $room['remote_id'] === $tripleRoom
         ));
         $uid = $this->fetchUidByRemoteId(self::TABLE, $tripleRoom);
-        $this->assertContains($uid, $this->fetchMmRelatedUids(
+        $this->assertContains($uid, $this->fetchMmRelatedUidsByRemoteId(
             'tx_thuecat_tourist_attraction',
-            $this->fetchUidByRemoteId('tx_thuecat_tourist_attraction', self::MEETING_VENUE_WITH_ROOMS),
+            self::MEETING_VENUE_WITH_ROOMS,
             'meeting_rooms'
         ));
-        $this->assertContains($uid, $this->fetchMmRelatedUids(
+        $this->assertContains($uid, $this->fetchMmRelatedUidsByRemoteId(
             self::TABLE,
-            $this->fetchUidByRemoteId(self::TABLE, 'https://thuecat.org/resources/380984144868-tjdz'),
+            'https://thuecat.org/resources/380984144868-tjdz',
             'contained_rooms'
         ));
     }

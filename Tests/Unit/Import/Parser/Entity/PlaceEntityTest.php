@@ -209,6 +209,32 @@ final class PlaceEntityTest extends AbstractImportTestCase
     }
 
     #[Test]
+    public function relatesTypedCurieLiteralsAndTouristTypesAsTerms(): void
+    {
+        $entity = new PlaceEntity();
+        $this->parsedRow($entity, self::POINT_OF_INTEREST + [
+            'schema:paymentAccepted' => [
+                ['@type' => 'thuecat:PaymentAcceptedEnum', '@value' => 'thuecat:CashPayment'],
+                ['@type' => 'thuecat:PaymentAcceptedEnum', '@value' => 'thuecat:EC'],
+            ],
+            'schema:medicalSpecialty' => ['@type' => 'schema:MedicalSpecialty', '@value' => 'schema:Pulmonary'],
+            'schema:url' => ['@type' => 'schema:URL', '@value' => 'https://example.com/'],
+            'schema:checkinTime' => ['@type' => 'schema:Time', '@value' => '14:00:00'],
+            'schema:slogan' => ['@language' => 'de', '@value' => 'thuecat:Highlight'],
+            'schema:alternateName' => ['@type' => 'schema:Text', '@value' => 'thuecat: Highlight'],
+            'schema:touristType' => [['@id' => 'test:tourist-type']],
+            'schema:containedInPlace' => [['@id' => 'test:town']],
+        ]);
+
+        $this->assertSame([
+            ['property' => 'schema:paymentAccepted', 'value' => 'thuecat:CashPayment', 'reference' => false],
+            ['property' => 'schema:paymentAccepted', 'value' => 'thuecat:EC', 'reference' => false],
+            ['property' => 'schema:medicalSpecialty', 'value' => 'schema:Pulmonary', 'reference' => false],
+            ['property' => 'schema:touristType', 'value' => 'test:tourist-type', 'reference' => true],
+        ], $entity->getTerms());
+    }
+
+    #[Test]
     public function writesEveryDeliveredUrlOfAProperty(): void
     {
         $row = $this->parsedRow(new PlaceEntity(), [
