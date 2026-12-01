@@ -244,7 +244,12 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
         'schema:audience' => 'reference not followed',
         'schema:logo' => 'reference not followed',
         'thuecat:containedInSkiResort' => 'ski resorts are no relation target',
+        'schema:aggregateRating' => 'third-party review score, stale between imports',
+        'schema:owns' => 'reference not followed',
     ];
+
+    // A value may come wrapped in a node naming what it is; the wrapper's property names the term or fact.
+    protected const VALUE_WRAPPERS = ['schema:value', 'thuecat:featureName', 'schema:ratingValue'];
 
     // Read outside the column, child and reference maps.
     protected const OTHER_MAPPED_PROPERTIES = [
@@ -471,7 +476,7 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
             $taggedByLanguage = [];
             $translatable = [];
             foreach ($this->nodesOf($values) as $value) {
-                $literal = $value['schema:value'] ?? $value;
+                $literal = $this->unwrapped($value);
                 if (!is_array($literal) || !is_string($literal['@value'] ?? null)) {
                     continue;
                 }
@@ -542,7 +547,7 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
             }
 
             foreach ($this->nodesOf($values) as $value) {
-                $literal = $value['schema:value'] ?? $value;
+                $literal = $this->unwrapped($value);
                 if (is_array($literal) && is_string($literal['@value'] ?? null)) {
                     continue;
                 }
@@ -556,6 +561,20 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
                 break;
             }
         }
+    }
+
+    /**
+     * @param array<string, mixed> $value
+     */
+    protected function unwrapped(array $value): mixed
+    {
+        foreach (self::VALUE_WRAPPERS as $wrapper) {
+            if (isset($value[$wrapper])) {
+                return $value[$wrapper];
+            }
+        }
+
+        return $value;
     }
 
     /**
@@ -578,8 +597,13 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
                     continue;
                 }
 
-                $curie = $value['@value'] ?? null;
-                if (!isset($value['@type']) || !is_string($curie) || preg_match(self::CURIE_PATTERN, $curie) !== 1) {
+                $literal = $this->unwrapped($value);
+                if (!is_array($literal) || !isset($literal['@type'])) {
+                    continue;
+                }
+
+                $curie = $literal['@value'] ?? null;
+                if (!is_string($curie) || preg_match(self::CURIE_PATTERN, $curie) !== 1) {
                     continue;
                 }
 

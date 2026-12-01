@@ -587,6 +587,14 @@ final class PlaceEntityTest extends AbstractImportTestCase
             ['@type' => 'thuecat:Language', '@value' => 'thuecat:English'],
         ]];
         yield 'channel' => ['tourism:channel', [['@id' => 'test:channel-1'], ['@id' => 'test:channel-2']]];
+        yield 'aggregate rating' => ['schema:aggregateRating', [
+            '@type' => ['schema:AggregateRating', 'schema:Rating'],
+            'schema:ratingValue' => ['@type' => 'schema:Number', '@value' => '4.5'],
+            'schema:worstRating' => ['@type' => 'schema:Number', '@value' => '1'],
+            'schema:ratingCount' => ['@type' => 'schema:Integer', '@value' => '100'],
+            'schema:bestRating' => ['@type' => 'schema:Number', '@value' => '5.0'],
+        ]];
+        yield 'owns' => ['schema:owns', ['@id' => 'test:owned']];
     }
 
     #[DataProvider('knownSkips')]
@@ -649,6 +657,60 @@ final class PlaceEntityTest extends AbstractImportTestCase
 
         $this->assertSame(['test:newThing'], array_keys($parserContext->unmappedProperties));
         $this->assertSame('test:place', $parserContext->unmappedProperties['test:newThing']['remoteId']);
+    }
+
+    #[Test]
+    public function amenityFeaturesAndAStarRatingEnumBecomeTermsOfTheirProperty(): void
+    {
+        $feature = static fn (string $name): array => [
+            '@type' => ['schema:PropertyValue', 'schema:LocationFeatureSpecification'],
+            'thuecat:featureName' => ['@type' => 'thuecat:LodgingBusinessFeatures', '@value' => $name],
+        ];
+        $entity = new PlaceEntity();
+        $parserContext = new ParserContext(0);
+
+        $this->parsedRow($entity, [
+            ...self::LODGING,
+            'schema:amenityFeature' => [
+                $feature('thuecat:WLAN'),
+                [...$feature('thuecat:Restaurant'), 'schema:hoursAvailable' => ['@type' => 'schema:OpeningHoursSpecification']],
+            ],
+            'schema:starRating' => [
+                '@type' => ['schema:Rating'],
+                'schema:ratingValue' => ['@type' => 'thuecat:StarRatingValue', '@value' => 'thuecat:FourStar'],
+            ],
+        ], $parserContext);
+
+        $this->assertSame([
+            ['property' => 'schema:amenityFeature', 'value' => 'thuecat:WLAN', 'reference' => false],
+            ['property' => 'schema:amenityFeature', 'value' => 'thuecat:Restaurant', 'reference' => false],
+            ['property' => 'schema:starRating', 'value' => 'thuecat:FourStar', 'reference' => false],
+        ], $entity->getTerms());
+        $this->assertSame([], $this->childRowsOf($entity, PlaceFactEntity::TABLE));
+        $this->assertSame([], $parserContext->unmappedProperties);
+    }
+
+    #[Test]
+    public function aNumericStarRatingBecomesAFact(): void
+    {
+        $entity = new PlaceEntity();
+        $parserContext = new ParserContext(0);
+
+        $this->parsedRow($entity, [
+            ...self::LODGING,
+            'schema:starRating' => [
+                '@type' => ['schema:Rating'],
+                'schema:ratingValue' => ['@type' => 'schema:Number', '@value' => '3'],
+            ],
+        ], $parserContext);
+
+        $facts = $this->childRowsOf($entity, PlaceFactEntity::TABLE);
+        $this->assertSame(
+            [['schema:starRating', '3']],
+            array_map(static fn (array $fact): array => [$fact['property'], $fact['value']], $facts)
+        );
+        $this->assertSame([], $entity->getTerms());
+        $this->assertSame([], $parserContext->unmappedProperties);
     }
 
     #[Test]
