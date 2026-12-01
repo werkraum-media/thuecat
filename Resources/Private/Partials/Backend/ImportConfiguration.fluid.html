@@ -119,12 +119,14 @@
                 <td>{job.row.failedItems}</td>
                 <td>{job.row.skippedItems}</td>
             </tr>
-            <f:if condition="{job.log}">
+            <f:if condition="{job.hasLog}">
                 <tr data-job-log="{job.row.uid}">
                     <td colspan="8">
                         <details data-fold="log-{job.row.uid}" data-fold-default="closed"{f:if(condition: job.logOpen, then: ' open')}>
                             <summary>{f:translate(key: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_mod_imports.xlf:job.log')}</summary>
-                            <f:render partial="Backend/ImportLog" arguments="{log: job.log}" />
+                            <f:if condition="{job.log}">
+                                <f:render partial="Backend/ImportLog" arguments="{log: job.log}" />
+                            </f:if>
                         </details>
                     </td>
                 </tr>

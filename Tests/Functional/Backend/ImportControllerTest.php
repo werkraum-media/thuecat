@@ -383,10 +383,71 @@ final class ImportControllerTest extends AbstractBackendTestCase
     #[Test]
     public function indexShowsEachJobsLogEntriesInACollapsibleBlockBeneathIt(string $line): void
     {
+        /** @var BackendUserAuthentication $backendUser set up by the base class */
+        $backendUser = $GLOBALS['BE_USER'];
+        $backendUser->uc['thuecat_imports'] = ['open' => 'jobs-41,log-2'];
+
         $this->assertMatchesRegularExpression(
             '#<tr data-job="2".*<tr data-job-log="2"' . self::ROW . '<details' . self::ROW . preg_quote($line, '#') . '#s',
             (string)$this->get(ImportController::class)->indexAction($this->request)->getBody()
         );
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function foldedLogs(): iterable
+    {
+        yield 'the log is closed' => ['jobs-41'];
+        yield 'the jobs around an open log are closed' => ['log-2'];
+    }
+
+    #[DataProvider('foldedLogs')]
+    #[Test]
+    public function indexRendersNoLogEntriesWhileTheLogOrItsJobsAreFolded(string $openFolds): void
+    {
+        /** @var BackendUserAuthentication $backendUser set up by the base class */
+        $backendUser = $GLOBALS['BE_USER'];
+        $backendUser->uc['thuecat_imports'] = ['open' => $openFolds];
+
+        $html = (string)$this->get(ImportController::class)->indexAction($this->request)->getBody();
+
+        $this->assertMatchesRegularExpression('#<tr data-job-log="2"' . self::ROW . '<details data-fold="log-2"#s', $html);
+        $this->assertStringNotContainsString('https://thuecat.org/resources/ref-1', $html);
+    }
+
+    /**
+     * @return iterable<string, array{int, list<int>, list<int>}>
+     */
+    public static function offeredLogs(): iterable
+    {
+        yield 'done without findings' => [84, [23], [27]];
+        yield 'done with warnings' => [83, [29], [30]];
+        yield 'done with errors' => [82, [22, 28], []];
+        yield 'failed' => [81, [21, 20], [31]];
+        yield 'running after a failure' => [86, [26, 25], []];
+    }
+
+    /**
+     * @param list<int> $offered
+     * @param list<int> $notOffered
+     */
+    #[DataProvider('offeredLogs')]
+    #[Test]
+    public function indexOffersTheLogOfTheLastJobAndAfterAFailureTheOneBefore(int $configuration, array $offered, array $notOffered): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/ImportModuleOutcomes.csv');
+
+        $html = (string)$this->get(ImportController::class)->indexAction($this->request)->getBody();
+
+        $this->assertStringContainsString('<tr data-jobs="' . $configuration . '">', $html);
+        foreach ($offered as $job) {
+            $this->assertStringContainsString('<tr data-job-log="' . $job . '">', $html);
+        }
+
+        foreach ($notOffered as $job) {
+            $this->assertStringNotContainsString('<tr data-job-log="' . $job . '">', $html);
+        }
     }
 
     #[Test]
@@ -718,6 +779,24 @@ final class ImportControllerTest extends AbstractBackendTestCase
             '#<tr data-configuration="41">' . self::ROW . '<span class="badge badge-info">queued</span>.*<tr data-job="' . $job . '"#s',
             $status['configurations'][41]
         );
+    }
+
+    #[Test]
+    public function statusRendersTheLogOfAnExpandedJob(): void
+    {
+        /** @var BackendUserAuthentication $backendUser set up by the base class */
+        $backendUser = $GLOBALS['BE_USER'];
+        $backendUser->uc['thuecat_imports'] = ['open' => 'jobs-41,log-2'];
+
+        $response = $this->get(ImportController::class)->statusAction(
+            $this->request->withQueryParams(['configurations' => '41'])
+        );
+
+        $status = json_decode((string)$response->getBody(), true);
+        $this->assertIsArray($status);
+        $this->assertIsArray($status['configurations']);
+        $this->assertIsString($status['configurations'][41]);
+        $this->assertStringContainsString('https://thuecat.org/resources/ref-1', $status['configurations'][41]);
     }
 
     #[Test]

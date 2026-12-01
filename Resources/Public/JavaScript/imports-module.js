@@ -72,6 +72,10 @@ document.addEventListener('toggle', (event) => {
     }
 
     save();
+    // A folded log is not rendered, so opening a block fetches what it now shows.
+    if (details.open) {
+        refresh().catch(() => {});
+    }
 }, true);
 
 // One button per site opens every jobs block of the site, or closes them all once none is closed.

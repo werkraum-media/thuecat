@@ -268,6 +268,8 @@ class ImportController
         // A last job that ended with errors shows its log without a click, unless the user closed it.
         $openByDefault = $outcomeState === 'danger';
         $fold = 'jobs-' . $row->uid;
+        $jobsOpen = in_array($fold, $folds['open'], true) || ($openByDefault && !in_array($fold, $folds['closed'], true));
+        $offeredLogs = $this->offeredLogs($row);
 
         return [
             'row' => $row,
@@ -279,28 +281,49 @@ class ImportController
             ],
             'fold' => [
                 'default' => $openByDefault ? 'open' : 'closed',
-                'open' => in_array($fold, $folds['open'], true) || ($openByDefault && !in_array($fold, $folds['closed'], true)),
+                'open' => $jobsOpen,
             ],
-            'jobs' => array_map(fn (ImportJobOverviewRow $job): array => $this->listedJob($job, $folds['open']), $row->jobs),
+            'jobs' => array_map(
+                fn (ImportJobOverviewRow $job): array => $this->listedJob($job, in_array($job->uid, $offeredLogs, true), $jobsOpen, $folds['open']),
+                $row->jobs
+            ),
         ];
+    }
+
+    /**
+     * The log of the last job, and after a failure also the one before, which tells whether it worked before.
+     *
+     * @return list<int> job uids
+     */
+    protected function offeredLogs(ImportConfigurationOverviewRow $row): array
+    {
+        $withLog = array_values(array_filter($row->jobs, static fn (ImportJobOverviewRow $job): bool => $job->importLog > 0));
+
+        return array_map(
+            static fn (ImportJobOverviewRow $job): int => $job->uid,
+            array_slice($withLog, 0, in_array($row->lastOutcome, ['errors', 'failed'], true) ? 2 : 1)
+        );
     }
 
     /**
      * @param list<string> $openFolds
      *
-     * @return array{row: ImportJobOverviewRow, trigger: string, user: string, log: ImportLog|null, logOpen: bool, progress: int, estimate: string}
+     * @return array{row: ImportJobOverviewRow, trigger: string, user: string, hasLog: bool, log: ImportLog|null, logOpen: bool, progress: int, estimate: string}
      */
-    protected function listedJob(ImportJobOverviewRow $job, array $openFolds): array
+    protected function listedJob(ImportJobOverviewRow $job, bool $hasLog, bool $jobsOpen, array $openFolds): array
     {
         $user = $job->backendUser > 0 ? BackendUtility::getRecord('be_users', $job->backendUser)['username'] ?? '' : '';
-        $log = $job->importLog > 0 ? $this->importLogRepository->findByUid($job->importLog) : null;
+        $logOpen = in_array('log-' . $job->uid, $openFolds, true);
+        // A log holds an entry per record, so only the one the user can see is loaded.
+        $log = $hasLog && $logOpen && $jobsOpen ? $this->importLogRepository->findByUid($job->importLog) : null;
 
         return [
             'row' => $job,
             'trigger' => $this->getLanguageService()->sL(self::LABELS . 'job.trigger.' . $job->trigger),
             'user' => is_string($user) ? $user : '',
+            'hasLog' => $hasLog,
             'log' => $log instanceof ImportLog ? $log : null,
-            'logOpen' => in_array('log-' . $job->uid, $openFolds, true),
+            'logOpen' => $logOpen,
             'progress' => $job->totalItems > 0 ? intdiv(100 * $job->finishedItems, $job->totalItems) : 0,
             'estimate' => $job->estimate === null ? '' : $this->estimate($job->estimate),
         ];

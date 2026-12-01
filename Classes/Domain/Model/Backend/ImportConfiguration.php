@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace WerkraumMedia\ThueCat\Domain\Model\Backend;
 
 use DateTimeImmutable;
+use TYPO3\CMS\Extbase\Attribute\ORM\Lazy;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 
@@ -61,6 +62,7 @@ class ImportConfiguration extends AbstractEntity implements ImportConfigurationI
     /**
      * @var ObjectStorage<ImportLog>
      */
+    #[Lazy]
     protected ObjectStorage $logs;
 
     /**
