@@ -122,26 +122,36 @@ class Resolver
         'managedBy' => [
             'tx_thuecat_organisation' => 'managed_by',
         ],
+        // A place's own buckets: only the place has fields for a place target.
+        PlaceEntity::MANAGED_BY_BUCKET => [
+            'tx_thuecat_organisation' => 'managed_by',
+            PlaceEntity::TABLE => 'managed_by_place',
+        ],
+        PlaceEntity::OPERATED_BY_BUCKET => [
+            'tx_thuecat_organisation' => 'operated_by',
+            PlaceEntity::TABLE => 'operated_by_place',
+        ],
         'containedInPlace' => [
             'tx_thuecat_town' => 'town',
             'tx_thuecat_organisation' => 'contained_in_organisation',
-            'tx_thuecat_tourist_attraction' => 'contained_in_attraction',
-            'tx_thuecat_tourist_information' => 'contained_in_tourist_information',
-            'tx_thuecat_parking_facility' => 'contained_in_parking_facility',
+            PlaceEntity::TABLE => 'contained_in_place',
             'tx_thuecat_trail' => 'contained_in_trail',
-            'tx_thuecat_place' => 'contained_in_place',
         ],
         'parkingFacilityNearBy' => [
-            'tx_thuecat_parking_facility' => 'parking_facility_near_by',
+            PlaceEntity::TABLE => 'parking_facility_near_by',
         ],
-        'operatedBy' => [
-            'tx_thuecat_organisation' => 'operated_by',
+        'objectsNearBy' => [
+            PlaceEntity::TABLE => 'objects_near_by',
+        ],
+        'managedObjects' => [
+            PlaceEntity::TABLE => 'managed_objects',
+        ],
+        'department' => [
+            PlaceEntity::TABLE => 'departments',
         ],
         'geoTouches' => [
             'tx_thuecat_trail' => 'geo_touches_trail',
-        ],
-        'managedObjects' => [
-            'tx_thuecat_tourist_attraction' => 'managed_objects',
+            PlaceEntity::TABLE => 'geo_touches_place',
         ],
         PlaceEntity::ROOMS_BUCKET => [
             MeetingRoomEntity::TABLE => 'meeting_rooms',

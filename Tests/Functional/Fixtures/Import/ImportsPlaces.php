@@ -8,13 +8,15 @@ $roots = [
     1 => 'place-store',
     2 => 'place-manufacturer',
     3 => 'place-attraction',
-    4 => 'attraction-on-a-square',
+    4 => 'place-with-relations',
     5 => 'place-point-of-interest',
     6 => 'place-conference-hotel',
     7 => 'claiming-parking',
     8 => 'place-restaurant',
     9 => 'place-playground',
     10 => 'place-former-venue',
+    11 => 'place-in-destinations',
+    12 => 'place-managed-by-place',
 ];
 
 $configurations = [];

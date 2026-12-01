@@ -1,0 +1,78 @@
+{
+    "@context": {
+        "schema": "http://schema.org/",
+        "thuecat": "https://thuecat.org/ontology/thuecat/1.0/",
+        "ttgds": "https://thuecat.org/ontology/ttgds/1.0/"
+    },
+    "@graph": [
+        {
+            "@id": "https://thuecat.org/resources/place-with-relations",
+            "@type": [
+                "schema:Place",
+                "schema:Thing",
+                "schema:TouristAttraction",
+                "schema:Museum",
+                "ttgds:PointOfInterest"
+            ],
+            "schema:name": [
+                {
+                    "@language": "de",
+                    "@value": "Parkmuseum"
+                }
+            ],
+            "schema:containedInPlace": [
+                {
+                    "@id": "https://thuecat.org/resources/relation-town"
+                },
+                {
+                    "@id": "https://thuecat.org/resources/relation-container-place"
+                },
+                {
+                    "@id": "https://thuecat.org/resources/relation-organisation"
+                },
+                {
+                    "@id": "https://thuecat.org/resources/relation-trail"
+                }
+            ],
+            "thuecat:contentResponsible": {
+                "@id": "https://thuecat.org/resources/relation-organisation"
+            },
+            "thuecat:managedBy": [
+                {
+                    "@id": "https://thuecat.org/resources/relation-operator"
+                },
+                {
+                    "@id": "https://thuecat.org/resources/relation-operating-place"
+                }
+            ],
+            "thuecat:parkingFacilityNearBy": {
+                "@id": "https://thuecat.org/resources/relation-parking"
+            },
+            "thuecat:objectsNearBy": {
+                "@id": "https://thuecat.org/resources/relation-charging-station"
+            },
+            "thuecat:managedObjects": {
+                "@id": "https://thuecat.org/resources/relation-managed-place"
+            },
+            "schema:department": {
+                "@id": "https://thuecat.org/resources/relation-department"
+            },
+            "schema:geoTouches": [
+                {
+                    "@id": "https://thuecat.org/resources/relation-trail"
+                },
+                {
+                    "@id": "https://thuecat.org/resources/relation-touched-place"
+                }
+            ],
+            "schema:containsPlace": [
+                {
+                    "@id": "https://thuecat.org/resources/relation-meeting-room"
+                },
+                {
+                    "@id": "https://thuecat.org/resources/relation-contained-place"
+                }
+            ]
+        }
+    ]
+}

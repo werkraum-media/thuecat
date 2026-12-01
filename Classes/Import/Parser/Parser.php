@@ -23,6 +23,7 @@ namespace WerkraumMedia\ThueCat\Import\Parser;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\DecliningEntityInterface;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\EntityInterface;
 
 #[Autoconfigure(public: true)]
@@ -130,6 +131,12 @@ class Parser
         $candidates = [];
         foreach ($this->entities as $candidate) {
             if (!$candidate instanceof EntityInterface) {
+                continue;
+            }
+
+            if ($candidate instanceof DecliningEntityInterface
+                && array_filter($types, static fn (mixed $type): bool => in_array($type, $candidate->declinesTypes(), true)) !== []
+            ) {
                 continue;
             }
 

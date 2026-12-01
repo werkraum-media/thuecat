@@ -47,6 +47,7 @@ final class MediaImportTest extends AbstractImportTestCase
     {
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTouristAttractionWithMedia.php');
         $this->expectFetch('attraction-with-media.json');
+        $this->expectFetch('018132452787-ngbe.json');
         $this->expectFetch('image-with-foreign-author.json');
         $this->expectFetch('author-with-names.json');
         $this->expectFetch('image-with-author-string.json');
@@ -615,6 +616,7 @@ final class MediaImportTest extends AbstractImportTestCase
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ReimportDropsTranslatedMediaReference.php');
         $this->seedExistingMediaFiles();
         $this->expectFetch('attraction-with-media.json');
+        $this->expectFetch('018132452787-ngbe.json');
         $this->expectFetch('image-with-foreign-author.json');
         $this->expectFetch('author-with-names.json');
         $this->expectFetch('image-with-author-string.json');
@@ -669,6 +671,7 @@ final class MediaImportTest extends AbstractImportTestCase
         // Files are already in the target folder, so only the JSON graph is
         // fetched; no image download.
         $this->expectFetch('attraction-with-media.json');
+        $this->expectFetch('018132452787-ngbe.json');
         $this->expectFetch('image-with-foreign-author.json');
         $this->expectFetch('author-with-names.json');
         $this->expectFetch('image-with-author-string.json');
@@ -688,6 +691,7 @@ final class MediaImportTest extends AbstractImportTestCase
     {
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTouristAttractionWithFailingImage.php');
         $this->expectFetch('attraction-with-failing-image.json');
+        $this->expectFetch('018132452787-ngbe.json');
         $this->expectFetch('image-served-before-failure.json');
         $this->expectFetch('image-failing-download.json');
         $this->expectFetch('image-served-after-failure.json');
@@ -721,6 +725,7 @@ final class MediaImportTest extends AbstractImportTestCase
     {
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTouristAttractionWithFailingImage.php');
         $this->expectFetch('attraction-with-failing-image.json');
+        $this->expectFetch('018132452787-ngbe.json');
         $this->expectFetch('image-served-before-failure.json');
         $this->expectFetch('image-failing-download.json');
         $this->expectFetch('image-served-after-failure.json');
@@ -770,6 +775,7 @@ final class MediaImportTest extends AbstractImportTestCase
     {
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTouristAttractionWithFailingImage.php');
         $this->expectFetch('attraction-with-failing-image.json');
+        $this->expectFetch('018132452787-ngbe.json');
         $this->expectFetch('image-served-before-failure.json');
         $this->expectFetch('image-failing-download.json');
         $this->expectFetch('image-served-after-failure.json');

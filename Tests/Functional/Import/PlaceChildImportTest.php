@@ -37,7 +37,7 @@ final class PlaceChildImportTest extends AbstractImportTestCase
         parent::setUp();
 
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/ImportsPlaceChildren.csv');
-        $this->expectFetch('place-with-children.json', 'place-charging-station.json');
+        $this->expectFetch('place-with-children.json', 'contained-elsewhere.json', 'place-charging-station.json');
     }
 
     #[Test]

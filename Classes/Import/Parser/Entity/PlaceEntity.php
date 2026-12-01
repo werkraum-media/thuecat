@@ -30,7 +30,7 @@ use WerkraumMedia\ThueCat\Import\Parser\ParserContext;
  * and any schema:Place no other entity claims. What a place is used as is
  * written as facets from its @type, never as a table or record type.
  */
-class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface
+class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, DecliningEntityInterface
 {
     public const TABLE = 'tx_thuecat_place';
 
@@ -42,6 +42,22 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface
     public const HOSTED_EVENTS_BUCKET = 'hostedEvents';
 
     public const ROOMS_BUCKET = 'meetingRooms';
+
+    public const MANAGED_BY_BUCKET = 'placeManagedBy';
+
+    public const OPERATED_BY_BUCKET = 'operatedBy';
+
+    // Upstream property => transient bucket.
+    protected const REFERENCES = [
+        'schema:containedInPlace' => 'containedInPlace',
+        'thuecat:contentResponsible' => self::MANAGED_BY_BUCKET,
+        'thuecat:managedBy' => self::OPERATED_BY_BUCKET,
+        'thuecat:parkingFacilityNearBy' => 'parkingFacilityNearBy',
+        'thuecat:objectsNearBy' => 'objectsNearBy',
+        'thuecat:managedObjects' => 'managedObjects',
+        'schema:department' => 'department',
+        'schema:geoTouches' => 'geoTouches',
+    ];
 
     protected const URLS = [
         'url' => 'schema:url',
@@ -308,6 +324,13 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface
             $this->recordTransient($bucket, $node[$property] ?? null);
         }
 
+        foreach (self::REFERENCES as $property => $bucket) {
+            $this->recordTransient($bucket, $node[$property] ?? null);
+        }
+
+        // Inline nodes are accommodation units; references relate meeting rooms only.
+        $this->recordTransient(self::ROOMS_BUCKET, $this->bareReferencesOnly($node['schema:containsPlace'] ?? null));
+
         $this->applyCategoryMapper(new PlaceCategoryMapper(), $node);
         $this->recordKeywords($node);
     }
@@ -467,6 +490,12 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface
             'ttgds:FoodEstablishmentLodgingBusiness',
             'schema:Place',
         ];
+    }
+
+    // Towns are the only destinations related; regions, ski resorts and waters are no places.
+    public function declinesTypes(): array
+    {
+        return ['ttgds:Destination'];
     }
 
     public static function anchorScope(): string

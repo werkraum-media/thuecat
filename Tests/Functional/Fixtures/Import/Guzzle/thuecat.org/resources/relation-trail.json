@@ -6,19 +6,17 @@
     },
     "@graph": [
         {
-            "@id": "https://thuecat.org/resources/place-square",
+            "@id": "https://thuecat.org/resources/relation-trail",
             "@type": [
-                "schema:Organization",
                 "schema:Place",
                 "schema:Thing",
-                "schema:LocalBusiness",
-                "thuecat:StrollingMile",
-                "ttgds:OtherInfraStructure"
+                "thuecat:Trail",
+                "ttgds:Trail"
             ],
             "schema:name": [
                 {
                     "@language": "de",
-                    "@value": "Fischmarkt"
+                    "@value": "Gera-Radweg"
                 }
             ]
         }

@@ -21,7 +21,6 @@ declare(strict_types=1);
 namespace WerkraumMedia\ThueCat\Tests\Functional\Import;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Test;
 use WerkraumMedia\ThueCat\Domain\Model\PlaceFacet;
 use WerkraumMedia\ThueCat\Tests\Functional\AbstractImportTestCase;
@@ -131,9 +130,87 @@ final class PlaceImportTest extends AbstractImportTestCase
     }
 
     #[Test]
-    #[DoesNotPerformAssertions]
-    public function placeRelatesTheSquareItIsContainedIn(): void
+    public function relatesEveryReferenceOnTheFieldOfItsTarget(): void
     {
-        $this->markTestSkipped('A place relates the place it is contained in from 7.1 on; 7.1 writes this test.');
+        $this->expectFetch(
+            'place-with-relations.json',
+            'relation-town.json',
+            'relation-container-place.json',
+            'relation-organisation.json',
+            'relation-trail.json',
+            'relation-operator.json',
+            'relation-operating-place.json',
+            'relation-parking.json',
+            'relation-charging-station.json',
+            'relation-managed-place.json',
+            'relation-department.json',
+            'relation-touched-place.json',
+            'relation-meeting-room.json',
+            'relation-contained-place.json',
+        );
+
+        $this->importJob(4);
+
+        $place = $this->fetchRowByRemoteId('tx_thuecat_place', self::RESOURCES . 'place-with-relations');
+        foreach ([
+            'town' => ['tx_thuecat_town', 'relation-town'],
+            'contained_in_place' => ['tx_thuecat_place', 'relation-container-place'],
+            'contained_in_organisation' => ['tx_thuecat_organisation', 'relation-organisation'],
+            'contained_in_trail' => ['tx_thuecat_trail', 'relation-trail'],
+            'managed_by' => ['tx_thuecat_organisation', 'relation-organisation'],
+            'operated_by' => ['tx_thuecat_organisation', 'relation-operator'],
+            'operated_by_place' => ['tx_thuecat_place', 'relation-operating-place'],
+            'parking_facility_near_by' => ['tx_thuecat_place', 'relation-parking'],
+            'objects_near_by' => ['tx_thuecat_place', 'relation-charging-station'],
+            'managed_objects' => ['tx_thuecat_place', 'relation-managed-place'],
+            'departments' => ['tx_thuecat_place', 'relation-department'],
+            'geo_touches_trail' => ['tx_thuecat_trail', 'relation-trail'],
+            'geo_touches_place' => ['tx_thuecat_place', 'relation-touched-place'],
+        ] as $field => [$table, $resource]) {
+            $uid = $this->fetchUidByRemoteId($table, self::RESOURCES . $resource);
+            $this->assertGreaterThan(0, $uid, $resource);
+            $this->assertSame((string)$uid, is_scalar($place[$field]) ? (string)$place[$field] : null, $field);
+        }
+
+        $this->assertSame(
+            [self::RESOURCES . 'relation-meeting-room'],
+            $this->fetchMmRelatedRemoteIds('tx_thuecat_place', self::RESOURCES . 'place-with-relations', 'meeting_rooms')
+        );
+        $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_place', self::RESOURCES . 'relation-contained-place'));
+    }
+
+    #[Test]
+    public function relatesNoDestinationButTheTown(): void
+    {
+        $this->expectFetch('place-in-destinations.json', 'relation-town.json', 'relation-region.json', 'relation-ski-resort.json');
+
+        $this->importJob(11);
+
+        $this->assertSame(
+            (string)$this->fetchUidByRemoteId('tx_thuecat_town', self::RESOURCES . 'relation-town'),
+            $this->fetchRowByRemoteId('tx_thuecat_place', self::RESOURCES . 'place-in-destinations')['town']
+        );
+        foreach (['relation-region', 'relation-ski-resort'] as $resource) {
+            foreach (['tx_thuecat_place', 'tx_thuecat_town', 'tx_thuecat_organisation'] as $table) {
+                $this->assertSame(0, $this->fetchUidByRemoteId($table, self::RESOURCES . $resource), $resource . ' in ' . $table);
+            }
+        }
+
+        $this->assertSame([], $this->getLogEntriesOfType('referenceUnrelatable'));
+    }
+
+    #[Test]
+    public function relatesThePlaceResponsibleForIt(): void
+    {
+        $this->expectFetch('place-managed-by-place.json', 'relation-managing-place.json');
+
+        $this->importJob(12);
+
+        $managingPlace = $this->fetchUidByRemoteId('tx_thuecat_place', self::RESOURCES . 'relation-managing-place');
+        $this->assertGreaterThan(0, $managingPlace);
+        $this->assertSame(
+            $managingPlace,
+            $this->fetchRowByRemoteId('tx_thuecat_place', self::RESOURCES . 'place-managed-by-place')['managed_by_place']
+        );
     }
 }

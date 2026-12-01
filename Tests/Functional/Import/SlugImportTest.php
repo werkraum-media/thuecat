@@ -30,6 +30,7 @@ final class SlugImportTest extends AbstractImportTestCase
     {
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsTouristAttractionWithSingleSlogan.php');
         $this->expectFetch('attraction-with-single-slogan.json');
+        $this->expectFetch('018132452787-ngbe.json');
 
         $this->importJob(1);
 
@@ -48,6 +49,7 @@ final class SlugImportTest extends AbstractImportTestCase
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsTouristAttractionWithSingleSlogan.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/ExistingAttractionWithSameTitle.csv');
         $this->expectFetch('attraction-with-single-slogan.json');
+        $this->expectFetch('018132452787-ngbe.json');
 
         $this->importJob(1);
 
@@ -66,6 +68,7 @@ final class SlugImportTest extends AbstractImportTestCase
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsTouristAttractionWithSingleSlogan.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/ExistingAttractionWithOldTitleAndSlug.csv');
         $this->expectFetch('attraction-with-single-slogan.json');
+        $this->expectFetch('018132452787-ngbe.json');
 
         $this->importJob(1);
 

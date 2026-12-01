@@ -1,0 +1,24 @@
+{
+    "@context": {
+        "schema": "http://schema.org/",
+        "thuecat": "https://thuecat.org/ontology/thuecat/1.0/",
+        "ttgds": "https://thuecat.org/ontology/ttgds/1.0/"
+    },
+    "@graph": [
+        {
+            "@id": "https://thuecat.org/resources/relation-charging-station",
+            "@type": [
+                "schema:Place",
+                "schema:Thing",
+                "thuecat:ElectricCarChargingStation",
+                "ttgds:OtherInfraStructure"
+            ],
+            "schema:name": [
+                {
+                    "@language": "de",
+                    "@value": "Ladesäule am Park"
+                }
+            ]
+        }
+    ]
+}

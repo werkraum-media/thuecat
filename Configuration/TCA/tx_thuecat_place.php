@@ -60,6 +60,31 @@ return (static function (string $tableName): array {
         ]),
     ];
 
+    $relationList = static fn (string $field, string $foreignTable): array => [
+        'label' => $languagePath . '.' . $field,
+        'l10n_mode' => 'exclude',
+        'config' => [
+            'type' => 'select',
+            'renderType' => 'selectMultipleSideBySide',
+            'foreign_table' => $foreignTable,
+            'readOnly' => true,
+        ],
+    ];
+    $relationSingle = static fn (string $field, string $foreignTable): array => [
+        'label' => $languagePath . '.' . $field,
+        'l10n_mode' => 'exclude',
+        'config' => [
+            'type' => 'select',
+            'renderType' => 'selectSingle',
+            'foreign_table' => $foreignTable,
+            'default' => 0,
+            'items' => [
+                ['label' => $languagePath . '.relation.none', 'value' => 0],
+            ],
+            'readOnly' => true,
+        ],
+    ];
+
     $columns = [
         'title' => $input('title', ''),
         'slug' => [
@@ -200,6 +225,31 @@ return (static function (string $tableName): array {
                 'renderType' => 'selectMultipleSideBySide',
                 'foreign_table' => 'tx_events_domain_model_event',
                 'MM' => 'tx_thuecat_place_hosts_events_mm',
+                'readOnly' => true,
+            ],
+        ],
+        'town' => $relationList('town', 'tx_thuecat_town'),
+        'contained_in_organisation' => $relationList('contained_in_organisation', 'tx_thuecat_organisation'),
+        'contained_in_place' => $relationList('contained_in_place', 'tx_thuecat_place'),
+        'contained_in_trail' => $relationList('contained_in_trail', 'tx_thuecat_trail'),
+        'managed_by' => $relationSingle('managed_by', 'tx_thuecat_organisation'),
+        'managed_by_place' => $relationSingle('managed_by_place', 'tx_thuecat_place'),
+        'operated_by' => $relationList('operated_by', 'tx_thuecat_organisation'),
+        'operated_by_place' => $relationList('operated_by_place', 'tx_thuecat_place'),
+        'parking_facility_near_by' => $relationList('parking_facility_near_by', 'tx_thuecat_place'),
+        'objects_near_by' => $relationList('objects_near_by', 'tx_thuecat_place'),
+        'managed_objects' => $relationList('managed_objects', 'tx_thuecat_place'),
+        'departments' => $relationList('departments', 'tx_thuecat_place'),
+        'geo_touches_trail' => $relationList('geo_touches_trail', 'tx_thuecat_trail'),
+        'geo_touches_place' => $relationList('geo_touches_place', 'tx_thuecat_place'),
+        'meeting_rooms' => [
+            'label' => $languagePath . '.meeting_rooms',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectMultipleSideBySide',
+                'foreign_table' => 'tx_thuecat_meeting_room',
+                'MM' => 'tx_thuecat_place_meeting_rooms_mm',
                 'readOnly' => true,
             ],
         ],
@@ -381,6 +431,10 @@ return (static function (string $tableName): array {
                     . ', parking_inline, parking_spaces_inline, charging_in_operation, number_of_charging_points,'
                     . ' charging_rated_power, charging_commissioning_date, third_party_source, third_party_id,'
                     . ' charging_points_inline'
+                    . ',--div--;' . $languagePath . '.tab.relations'
+                    . ', town, contained_in_place, contained_in_organisation, contained_in_trail, managed_by,'
+                    . ' managed_by_place, operated_by, operated_by_place, managed_objects, departments,'
+                    . ' parking_facility_near_by, objects_near_by, geo_touches_trail, geo_touches_place, meeting_rooms'
                     . ',--div--;' . $languagePath . '.tab.events'
                     . ', hosts_events'
                     . ',--div--;LLL:EXT:core/Resources/Private/Language/Form/locallang_tabs.xlf:categories'

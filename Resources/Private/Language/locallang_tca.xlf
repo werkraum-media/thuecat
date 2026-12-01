@@ -66,6 +66,57 @@
             <trans-unit id="tx_thuecat_place.hosts_events" xml:space="preserve">
                 <source>Hosts events</source>
             </trans-unit>
+            <trans-unit id="tx_thuecat_place.tab.relations" xml:space="preserve">
+                <source>Relations</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.town" xml:space="preserve">
+                <source>Town</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.contained_in_organisation" xml:space="preserve">
+                <source>Contained in organisation</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.contained_in_place" xml:space="preserve">
+                <source>Contained in place</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.contained_in_trail" xml:space="preserve">
+                <source>Contained in trail</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.managed_by" xml:space="preserve">
+                <source>Managed by organisation</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.managed_by_place" xml:space="preserve">
+                <source>Managed by place</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.relation.none" xml:space="preserve">
+                <source>Unknown</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.operated_by" xml:space="preserve">
+                <source>Operated by organisation</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.operated_by_place" xml:space="preserve">
+                <source>Operated by place</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.parking_facility_near_by" xml:space="preserve">
+                <source>Parking facilities near by</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.objects_near_by" xml:space="preserve">
+                <source>Objects near by</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.managed_objects" xml:space="preserve">
+                <source>Managed objects</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.departments" xml:space="preserve">
+                <source>Departments</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.geo_touches_trail" xml:space="preserve">
+                <source>Touches trail</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.geo_touches_place" xml:space="preserve">
+                <source>Touches place</source>
+            </trans-unit>
+            <trans-unit id="tx_thuecat_place.meeting_rooms" xml:space="preserve">
+                <source>Meeting rooms</source>
+            </trans-unit>
             <trans-unit id="tx_thuecat_place.slug" xml:space="preserve">
                 <source>URL segment</source>
             </trans-unit>

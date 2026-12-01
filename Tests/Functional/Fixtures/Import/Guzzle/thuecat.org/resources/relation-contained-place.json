@@ -6,22 +6,17 @@
     },
     "@graph": [
         {
-            "@id": "https://thuecat.org/resources/attraction-on-a-square",
+            "@id": "https://thuecat.org/resources/relation-contained-place",
             "@type": [
                 "schema:Place",
                 "schema:Thing",
-                "schema:TouristAttraction",
-                "ttgds:PointOfInterest"
+                "schema:Restaurant",
+                "ttgds:FoodEstablishmentLodgingBusiness"
             ],
             "schema:name": [
                 {
                     "@language": "de",
-                    "@value": "Brunnen am Platz"
-                }
-            ],
-            "schema:containedInPlace": [
-                {
-                    "@id": "https://thuecat.org/resources/place-square"
+                    "@value": "Parkcafé"
                 }
             ]
         }

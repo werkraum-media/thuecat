@@ -42,6 +42,10 @@ final class PlaceTcaTest extends AbstractFunctionalTestCase
 
     private const array CATEGORY = ['type' => 'category'];
 
+    private const array RELATION_LIST = ['type' => 'select', 'renderType' => 'selectMultipleSideBySide'];
+
+    private const array RELATION_SINGLE = ['type' => 'select', 'renderType' => 'selectSingle'];
+
     /**
      * @var array<string, array<string, array<string, mixed>>>
      */
@@ -108,6 +112,25 @@ final class PlaceTcaTest extends AbstractFunctionalTestCase
                 'type' => 'select',
                 'foreign_table' => 'tx_events_domain_model_event',
                 'MM' => 'tx_thuecat_place_hosts_events_mm',
+            ],
+            'town' => self::RELATION_LIST + ['foreign_table' => 'tx_thuecat_town'],
+            'contained_in_organisation' => self::RELATION_LIST + ['foreign_table' => 'tx_thuecat_organisation'],
+            'contained_in_place' => self::RELATION_LIST + ['foreign_table' => 'tx_thuecat_place'],
+            'contained_in_trail' => self::RELATION_LIST + ['foreign_table' => 'tx_thuecat_trail'],
+            'managed_by' => self::RELATION_SINGLE + ['foreign_table' => 'tx_thuecat_organisation'],
+            'managed_by_place' => self::RELATION_SINGLE + ['foreign_table' => 'tx_thuecat_place'],
+            'operated_by' => self::RELATION_LIST + ['foreign_table' => 'tx_thuecat_organisation'],
+            'operated_by_place' => self::RELATION_LIST + ['foreign_table' => 'tx_thuecat_place'],
+            'parking_facility_near_by' => self::RELATION_LIST + ['foreign_table' => 'tx_thuecat_place'],
+            'objects_near_by' => self::RELATION_LIST + ['foreign_table' => 'tx_thuecat_place'],
+            'managed_objects' => self::RELATION_LIST + ['foreign_table' => 'tx_thuecat_place'],
+            'departments' => self::RELATION_LIST + ['foreign_table' => 'tx_thuecat_place'],
+            'geo_touches_trail' => self::RELATION_LIST + ['foreign_table' => 'tx_thuecat_trail'],
+            'geo_touches_place' => self::RELATION_LIST + ['foreign_table' => 'tx_thuecat_place'],
+            'meeting_rooms' => [
+                'type' => 'select',
+                'foreign_table' => 'tx_thuecat_meeting_room',
+                'MM' => 'tx_thuecat_place_meeting_rooms_mm',
             ],
             'main_image' => self::FILE,
             'media_files' => self::FILE,
