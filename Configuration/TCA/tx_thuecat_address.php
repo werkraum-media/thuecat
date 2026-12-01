@@ -98,6 +98,7 @@ return (static function (string $tableName): array {
                 'l10n_mode' => 'exclude',
                 'config' => [
                     'type' => 'input',
+                    'readOnly' => true,
                 ],
             ],
         ],
