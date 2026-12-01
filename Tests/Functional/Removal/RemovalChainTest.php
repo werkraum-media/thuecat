@@ -154,10 +154,34 @@ final class RemovalChainTest extends AbstractRemovalTestCase
     }
 
     #[Test]
+    public function theFinishOfARevertedImportForgetsItsLastSuccessfulRun(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/ImportConfigurations.csv');
+        $job = $this->queueJob(Selection::ofOrigin(1, 7));
+
+        $this->get(RemovalFinishedHandler::class)(new RemovalFinished($job));
+
+        $this->assertSame(0, $this->importConfigurationValue(7, 'last_successful_run'), 'Its next run imports the whole channel again.');
+        $this->assertSame(1796000000, $this->importConfigurationValue(32, 'last_successful_run'));
+    }
+
+    #[Test]
+    public function theFinishOfAKindRemovalKeepsEveryLastSuccessfulRun(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/ImportConfigurations.csv');
+        $job = $this->queueJob(Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Folder, 10));
+
+        $this->get(RemovalFinishedHandler::class)(new RemovalFinished($job));
+
+        $this->assertSame(1796000000, $this->importConfigurationValue(7, 'last_successful_run'));
+    }
+
+    #[Test]
     public function messagesOfAnUnknownJobDoNothing(): void
     {
         $this->get(RemovalStartedHandler::class)(new RemovalStarted(999));
         $this->get(RemoveRootHandler::class)(new RemoveRoot(999, 'tx_thuecat_tourist_attraction', 1));
+        $this->get(RemovalFinishedHandler::class)(new RemovalFinished(999));
 
         $this->assertSame([], $this->queuedMessages());
         $this->assertFalse($this->isDeleted('tx_thuecat_tourist_attraction', 1));

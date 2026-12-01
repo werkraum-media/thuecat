@@ -40,7 +40,8 @@ An editor chooses one removal:
 *  All records of one kind from a single folder, a site or the whole instance. Every record of that
    kind counts, whether an import wrote it or an editor created it.
 *  Reverting one import: every POI, place, trail and event of a site that originates from the
-   chosen import configuration.
+   chosen import configuration. Once the job is done, the configuration has no successful run on
+   record, so its next sync channel import fetches the whole channel again.
 
 The confirmation shows the number of records the removal covers and offers two options:
 

@@ -585,6 +585,14 @@ abstract class AbstractFunctionalTestCase extends FunctionalTestCase
         ;
     }
 
+    protected function importConfigurationValue(int $uid, string $column): mixed
+    {
+        return $this->getConnectionPool()->getConnectionForTable('tx_thuecat_import_configuration')
+            ->select([$column], 'tx_thuecat_import_configuration', ['uid' => $uid])
+            ->fetchOne()
+        ;
+    }
+
     protected function fetchImportConfiguration(int $uid): ImportConfiguration
     {
         $this->workaroundExtbaseConfiguration();

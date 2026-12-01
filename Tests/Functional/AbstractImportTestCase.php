@@ -497,14 +497,6 @@ abstract class AbstractImportTestCase extends AbstractBackendTestCase
         return $log;
     }
 
-    protected function importConfigurationValue(int $uid, string $column): mixed
-    {
-        return $this->getConnectionPool()->getConnectionForTable('tx_thuecat_import_configuration')
-            ->select([$column], 'tx_thuecat_import_configuration', ['uid' => $uid])
-            ->fetchOne()
-        ;
-    }
-
     /**
      * @return list<string> in their position's order
      */

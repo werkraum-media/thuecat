@@ -21,7 +21,9 @@ declare(strict_types=1);
 namespace WerkraumMedia\ThueCat\Removal\Handler;
 
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
+use TYPO3\CMS\Core\Database\ConnectionPool;
 use WerkraumMedia\ThueCat\Removal\Message\RemovalFinished;
+use WerkraumMedia\ThueCat\Removal\RemovalJob;
 use WerkraumMedia\ThueCat\Removal\RemovalJobs;
 
 #[AsMessageHandler]
@@ -29,11 +31,24 @@ final readonly class RemovalFinishedHandler
 {
     public function __construct(
         private RemovalJobs $removalJobs,
+        private ConnectionPool $connectionPool,
     ) {
     }
 
     public function __invoke(RemovalFinished $message): void
     {
         $this->removalJobs->markDone($message->jobUid);
+
+        $job = $this->removalJobs->find($message->jobUid);
+        if (!$job instanceof RemovalJob || $job->selection->originConfigurationUid === 0) {
+            return;
+        }
+
+        // A reverted import has no successful run left, so its next sync covers the whole channel again.
+        $this->connectionPool->getConnectionForTable('tx_thuecat_import_configuration')->update(
+            'tx_thuecat_import_configuration',
+            ['last_successful_run' => 0],
+            ['uid' => $job->selection->originConfigurationUid]
+        );
     }
 }
