@@ -98,36 +98,6 @@
             <trans-unit id="module.imports.summary.listOfErrors">
                 <source>List of Errors</source>
             </trans-unit>
-            <trans-unit id="module.imports.summary.tableName.tx_thuecat_organisation" xml:space="preserve">
-                <source>Organisation</source>
-            </trans-unit>
-            <trans-unit id="module.imports.summary.tableName.tx_thuecat_town" xml:space="preserve">
-                <source>Town</source>
-            </trans-unit>
-            <trans-unit id="module.imports.summary.tableName.tx_thuecat_tourist_information" xml:space="preserve">
-                <source>Tourist Information</source>
-            </trans-unit>
-            <trans-unit id="module.imports.summary.tableName.tx_thuecat_tourist_attraction" xml:space="preserve">
-                <source>Tourist Attraction</source>
-            </trans-unit>
-            <trans-unit id="module.imports.summary.tableName.tx_thuecat_parking_facility" xml:space="preserve">
-                <source>Parking Facility</source>
-            </trans-unit>
-            <trans-unit id="module.imports.summary.tableName.tx_thuecat_meeting_room" xml:space="preserve">
-                <source>Meeting Room</source>
-            </trans-unit>
-            <trans-unit id="module.imports.summary.tableName.tx_thuecat_trail" xml:space="preserve">
-                <source>Trail</source>
-            </trans-unit>
-            <trans-unit id="module.imports.summary.tableName.tx_events_domain_model_event" xml:space="preserve">
-                <source>Event</source>
-            </trans-unit>
-            <trans-unit id="module.imports.summary.tableName.tx_events_domain_model_date" xml:space="preserve">
-                <source>Date</source>
-            </trans-unit>
-            <trans-unit id="module.imports.summary.tableName.tx_thuecat_opening_hours" xml:space="preserve">
-                <source>Opening Hours</source>
-            </trans-unit>
 
             <trans-unit id="controller.backend.import.import.success.title" xml:space="preserve">
                 <source>Import finished</source>

@@ -27,6 +27,7 @@ use ReflectionClass;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportConfiguration;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLog;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLogEntry;
+use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLogEntry\CategoryUnmatched;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLogEntry\EventPlaceMatch;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLogEntry\ReferenceSkipped;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLogEntry\SavingEntity;
@@ -85,13 +86,12 @@ final class ImportLogTest extends TestCase
     }
 
     #[Test]
-    public function listOfErrorsSurfacesWarningsWhenThereAreNoErrors(): void
+    public function listOfErrorsHoldsNoWarnings(): void
     {
         $subject = new ImportLog();
         $subject->addEntry($this->entryWithSeverity('warning', 'remote-a', 'Skipped reference'));
 
-        $this->assertSame(['Resource: remote-a Warning: Skipped reference'], $subject->getListOfErrors(), 'A warning-only run showed an empty Errors column, so the referenceSkipped '
-        . 'rows were invisible in the BE module — the only place their detail lives.');
+        $this->assertSame([], $subject->getListOfErrors(), 'Warnings are grouped by type of their own.');
     }
 
     #[Test]
@@ -105,6 +105,19 @@ final class ImportLogTest extends TestCase
     }
 
     #[Test]
+    public function unmatchedCategoriesNameEachTypeOnceAlphabetically(): void
+    {
+        $subject = new ImportLog();
+        foreach (['schema:BusStop', 'schema:AmusementPark', 'schema:BusStop'] as $type) {
+            $entry = new ReflectionClass(CategoryUnmatched::class)->newInstanceWithoutConstructor();
+            $entry->_setProperty('remoteId', $type);
+            $subject->addEntry($entry);
+        }
+
+        $this->assertSame(['schema:AmusementPark', 'schema:BusStop'], $subject->getUnmatchedCategories(), 'A job collects the entries of every root that met the type.');
+    }
+
+    #[Test]
     public function hasErrorsStaysFalseForWarningsOnly(): void
     {
         $subject = new ImportLog();
@@ -114,28 +127,49 @@ final class ImportLogTest extends TestCase
     }
 
     #[Test]
-    public function groupedNoticesCollectsNoticesAndWarningsByType(): void
+    public function groupedNoticesCollectsNoticesOnlyByType(): void
     {
         $subject = new ImportLog();
         $subject->addEntry($this->typedEntry('vocabularyStale', 'warning', '', 'Vocabulary is 20 days old'));
         $subject->addEntry($this->typedEntry('categoryWithoutHierarchy', 'notice', 'thuecat:Studio', 'Stays flat'));
 
-        $this->assertSame([
-            'vocabularyStale' => ['Vocabulary is 20 days old'],
-            'categoryWithoutHierarchy' => ['thuecat:Studio: Stays flat'],
-        ], $subject->getGroupedNotices(), 'Notices and warnings both belong here, keyed by type so one noisy type '
-        . 'cannot bury another.');
+        $this->assertSame(['categoryWithoutHierarchy' => ['thuecat:Studio: Stays flat']], $subject->getGroupedNotices());
     }
 
     #[Test]
-    public function groupedNoticesSurvivesARunThatAlsoErrored(): void
+    public function groupedWarningsCollectsWarningsByTypeTheLargestTypeFirst(): void
+    {
+        $subject = new ImportLog();
+        $subject->addEntry($this->typedEntry('vocabularyStale', 'warning', '', 'Vocabulary is 20 days old'));
+        $subject->addEntry($this->typedEntry('categoryWithoutHierarchy', 'notice', 'thuecat:Studio', 'Stays flat'));
+        $subject->addEntry($this->typedEntry('referenceSkipped', 'warning', 'remote-a', 'HTTP 404'));
+        $subject->addEntry($this->typedEntry('referenceSkipped', 'warning', 'remote-b', 'HTTP 410'));
+
+        $this->assertSame([
+            'referenceSkipped' => ['remote-a: HTTP 404', 'remote-b: HTTP 410'],
+            'vocabularyStale' => ['Vocabulary is 20 days old'],
+        ], $subject->getGroupedWarnings());
+    }
+
+    #[Test]
+    public function groupedWarningsSurviveARunThatAlsoErrored(): void
     {
         $subject = new ImportLog();
         $subject->addEntry($this->typedEntry('vocabularyStale', 'warning', '', 'Vocabulary is 20 days old'));
         $subject->addEntry($this->entryWithSeverity('error', 'remote-b', 'Mapping failed'));
 
-        $this->assertSame(['vocabularyStale' => ['Vocabulary is 20 days old']], $subject->getGroupedNotices(), 'Unlike getListOfErrors(), this column is not a fallback: an error elsewhere '
+        $this->assertSame(['vocabularyStale' => ['Vocabulary is 20 days old']], $subject->getGroupedWarnings(), 'An error elsewhere '
         . 'must not hide why the vocabulary was stale.');
+    }
+
+    #[Test]
+    public function groupedWarningsDeduplicatesRepeatedMessages(): void
+    {
+        $subject = new ImportLog();
+        $subject->addEntry($this->typedEntry('referenceSkipped', 'warning', 'remote-a', 'HTTP 404'));
+        $subject->addEntry($this->typedEntry('referenceSkipped', 'warning', 'remote-a', 'HTTP 404'));
+
+        $this->assertSame(['referenceSkipped' => ['remote-a: HTTP 404']], $subject->getGroupedWarnings());
     }
 
     #[Test]

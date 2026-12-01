@@ -68,7 +68,11 @@ belongs to no site are listed last.
 
 Each configuration shows its type, storage folder, schedule, next and last run, and its five most
 recent jobs with their status, trigger, the user who started them, start and end, and the number of
-items done, failed and skipped. Beneath each job, its import log lists what happened.
+items done, failed and skipped. Beneath each job, its import log lists what happened, in three
+columns: :guilabel:`Errors and Warnings` (errors, shown open, then warnings by type, the most
+frequent type first), :guilabel:`Summary` (records written per table, events related to places),
+and :guilabel:`Information` (notices, matched and unmatched categories, the effective settings). On
+narrow screens the columns stack, errors and warnings first.
 
 Beside the last run, a badge tells how the last finished job ended: :guilabel:`Done`,
 :guilabel:`Done with warnings`, :guilabel:`Done with errors`, :guilabel:`Failed` or

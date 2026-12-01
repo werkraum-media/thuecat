@@ -4,7 +4,8 @@
 
 <tbody data-configuration-block="{configuration.row.uid}">
                         <tr data-configuration="{configuration.row.uid}">
-                            <td>{configuration.row.title}</td>
+
+                            <td>{configuration.row.title} [{configuration.row.uid}]</td>
                             <td>{configuration.type}</td>
                             <td>{configuration.row.storageTitle} [{configuration.row.storagePid}]</td>
                             <td>{configuration.schedule}</td>
@@ -27,7 +28,7 @@
                                 <td colspan="8">
                                     <details data-fold="jobs-{configuration.row.uid}" data-fold-default="{configuration.fold.default}"{f:if(condition: configuration.fold.open, then: ' open')}>
                                         <summary>{f:translate(key: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_mod_imports.xlf:jobs.summary', arguments: {0: '{configuration.jobs -> f:count()}'})}</summary>
-                                        <table class="table table-sm mb-0">
+                                        <table class="table mb-0">
                                             {f:render(section: 'Jobs', arguments: {jobs: configuration.jobs})}
                                         </table>
                                     </details>
@@ -40,7 +41,7 @@
         <form method="post" action="{f:be.uri(route: 'thuecat_imports.start')}" class="d-inline">
             <input type="hidden" name="configuration" value="{row.uid}" />
             <button type="button"
-                class="btn btn-sm btn-default"
+                class="btn btn-default"
                 data-start-import
                 data-title="{f:translate(key: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_mod_imports.xlf:start.modal.title', arguments: {0: row.title})}"
                 data-button-close-text="{f:translate(key: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_mod_imports.xlf:start.cancel')}"
@@ -69,7 +70,7 @@
                 <input type="hidden" name="job" value="{row.openJobUid}" />
                 <button
                     type="submit"
-                    class="btn btn-sm btn-default t3js-modal-trigger"
+                    class="btn btn-default t3js-modal-trigger"
                     data-severity="warning"
                     data-title="{f:translate(key: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_mod_imports.xlf:stop.confirm.title')}"
                     data-content="{f:translate(key: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_mod_imports.xlf:stop.confirm.text')}"
@@ -108,7 +109,7 @@
                         <div class="progress mt-1" role="progressbar" aria-valuenow="{job.row.finishedItems}" aria-valuemin="0" aria-valuemax="{job.row.totalItems}" aria-label="{f:translate(key: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_mod_imports.xlf:job.progress')}">
                             <div class="progress-bar" style="width: {job.progress}%"></div>
                         </div>
-                        <small>{job.row.finishedItems} / {job.row.totalItems}<f:if condition="{job.estimate}">, {job.estimate}</f:if></small>
+                        <span>{job.row.finishedItems} / {job.row.totalItems}<f:if condition="{job.estimate}">, {job.estimate}</f:if></span>
                     </f:if>
                 </td>
                 <td>{job.trigger}</td>

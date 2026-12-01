@@ -267,7 +267,7 @@ final class ImportControllerTest extends AbstractBackendTestCase
     public function indexOffersAButtonToExpandOrCollapseAllJobsOfASiteBesideItsHeadline(): void
     {
         $this->assertMatchesRegularExpression(
-            '#<section data-site="example">\s*<h2>\s*Example site\s*<button type="button" class="btn btn-sm btn-default" data-toggle-site-jobs>\s*'
+            '#<section data-site="example">\s*<h2>\s*Example site\s*<button type="button" class="btn btn-default" data-toggle-site-jobs>\s*'
             . '(?:<[^>]+>\s*)*' . 'Expand or collapse all jobs#s',
             (string)$this->get(ImportController::class)->indexAction($this->request)->getBody()
         );
@@ -374,8 +374,8 @@ final class ImportControllerTest extends AbstractBackendTestCase
      */
     public static function logLines(): iterable
     {
-        yield 'first skipped reference' => ['https://thuecat.org/resources/ref-1 Warning: Reference skipped: HTTP 404'];
-        yield 'second skipped reference' => ['https://thuecat.org/resources/ref-2 Warning: Reference skipped: HTTP 410'];
+        yield 'first skipped reference' => ['https://thuecat.org/resources/ref-1: Reference skipped: HTTP 404'];
+        yield 'second skipped reference' => ['https://thuecat.org/resources/ref-2: Reference skipped: HTTP 410'];
         yield 'event–place match' => ['https://thuecat.org/resources/event-1: Related to place 3'];
         yield 'unmapped property label' => ['Unmapped Property [1]'];
         yield 'unmapped property' => ['https://thuecat.org/resources/place-1: Property test:newThing is not imported: its value is a blank node.'];
@@ -393,6 +393,65 @@ final class ImportControllerTest extends AbstractBackendTestCase
             '#<tr data-job="2".*<tr data-job-log="2"' . self::ROW . '<details' . self::ROW . preg_quote($line, '#') . '#s',
             (string)$this->get(ImportController::class)->indexAction($this->request)->getBody()
         );
+    }
+
+    #[Test]
+    public function indexShowsTheLogInThreeColumnsProblemsResultAndDetails(): void
+    {
+        /** @var BackendUserAuthentication $backendUser set up by the base class */
+        $backendUser = $GLOBALS['BE_USER'];
+        $backendUser->uc['thuecat_imports'] = ['open' => 'jobs-41,log-2'];
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/ImportModuleLogError.csv');
+
+        $html = (string)$this->get(ImportController::class)->indexAction($this->request)->getBody();
+
+        $this->assertMatchesRegularExpression(
+            '#<tr data-job-log="2"' . self::ROW . '<div class="row">\s*<div class="col-12 col-lg-4" data-log-column="problems">\s*<h3>Errors and Warnings</h3>'
+            . self::ROW . '<details open>\s*<summary class="text-danger fw-bold">List of Errors \[1\]</summary>' . self::ROW . 'Saving failed'
+            . self::ROW . 'Reference skipped: HTTP 404'
+            . self::ROW . 'Unmapped Property \[1\]'
+            . self::ROW . '<div class="col-12 col-lg-4" data-log-column="result">\s*<h3>Summary</h3>'
+            . self::ROW . 'Related to place 3'
+            . self::ROW . '<div class="col-12 col-lg-4" data-log-column="details">\s*<h3>Information</h3>#s',
+            $html
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function writtenRecords(): iterable
+    {
+        yield 'places' => ['Place\s+2\s+\(1 new,\s+1 updated\)'];
+        yield 'addresses' => ['Address\s+1\s+\(1 new,\s+0 updated\)'];
+    }
+
+    #[DataProvider('writtenRecords')]
+    #[Test]
+    public function indexLabelsTheRecordsWrittenPerTableWithTheTablesTitle(string $line): void
+    {
+        /** @var BackendUserAuthentication $backendUser set up by the base class */
+        $backendUser = $GLOBALS['BE_USER'];
+        $backendUser->uc['thuecat_imports'] = ['open' => 'jobs-41,log-2'];
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/ImportModuleLogSavings.csv');
+
+        $this->assertMatchesRegularExpression(
+            '#data-log-column="result"' . self::ROW . $line . '#s',
+            (string)$this->get(ImportController::class)->indexAction($this->request)->getBody()
+        );
+    }
+
+    #[Test]
+    public function indexUsesNothingSmallerThanTheBackendsFontSize(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/ImportModuleHalfway.csv');
+
+        $html = (string)$this->get(ImportController::class)->indexAction($this->request)->getBody();
+
+        $this->assertStringContainsString('4 / 9', $html);
+        $content = strstr($html, '<section data-site=');
+        $this->assertIsString($content, 'The docheader belongs to core.');
+        $this->assertDoesNotMatchRegularExpression('#table-sm|btn-sm|<small#', $content);
     }
 
     /**
@@ -690,7 +749,7 @@ final class ImportControllerTest extends AbstractBackendTestCase
         ));
 
         $this->assertMatchesRegularExpression(
-            '#<tr data-job="1"' . self::ROW . '4 / 9, ' . $estimate . '</small>#s',
+            '#<tr data-job="1"' . self::ROW . '4 / 9, ' . $estimate . '</span>#s',
             (string)$this->get(ImportController::class)->indexAction($this->request)->getBody()
         );
     }
@@ -711,7 +770,7 @@ final class ImportControllerTest extends AbstractBackendTestCase
         $this->importCSVDataSet(__DIR__ . '/Fixtures/' . $fixture);
 
         $this->assertMatchesRegularExpression(
-            '#<tr data-job="1"' . self::ROW . $progress . '</small>#s',
+            '#<tr data-job="1"' . self::ROW . $progress . '</span>#s',
             (string)$this->get(ImportController::class)->indexAction($this->request)->getBody()
         );
     }

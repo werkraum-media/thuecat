@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace WerkraumMedia\ThueCat\Domain\Model\Backend;
 
 use DateTimeImmutable;
+use TYPO3\CMS\Core\Schema\TcaSchemaFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity as Typo3AbstractEntity;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
@@ -81,40 +82,51 @@ class ImportLog extends Typo3AbstractEntity
     }
 
     /**
-     * Errors, or the warnings when there are none — otherwise a warning-only
-     * run renders an empty column and its entries stay invisible.
-     *
      * @return list<string>
      */
     public function getListOfErrors(): array
     {
         $errors = [];
-        $warnings = [];
-
         foreach ($this->getEntries() as $entry) {
             if ($entry->isError()) {
                 $errors[] = 'Resource: ' . $entry->getRemoteId() . ' Error: ' . $entry->getMessage();
-            } elseif ($entry->getSeverity() === 'warning') {
-                $warnings[] = 'Resource: ' . $entry->getRemoteId() . ' Warning: ' . $entry->getMessage();
             }
         }
 
-        return array_values(array_unique($errors === [] ? $warnings : $errors));
+        return array_values(array_unique($errors));
     }
 
     /**
-     * Notices and warnings the errors column does not carry, keyed by entry
-     * type. Not a fallback like getListOfErrors(): an error elsewhere in the
-     * run must not hide why a vocabulary was stale.
+     * Keyed by entry type, the type with the most messages first, so one noisy type cannot bury another and the
+     * largest problem is read first.
      *
+     * @return array<string, list<string>>
+     */
+    public function getGroupedWarnings(): array
+    {
+        $grouped = $this->groupedBySeverity('warning');
+        uasort($grouped, static fn (array $a, array $b): int => count($b) <=> count($a));
+
+        return $grouped;
+    }
+
+    /**
      * @return array<string, list<string>>
      */
     public function getGroupedNotices(): array
     {
+        return $this->groupedBySeverity('notice');
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    protected function groupedBySeverity(string $severity): array
+    {
         $grouped = [];
 
         foreach ($this->getEntries() as $entry) {
-            if (!in_array($entry->getSeverity(), ['notice', 'warning'], true)) {
+            if ($entry->getSeverity() !== $severity) {
                 continue;
             }
 
@@ -172,6 +184,22 @@ class ImportLog extends Typo3AbstractEntity
     }
 
     /**
+     * The label reference of each table records were written to, from its TCA title.
+     *
+     * @return array<string, string>
+     */
+    public function getTableTitles(): array
+    {
+        $schemas = GeneralUtility::makeInstance(TcaSchemaFactory::class);
+        $titles = [];
+        foreach (array_keys($this->getSummaryOfEntries()) as $table) {
+            $titles[$table] = $schemas->has($table) ? $schemas->get($table)->getTitle() : '';
+        }
+
+        return $titles;
+    }
+
+    /**
      * The settings that governed this run. Empty for logs written before the
      * summary existed, so the module renders them unchanged.
      *
@@ -207,7 +235,7 @@ class ImportLog extends Typo3AbstractEntity
     }
 
     /**
-     * Unmatched category types for the report, alphabetically.
+     * Unmatched category types for the report, each once, alphabetically.
      *
      * @return list<string>
      */
@@ -221,7 +249,7 @@ class ImportLog extends Typo3AbstractEntity
         }
 
         sort($unmatched);
-        return $unmatched;
+        return array_values(array_unique($unmatched));
     }
 
     /**

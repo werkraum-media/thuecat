@@ -141,6 +141,15 @@
             <trans-unit id="job.log" resname="job.log">
                 <source>Log</source>
             </trans-unit>
+            <trans-unit id="log.problems" resname="log.problems">
+                <source>Errors and Warnings</source>
+            </trans-unit>
+            <trans-unit id="log.result" resname="log.result">
+                <source>Summary</source>
+            </trans-unit>
+            <trans-unit id="log.details" resname="log.details">
+                <source>Information</source>
+            </trans-unit>
             <trans-unit id="start.skipMedia" resname="start.skipMedia">
                 <source>Skip media</source>
             </trans-unit>

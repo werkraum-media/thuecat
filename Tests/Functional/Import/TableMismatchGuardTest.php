@@ -114,7 +114,7 @@ final class TableMismatchGuardTest extends AbstractImportTestCase
         $this->assertInstanceOf(ImportLog::class, $log);
         $this->assertSame(
             [self::HOTEL . ': Known as tx_thuecat_organisation 7, written as tx_thuecat_place ' . $hotelUid . '.'],
-            $log->getGroupedNotices()['recordReclassification'] ?? []
+            $log->getGroupedWarnings()['recordReclassification'] ?? []
         );
     }
 }

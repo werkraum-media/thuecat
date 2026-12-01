@@ -1,0 +1,3 @@
+"tx_thuecat_import_log_entry"
+,"uid","pid","import_log","type","severity","remote_id","message","kind","table_name","record_uid"
+,5,0,5,"dataHandlerError","error","https://thuecat.org/resources/place-2","Saving failed","","tx_thuecat_place",0

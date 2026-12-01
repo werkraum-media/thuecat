@@ -135,7 +135,7 @@ final class SyncChannelEmptyFolderTest extends AbstractSyncChannelImportTestCase
         }
 
         $this->assertCount(1, $found);
-        $this->assertSame(['Storage folder 50 holds no record after the import.'], $log->getGroupedNotices()['storageFolderEmpty'] ?? []);
+        $this->assertSame(['Storage folder 50 holds no record after the import.'], $log->getGroupedWarnings()['storageFolderEmpty'] ?? []);
     }
 
     /**

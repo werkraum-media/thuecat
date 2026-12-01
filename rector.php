@@ -9,6 +9,7 @@ use Rector\PHPUnit\CodeQuality\Rector\Class_\AddSeeTestAnnotationRector;
 use Rector\PHPUnit\PHPUnit60\Rector\ClassMethod\AddDoesNotPerformAssertionToNonAssertingTestRector;
 use Rector\TypeDeclarationDocblocks\Rector\Class_\ClassMethodArrayDocblockParamFromLocalCallsRector;
 use Rector\TypeDeclarationDocblocks\Rector\ClassMethod\AddParamArrayDocblockFromAssignsParamToParamReferenceRector;
+use Ssch\TYPO3Rector\CodeQuality\General\GeneralUtilityMakeInstanceToConstructorPropertyRector;
 use Ssch\TYPO3Rector\CodeQuality\General\RemoveTypo3VersionChecksRector;
 use Ssch\TYPO3Rector\Configuration\Typo3Option;
 use Ssch\TYPO3Rector\Set\Typo3LevelSetList;
@@ -79,5 +80,9 @@ return RectorConfig::configure()
         ],
         // this is just bogus, short exception names are fine
         CatchExceptionNameMatchingTypeRector::class,
+        // Extbase builds domain objects without their constructor, so an injected service never arrives.
+        GeneralUtilityMakeInstanceToConstructorPropertyRector::class => [
+            __DIR__ . '/Classes/Domain/Model',
+        ],
     ])
 ;

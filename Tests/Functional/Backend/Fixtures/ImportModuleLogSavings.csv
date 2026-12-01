@@ -1,0 +1,5 @@
+"tx_thuecat_import_log_entry"
+,"uid","pid","import_log","type","severity","remote_id","insertion","table_name","record_uid"
+,10,0,5,"savingEntity","info","https://thuecat.org/resources/place-1",1,"tx_thuecat_place",1
+,11,0,5,"savingEntity","info","https://thuecat.org/resources/place-2",0,"tx_thuecat_place",2
+,12,0,5,"savingEntity","info","https://thuecat.org/resources/place-1",1,"tx_thuecat_address",1
