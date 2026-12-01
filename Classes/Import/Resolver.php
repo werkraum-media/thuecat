@@ -271,15 +271,6 @@ class Resolver
         MeetingRoomEntity::ROOMS_BUCKET,
     ];
 
-    /**
-     * Buckets whose targets no record kind imports, so the owner stores their names, one per line and language.
-     */
-    protected const NAMED_REFERENCE_FIELDS = [
-        'touristType' => 'tourist_types',
-        'whoWasHere' => 'who_was_here',
-        'architect' => 'architects',
-    ];
-
     /** Address columns whose value may arrive as a CURIE instead of a literal. */
     protected const ADDRESS_VOCABULARY_FIELDS = ['country', 'region'];
 
@@ -1982,15 +1973,12 @@ class Resolver
                             continue;
                         }
 
-                        if (isset(self::NAMED_REFERENCE_FIELDS[$bucket])) {
-                            // Exempt from MAX_FETCH_DEPTH: a name stages no rows
-                            // and follows no references, so it cannot fan out.
-                            $this->resolveNamedReferences(
+                        if (isset(PlaceEntity::NAME_FACT_BUCKETS[$bucket])) {
+                            // Exempt from MAX_FETCH_DEPTH: a name follows no references, so it cannot fan out.
+                            $this->stageNameFacts(
                                 $payload,
                                 $context,
-                                $ownerTable,
                                 $ownerRemoteId,
-                                $ownerKey,
                                 $bucket,
                                 // @phpstan-ignore argument.type (bucket name implies the shape)
                                 $references
@@ -2160,63 +2148,6 @@ class Resolver
             $eventUid = $this->findUidByRemoteId(EventEntity::TABLE, $reference, $context->sitePageIds);
             if ($eventUid > 0) {
                 $context->collectedHostedEvents[] = new CollectedHostedEvent($ownerRemoteId, $ownerTable, $eventUid);
-            }
-        }
-    }
-
-    /**
-     * A language the referenced record names nothing in stays empty; no other
-     * language's name stands in.
-     *
-     * @param list<string> $references
-     */
-    protected function resolveNamedReferences(
-        DataHandlerPayload $payload,
-        ResolverContext $context,
-        string $ownerTable,
-        string $ownerRemoteId,
-        string $ownerKey,
-        string $bucket,
-        array $references
-    ): void {
-        if ($ownerTable === PlaceEntity::TABLE) {
-            $this->stageNameFacts($payload, $context, $ownerRemoteId, $bucket, $references);
-            return;
-        }
-
-        $languages = [$context->language, ...array_keys($context->translationLanguages)];
-        $reader = new LocalisedValueReader();
-        $names = [];
-        foreach ($references as $reference) {
-            $payload->removeTransient($ownerTable, $ownerRemoteId, $bucket, $reference);
-
-            $node = $this->fetchNamedReference($context, $ownerTable, $ownerRemoteId, self::NAMED_REFERENCE_FIELDS[$bucket], $reference);
-            if ($node === null) {
-                continue;
-            }
-
-            foreach ($languages as $language) {
-                $name = $reader->read($node['schema:name'] ?? null, $language);
-                if ($name !== '') {
-                    $names[$language][] = $name;
-                }
-            }
-        }
-
-        $field = self::NAMED_REFERENCE_FIELDS[$bucket];
-        $payload->setField($ownerTable, $ownerKey, $field, implode("\n", $names[$context->language] ?? []));
-
-        // Only languages the parser staged a translation for, or this would create translation rows.
-        $translations = $payload->getTranslations()[$ownerTable][$ownerRemoteId] ?? [];
-        foreach ($context->translationLanguages as $language => $sysLanguageUid) {
-            if (isset($translations[$sysLanguageUid])) {
-                $payload->addTranslationField(
-                    $ownerTable,
-                    $ownerRemoteId,
-                    $sysLanguageUid,
-                    $field,
-                    implode("\n", $names[$language] ?? [])
-                );
             }
         }
     }
