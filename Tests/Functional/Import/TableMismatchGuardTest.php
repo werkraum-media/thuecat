@@ -42,7 +42,6 @@ final class TableMismatchGuardTest extends AbstractImportTestCase
 
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsRestaurantInKindChangedHotel.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/ExistingHotelOrganisationAndUnrelatedAttractionTranslation.csv');
-        $this->markTestSkipped("The hotel is reached through the restaurant's contained place from 7.1 on.");
 
         $this->expectFetch('restaurant-in-kind-changed-hotel.json');
     }
@@ -54,17 +53,17 @@ final class TableMismatchGuardTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $unrelatedTranslation = $this->fetchTranslationsByParent('tx_thuecat_tourist_attraction', 6)[1];
+        $unrelatedTranslation = $this->fetchTranslationsByParent('tx_thuecat_place', 6)[1];
         $this->assertSame(7, $unrelatedTranslation['uid']);
         $this->assertSame('https://thuecat.org/resources/unrelated-attraction', $unrelatedTranslation['remote_id']);
         $this->assertSame("Children's traffic area", $unrelatedTranslation['title']);
 
-        $hotelUid = $this->fetchUidByRemoteId('tx_thuecat_tourist_attraction', self::HOTEL);
+        $hotelUid = $this->fetchUidByRemoteId('tx_thuecat_place', self::HOTEL);
         $this->assertGreaterThan(0, $hotelUid);
         $this->assertNotSame(7, $hotelUid);
 
-        $restaurant = $this->fetchRowByRemoteId('tx_thuecat_tourist_attraction', self::RESTAURANT);
-        $this->assertSame((string)$hotelUid, $restaurant['contained_in_attraction']);
+        $restaurant = $this->fetchRowByRemoteId('tx_thuecat_place', self::RESTAURANT);
+        $this->assertSame((string)$hotelUid, $restaurant['contained_in_place']);
         $this->assertSame('', $restaurant['contained_in_organisation']);
     }
 
@@ -75,10 +74,10 @@ final class TableMismatchGuardTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $hotelUid = $this->fetchUidByRemoteId('tx_thuecat_tourist_attraction', self::HOTEL);
+        $hotelUid = $this->fetchUidByRemoteId('tx_thuecat_place', self::HOTEL);
         $this->assertGreaterThan(0, $hotelUid);
-        $this->assertSame('Hotel of a changed kind', $this->fetchTranslationsByParent('tx_thuecat_tourist_attraction', $hotelUid)[1]['title'] ?? null);
-        $this->assertSame("Children's traffic area", $this->fetchTranslationsByParent('tx_thuecat_tourist_attraction', 6)[1]['title']);
+        $this->assertSame('Hotel of a changed kind', $this->fetchTranslationsByParent('tx_thuecat_place', $hotelUid)[1]['title'] ?? null);
+        $this->assertSame("Children's traffic area", $this->fetchTranslationsByParent('tx_thuecat_place', 6)[1]['title']);
     }
 
     #[Test]
@@ -88,17 +87,17 @@ final class TableMismatchGuardTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $hotelUid = $this->fetchUidByRemoteId('tx_thuecat_tourist_attraction', self::HOTEL);
+        $hotelUid = $this->fetchUidByRemoteId('tx_thuecat_place', self::HOTEL);
         $entries = $this->getLogEntriesOfType('recordReclassification');
         $this->assertCount(1, $entries);
         $this->assertSame('warning', $entries[0]['severity']);
         $this->assertSame(self::HOTEL, $entries[0]['remote_id']);
-        $this->assertSame('tx_thuecat_tourist_attraction', $entries[0]['table_name']);
+        $this->assertSame('tx_thuecat_place', $entries[0]['table_name']);
         $this->assertIsString($entries[0]['context']);
         $this->assertSame([
             'previousTable' => 'tx_thuecat_organisation',
             'previousUid' => 7,
-            'table' => 'tx_thuecat_tourist_attraction',
+            'table' => 'tx_thuecat_place',
             'uid' => $hotelUid,
         ], json_decode($entries[0]['context'], true));
     }
@@ -110,11 +109,11 @@ final class TableMismatchGuardTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $hotelUid = $this->fetchUidByRemoteId('tx_thuecat_tourist_attraction', self::HOTEL);
+        $hotelUid = $this->fetchUidByRemoteId('tx_thuecat_place', self::HOTEL);
         $log = $this->get(ImportLogRepository::class)->findAll()->getFirst();
         $this->assertInstanceOf(ImportLog::class, $log);
         $this->assertSame(
-            [self::HOTEL . ': Known as tx_thuecat_organisation 7, written as tx_thuecat_tourist_attraction ' . $hotelUid . '.'],
+            [self::HOTEL . ': Known as tx_thuecat_organisation 7, written as tx_thuecat_place ' . $hotelUid . '.'],
             $log->getGroupedNotices()['recordReclassification'] ?? []
         );
     }

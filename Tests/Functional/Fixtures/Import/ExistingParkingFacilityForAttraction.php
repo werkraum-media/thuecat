@@ -55,7 +55,7 @@ return [
             'title' => 'Erfurt Tourismus und Marketing GmbH',
         ],
     ],
-    'tx_thuecat_parking_facility' => [
+    'tx_thuecat_place' => [
         0 => [
             'uid' => '9',
             'pid' => '10',

@@ -404,20 +404,6 @@
           "@value": "716"
         }
       },
-      "thuecat:objectsNearBy": [
-        {
-          "@id": "https://thuecat.org/resources/r_16573215-oapoi"
-        },
-        {
-          "@id": "https://thuecat.org/resources/r_22031603-oapoi"
-        },
-        {
-          "@id": "https://thuecat.org/resources/896842796891-acor"
-        },
-        {
-          "@id": "https://thuecat.org/resources/691296454763-qdjy"
-        }
-      ],
       "thuecat:otherService": {
         "@type": "thuecat:OtherService",
         "@value": "thuecat:ZeroOtherServiceEnumMem"

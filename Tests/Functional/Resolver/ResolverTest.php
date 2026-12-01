@@ -155,8 +155,6 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function containedInPlaceRoutesEachReferenceByTheTableItImportedInto(): void
     {
-        $this->markTestSkipped('A place relates the places, towns and organisations it is contained in from 7.1 on.');
-
         // One containedInPlace naming three kinds: a town (jcyt), an
         // organisation (ngbe) and another place (a-park-not-a-town, which
         // imports as a tourist attraction). Each must land on its own field
@@ -171,10 +169,10 @@ final class ResolverTest extends AbstractImportTestCase
         $this->get(Resolver::class)->resolve($payload, new ResolverContext(10, new ParserContext(0)));
 
         $data = $payload->getDataMap();
-        $keys = array_keys($data['tx_thuecat_tourist_attraction']);
+        $keys = array_keys($data['tx_thuecat_place']);
         $ownerKey = null;
         foreach ($keys as $key) {
-            if (($data['tx_thuecat_tourist_attraction'][$key]['remote_id'] ?? '')
+            if (($data['tx_thuecat_place'][$key]['remote_id'] ?? '')
                 === 'https://thuecat.org/resources/attraction-contained-in-three-kinds'
             ) {
                 $ownerKey = $key;
@@ -183,7 +181,7 @@ final class ResolverTest extends AbstractImportTestCase
 
         $this->assertNotNull($ownerKey, 'Owner row is in the payload.');
 
-        $row = $data['tx_thuecat_tourist_attraction'][$ownerKey];
+        $row = $data['tx_thuecat_place'][$ownerKey];
 
         $townKey = array_key_first($data['tx_thuecat_town']);
         $this->assertSame((string)$townKey, $row['town'] ?? '');
@@ -193,7 +191,7 @@ final class ResolverTest extends AbstractImportTestCase
 
         $parkKey = null;
         foreach ($keys as $key) {
-            if (($data['tx_thuecat_tourist_attraction'][$key]['remote_id'] ?? '')
+            if (($data['tx_thuecat_place'][$key]['remote_id'] ?? '')
                 === 'https://thuecat.org/resources/a-park-not-a-town'
             ) {
                 $parkKey = $key;
@@ -201,7 +199,7 @@ final class ResolverTest extends AbstractImportTestCase
         }
 
         $this->assertNotNull($parkKey, 'The park imported as a tourist attraction.');
-        $this->assertSame((string)$parkKey, $row['contained_in_attraction'] ?? '');
+        $this->assertSame((string)$parkKey, $row['contained_in_place'] ?? '');
 
         $this->assertSame([], $payload->getTransients());
     }
@@ -209,8 +207,6 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function containedInPlaceHoldsEveryTownAndRelatesADuplicateOnlyOnce(): void
     {
-        $this->markTestSkipped('A place relates the places, towns and organisations it is contained in from 7.1 on.');
-
         // An airport serving two cities: both towns must be held. The third
         // reference repeats the first — a relation is a set, so it must not
         // appear twice.
@@ -225,12 +221,12 @@ final class ResolverTest extends AbstractImportTestCase
         $data = $payload->getDataMap();
         $ownerKey = $this->findKeyByRemoteId(
             $data,
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             'https://thuecat.org/resources/attraction-in-two-towns'
         );
         $this->assertNotNull($ownerKey);
 
-        $towns = explode(',', (string)($data['tx_thuecat_tourist_attraction'][$ownerKey]['town'] ?? ''));
+        $towns = explode(',', (string)($data['tx_thuecat_place'][$ownerKey]['town'] ?? ''));
         $this->assertCount(2, $towns, 'Both towns are held, the repeat is not a third entry.');
         $this->assertSame($towns, array_unique($towns));
         $this->assertContains((string)$this->findKeyByRemoteId($data, 'tx_thuecat_town', 'https://thuecat.org/resources/043064193523-jcyt'), $towns);
@@ -242,8 +238,6 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function containedInPlaceRelatesAnOrganisationAlreadyStoredOutsideThePayload(): void
     {
-        $this->markTestSkipped('A place relates the places, towns and organisations it is contained in from 7.1 on.');
-
         // The organisation is preloaded at uid=7 and is not part of the parsed
         // payload. The probe must find it under tx_thuecat_organisation — the
         // second candidate table — and route it accordingly.
@@ -257,12 +251,12 @@ final class ResolverTest extends AbstractImportTestCase
         $data = $payload->getDataMap();
         $ownerKey = $this->findKeyByRemoteId(
             $data,
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             'https://thuecat.org/resources/attraction-contained-in-organisation'
         );
         $this->assertNotNull($ownerKey);
 
-        $row = $data['tx_thuecat_tourist_attraction'][$ownerKey];
+        $row = $data['tx_thuecat_place'][$ownerKey];
         $this->assertSame('7', $row['contained_in_organisation'] ?? '');
         $this->assertSame('', $row['town'] ?? '', 'An organisation never lands on the town field.');
 
@@ -272,8 +266,6 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function containedInPlaceRoutesTheSameWayForANonAttractionOwner(): void
     {
-        $this->markTestSkipped('A place relates the places, towns and organisations it is contained in from 7.1 on.');
-
         // The drain has no owner-table branch, so routing must behave
         // identically whichever table stages the bucket.
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/BasicPages.php');
@@ -287,18 +279,18 @@ final class ResolverTest extends AbstractImportTestCase
         $data = $payload->getDataMap();
         $ownerKey = $this->findKeyByRemoteId(
             $data,
-            'tx_thuecat_tourist_information',
+            'tx_thuecat_place',
             'https://thuecat.org/resources/tourist-information-contained-in-two-kinds'
         );
         $this->assertNotNull($ownerKey, 'The tourist information imported.');
 
-        $row = $data['tx_thuecat_tourist_information'][$ownerKey];
+        $row = $data['tx_thuecat_place'][$ownerKey];
         $this->assertSame((string)$this->findKeyByRemoteId($data, 'tx_thuecat_town', 'https://thuecat.org/resources/043064193523-jcyt'), $row['town'] ?? '');
         $this->assertSame((string)$this->findKeyByRemoteId(
             $data,
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             'https://thuecat.org/resources/a-park-not-a-town'
-        ), $row['contained_in_attraction'] ?? '');
+        ), $row['contained_in_place'] ?? '');
 
         $this->assertSame([], $payload->getTransients());
     }
@@ -306,8 +298,6 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function containedInPlaceStillReportsAReferenceWhoseTableHasNoField(): void
     {
-        $this->markTestSkipped('A place relates the places, towns and organisations it is contained in from 7.1 on.');
-
         // Every table the POI import can produce is routed, so the report is
         // only reachable when a reference resolved into some other table. Seed
         // that state directly rather than invent an upstream type for it: the
@@ -349,8 +339,6 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function containedInPlaceAcceptsARecordOfTheOwnersOwnTable(): void
     {
-        $this->markTestSkipped('A place relates the places, towns and organisations it is contained in from 7.1 on.');
-
         // Upstream nests places within places: an attraction contained in
         // another attraction is legitimate and must relate, not be reported.
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/BasicPages.php');
@@ -364,29 +352,27 @@ final class ResolverTest extends AbstractImportTestCase
         $data = $payload->getDataMap();
         $ownerKey = $this->findKeyByRemoteId(
             $data,
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             'https://thuecat.org/resources/attraction-contained-in-a-poi'
         );
         $parkKey = $this->findKeyByRemoteId(
             $data,
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             'https://thuecat.org/resources/a-park-not-a-town'
         );
         $this->assertNotNull($ownerKey);
         $this->assertNotNull($parkKey);
 
-        $this->assertSame((string)$parkKey, $data['tx_thuecat_tourist_attraction'][$ownerKey]['contained_in_attraction'] ?? '');
+        $this->assertSame((string)$parkKey, $data['tx_thuecat_place'][$ownerKey]['contained_in_place'] ?? '');
     }
 
     #[Test]
     public function parkingFacilityResolvesContainedInPlaceAndManagedByToExistingUids(): void
     {
-        $this->markTestSkipped('A place relates its town and managing organisation from 7.1 on.');
-
         // ParkingFacility fixture carries two ref→uid transients we now handle:
-        // containedInPlace (→ town wwne, preloaded uid=5) and managedBy
-        // (→ organisation rfze, preloaded uid=8). Fixture is trimmed to drop
-        // the media bucket which is still out of scope for the resolver.
+        // containedInPlace (→ town wwne, preloaded uid=5) and contentResponsible
+        // (→ organisation ngbe, preloaded uid=7). Fixture is trimmed to drop
+        // the media, the objects near by and the operator.
         // Per the STATUS_FOUND contract both DB-resident references are
         // refreshed via HTTP.
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ExistingTownForParkingFacility.php');
@@ -399,24 +385,30 @@ final class ResolverTest extends AbstractImportTestCase
 
         $data = $payload->getDataMap();
         // The wwne fixture upstream is typed schema:TouristAttraction even
-        // though the test fixture preloads it as a town for FK purposes
-        // (the old behaviour wired FKs by uid without ever fetching). With
-        // STATUS_FOUND refresh, the fetched payload enters under the type
-        // its JSON actually declares — tourist_attraction — alongside the
-        // organisation refresh keyed by uid=7.
-        $this->assertSame(['tx_thuecat_parking_facility', 'tx_thuecat_opening_hours', 'tx_thuecat_address', 'tx_thuecat_tourist_attraction', 'tx_thuecat_organisation'], array_keys($data));
+        // though the test fixture preloads it as a town for FK purposes. With
+        // STATUS_FOUND refresh, the fetched payload enters as the place its
+        // JSON declares, beside the organisation refresh keyed by uid=7.
+        $this->assertSame([
+            'tx_thuecat_place',
+            'tx_thuecat_address',
+            'tx_thuecat_opening_hours',
+            'tx_thuecat_public_transport_distance',
+            'tx_thuecat_offer',
+            'tx_thuecat_price_specification',
+            'tx_thuecat_parking_space',
+            'tx_thuecat_place_fact',
+            'tx_thuecat_organisation',
+            'tx_thuecat_vocabulary_term',
+        ], array_keys($data));
 
-        $keys = array_keys($data['tx_thuecat_parking_facility']);
-        $this->assertCount(1, $keys);
+        $keys = array_keys($data['tx_thuecat_place']);
+        $this->assertCount(2, $keys);
         $this->assertStringStartsWith('NEW', (string)$keys[0]);
+        $this->assertStringStartsWith('NEW', (string)$keys[1]);
 
-        $attractionKeys = array_keys($data['tx_thuecat_tourist_attraction']);
-        $this->assertCount(1, $attractionKeys);
-        $this->assertStringStartsWith('NEW', (string)$attractionKeys[0]);
-
-        $row = $data['tx_thuecat_parking_facility'][$keys[0]];
+        $row = $data['tx_thuecat_place'][$keys[0]];
         $this->assertSame('', $row['town']);
-        $this->assertSame((string)$attractionKeys[0], $row['contained_in_attraction']);
+        $this->assertSame((string)$keys[1], $row['contained_in_place']);
         $this->assertSame('7', $row['managed_by']);
         $this->assertSame(10, $row['pid']);
 
@@ -428,8 +420,6 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function touristAttractionResolvesMultipleParkingFacilityNearByToExistingUids(): void
     {
-        $this->markTestSkipped('A place relates the parking facilities near by from 7.1 on.');
-
         // Bridge fixture carries two parkingFacilityNearBy @ids; both parking
         // facilities are preloaded (uid=9 for drzt, uid=11 for ocar). Both
         // towns from containedInPlace are preloaded too. Per the STATUS_FOUND
@@ -456,21 +446,26 @@ final class ResolverTest extends AbstractImportTestCase
 
         $data = $payload->getDataMap();
         $this->assertSame([
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             'tx_thuecat_address',
+            'tx_thuecat_public_transport_distance',
+            'tx_thuecat_place_fact',
             'tx_thuecat_town',
             'tx_thuecat_organisation',
-            'tx_thuecat_parking_facility',
             'tx_thuecat_opening_hours',
+            'tx_thuecat_offer',
+            'tx_thuecat_price_specification',
+            'tx_thuecat_parking_space',
+            'tx_thuecat_vocabulary_term',
         ], array_keys($data));
 
-        $keys = array_keys($data['tx_thuecat_tourist_attraction']);
-        $this->assertCount(2, $keys);
+        $keys = array_keys($data['tx_thuecat_place']);
+        $this->assertSame([9, 11], array_slice($keys, 2));
         $this->assertStringStartsWith('NEW', (string)$keys[1]);
-        $row = $data['tx_thuecat_tourist_attraction'][$keys[0]];
+        $row = $data['tx_thuecat_place'][$keys[0]];
 
         $this->assertSame('5', $row['town']);
-        $this->assertSame((string)$keys[1], $row['contained_in_attraction']);
+        $this->assertSame((string)$keys[1], $row['contained_in_place']);
         $this->assertSame('9,11', $row['parking_facility_near_by']);
         $this->assertSame('7', $row['managed_by']);
         $this->assertSame(10, $row['pid']);
@@ -481,8 +476,6 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function parkingFacilityFetchesMissingTownViaContainedInPlaceAndLinksViaNewPlaceholder(): void
     {
-        $this->markTestSkipped('A place relates its town and managing organisation from 7.1 on.');
-
         // ParkingFacility ocar references town jcyt via containedInPlace; no
         // town preloaded. Queue the town fixture: parser re-runs, merges the
         // town row with its own managedBy transient pointing at the preloaded
@@ -499,9 +492,21 @@ final class ResolverTest extends AbstractImportTestCase
         $this->get(Resolver::class)->resolve($payload, new ResolverContext(10, new ParserContext(0)));
 
         $data = $payload->getDataMap();
-        $this->assertSame(['tx_thuecat_parking_facility', 'tx_thuecat_opening_hours', 'tx_thuecat_address', 'tx_thuecat_town', 'tx_thuecat_organisation'], array_keys($data));
+        $this->assertSame([
+            'tx_thuecat_place',
+            'tx_thuecat_address',
+            'tx_thuecat_opening_hours',
+            'tx_thuecat_public_transport_distance',
+            'tx_thuecat_offer',
+            'tx_thuecat_price_specification',
+            'tx_thuecat_parking_space',
+            'tx_thuecat_place_fact',
+            'tx_thuecat_town',
+            'tx_thuecat_organisation',
+            'tx_thuecat_vocabulary_term',
+        ], array_keys($data));
 
-        $parkingKeys = array_keys($data['tx_thuecat_parking_facility']);
+        $parkingKeys = array_keys($data['tx_thuecat_place']);
         $this->assertCount(1, $parkingKeys);
         $this->assertStringStartsWith('NEW', (string)$parkingKeys[0]);
 
@@ -509,7 +514,7 @@ final class ResolverTest extends AbstractImportTestCase
         $this->assertCount(1, $townKeys);
         $this->assertStringStartsWith('NEW', (string)$townKeys[0]);
 
-        $parkingRow = $data['tx_thuecat_parking_facility'][$parkingKeys[0]];
+        $parkingRow = $data['tx_thuecat_place'][$parkingKeys[0]];
         $this->assertSame((string)$townKeys[0], $parkingRow['town']);
         // ocar maps thuecat:contentResponsible into the managedBy bucket and
         // the existing ngbe uid=7 wires the FK directly.
@@ -526,8 +531,6 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function touristAttractionFetchesMissingParkingFacilityAndLinksViaNewPlaceholder(): void
     {
-        $this->markTestSkipped('A place relates the parking facilities near by from 7.1 on.');
-
         // Bridge fixture with two parkingFacilityNearBy refs; neither parking
         // facility is preloaded. Queue both trimmed parking-facility fixtures.
         // Towns (jcyt, oxfq) and organisation (ngbe) are preloaded; under
@@ -556,28 +559,32 @@ final class ResolverTest extends AbstractImportTestCase
 
         $data = $payload->getDataMap();
         $this->assertSame([
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             'tx_thuecat_address',
+            'tx_thuecat_public_transport_distance',
+            'tx_thuecat_place_fact',
             'tx_thuecat_town',
             'tx_thuecat_organisation',
-            'tx_thuecat_parking_facility',
             'tx_thuecat_opening_hours',
+            'tx_thuecat_offer',
+            'tx_thuecat_price_specification',
+            'tx_thuecat_parking_space',
+            'tx_thuecat_vocabulary_term',
         ], array_keys($data));
 
-        $attractionKeys = array_keys($data['tx_thuecat_tourist_attraction']);
-        $this->assertCount(2, $attractionKeys);
+        $attractionKeys = array_keys($data['tx_thuecat_place']);
+        $this->assertCount(4, $attractionKeys);
 
-        $parkingKeys = array_keys($data['tx_thuecat_parking_facility']);
-        $this->assertCount(2, $parkingKeys);
+        $parkingKeys = array_slice($attractionKeys, 2);
         foreach ($parkingKeys as $parkingKey) {
             $this->assertStringStartsWith('NEW', (string)$parkingKey);
         }
 
-        $row = $data['tx_thuecat_tourist_attraction'][$attractionKeys[0]];
+        $row = $data['tx_thuecat_place'][$attractionKeys[0]];
         $this->assertSame(implode(',', array_map(strval(...), $parkingKeys)), $row['parking_facility_near_by']);
         $this->assertStringStartsWith('NEW', (string)$attractionKeys[1]);
         $this->assertSame('5', $row['town']);
-        $this->assertSame((string)$attractionKeys[1], $row['contained_in_attraction']);
+        $this->assertSame((string)$attractionKeys[1], $row['contained_in_place']);
         $this->assertSame('7', $row['managed_by']);
 
         $this->assertSame([], $payload->getTransients());

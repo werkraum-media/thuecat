@@ -52,18 +52,16 @@ final class EntityClaimingTest extends AbstractImportTestCase
     #[Test]
     public function hotelReachedThroughContainedPlaceIsRelatedAsAttraction(): void
     {
-        $this->markTestSkipped('A place relates the place it is contained in from 7.1 on.');
-
         $this->expectFetch('claiming-restaurant-in-hotel.json');
         $this->expectFetch('claiming-hotel.json');
 
         $this->importJob(3);
 
-        $hotelUid = $this->fetchUidByRemoteId('tx_thuecat_tourist_attraction', self::RESOURCES . 'claiming-hotel');
+        $hotelUid = $this->fetchUidByRemoteId('tx_thuecat_place', self::RESOURCES . 'claiming-hotel');
         $this->assertGreaterThan(0, $hotelUid);
         $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_organisation', self::RESOURCES . 'claiming-hotel'));
-        $restaurant = $this->fetchRowByRemoteId('tx_thuecat_tourist_attraction', self::RESOURCES . 'claiming-restaurant-in-hotel');
-        $this->assertSame((string)$hotelUid, $restaurant['contained_in_attraction']);
+        $restaurant = $this->fetchRowByRemoteId('tx_thuecat_place', self::RESOURCES . 'claiming-restaurant-in-hotel');
+        $this->assertSame((string)$hotelUid, $restaurant['contained_in_place']);
     }
 
     #[Test]
@@ -89,18 +87,16 @@ final class EntityClaimingTest extends AbstractImportTestCase
     #[Test]
     public function untypedContainedPlaceIsIgnored(): void
     {
-        $this->markTestSkipped('A place relates the place it is contained in from 7.1 on.');
-
         $this->expectFetch('claiming-attraction-in-untyped-place.json');
         $this->expectFetch('claiming-untyped-place.json');
 
         $this->importJob(7);
 
-        $attraction = $this->fetchRowByRemoteId('tx_thuecat_tourist_attraction', self::RESOURCES . 'claiming-attraction-in-untyped-place');
-        $this->assertSame('', $attraction['contained_in_attraction']);
+        $attraction = $this->fetchRowByRemoteId('tx_thuecat_place', self::RESOURCES . 'claiming-attraction-in-untyped-place');
+        $this->assertSame('', $attraction['contained_in_place']);
         $this->assertSame('', $attraction['contained_in_organisation']);
         $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_organisation', self::RESOURCES . 'claiming-untyped-place'));
-        $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_tourist_attraction', self::RESOURCES . 'claiming-untyped-place'));
+        $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_place', self::RESOURCES . 'claiming-untyped-place'));
         $this->assertSame([], $this->getLogEntriesOfType('referenceUnrelatable'));
         $this->assertSame([], $this->getLogEntriesOfType('referenceSkipped'));
     }

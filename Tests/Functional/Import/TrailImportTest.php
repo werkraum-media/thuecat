@@ -260,8 +260,6 @@ final class TrailImportTest extends AbstractImportTestCase
     #[Test]
     public function anAttractionContainedInATrailResolvesToTheTrailRecord(): void
     {
-        $this->markTestSkipped('A place relates the trail it is contained in from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsAttractionInTrail.php');
         $this->expectFetch('e_51872708-oatour.json');
         $this->expectFetchForUrl(
@@ -275,7 +273,7 @@ final class TrailImportTest extends AbstractImportTestCase
         $this->assertGreaterThan(0, $trailUid, 'The trail must be imported.');
 
         $attraction = $this->fetchRowByRemoteId(
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             'https://thuecat.org/resources/347070073883-rqbn'
         );
 

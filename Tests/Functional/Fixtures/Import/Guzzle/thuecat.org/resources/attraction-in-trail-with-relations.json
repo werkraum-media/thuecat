@@ -368,9 +368,6 @@
                 "@type": "thuecat:MonumentEnum",
                 "@value": "thuecat:ArchitecturalMonumentArea"
             },
-            "thuecat:whoWasHere": {
-                "@id": "https://thuecat.org/resources/278443472252-abxd"
-            },
             "thuecat:distanceToPublicTransport": {
                 "@id": "genid-66bd5bdb641047d8ad0a83edd26b83f536766152-b7",
                 "@type": [

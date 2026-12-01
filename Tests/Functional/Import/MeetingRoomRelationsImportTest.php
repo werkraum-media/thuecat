@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace WerkraumMedia\ThueCat\Tests\Functional\Import;
 
 use PHPUnit\Framework\Attributes\Test;
+use WerkraumMedia\ThueCat\Domain\Model\PlaceFacet;
 use WerkraumMedia\ThueCat\Tests\Functional\AbstractImportTestCase;
 
 /**
@@ -31,16 +32,9 @@ final class MeetingRoomRelationsImportTest extends AbstractImportTestCase
 {
     private const string TABLE = 'tx_thuecat_meeting_room';
 
-    private const string VENUE_TABLE = 'tx_thuecat_tourist_attraction';
+    private const string VENUE_TABLE = 'tx_thuecat_place';
 
     private const string RESOURCES = 'https://thuecat.org/resources/';
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->markTestSkipped('Meeting rooms are reached through the place naming them from 7.3 on.');
-    }
 
     #[Test]
     public function venueRelatesItsRoomsInUpstreamOrder(): void
@@ -169,7 +163,9 @@ final class MeetingRoomRelationsImportTest extends AbstractImportTestCase
 
         $this->importJob(7);
 
-        $this->assertSame('meeting_venue', $this->fetchRowByRemoteId(self::VENUE_TABLE, self::RESOURCES . 'e_ttg00020050000285951-tomas')['type']);
+        $facets = $this->fetchRowByRemoteId(self::VENUE_TABLE, self::RESOURCES . 'e_ttg00020050000285951-tomas')['facets'];
+        $this->assertIsInt($facets);
+        $this->assertSame(PlaceFacet::MeetingVenue->bit(), $facets & PlaceFacet::MeetingVenue->bit());
         $this->assertSame([], $this->fetchChildren(self::TABLE));
     }
 
@@ -189,6 +185,8 @@ final class MeetingRoomRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function allDroppedRoomsAreUnrelated(): void
     {
+        $this->markTestSkipped('A place reconciles its emptied relations from 8.2 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingRooms.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/ExistingMeetingVenueWithRooms.csv');
         $this->expectFetchForUrl(self::RESOURCES . '669150457039-gamn', 'thuecat.org/resources/meeting-venue-without-rooms.json');

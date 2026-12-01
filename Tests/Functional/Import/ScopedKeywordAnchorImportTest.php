@@ -66,8 +66,6 @@ final class ScopedKeywordAnchorImportTest extends AbstractImportTestCase
     #[Test]
     public function trailReachedFromAnAttractionResolvesKeywordsUnderTheTrailsAnchor(): void
     {
-        $this->markTestSkipped('A place relates the trails it touches from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/TrailKeywordAnchorsPreState.php');
         $this->expectFetchForUrl(
             'https://thuecat.org/resources/347070073883-rqbn',
@@ -84,8 +82,6 @@ final class ScopedKeywordAnchorImportTest extends AbstractImportTestCase
     #[Test]
     public function attractionAndTrailSharingAKeywordGetOneRecordPerTree(): void
     {
-        $this->markTestSkipped('A place relates the trails it touches from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/TrailKeywordAnchorsPreState.php');
         $this->expectFetch('attraction-sharing-trail-keyword.json');
         $this->expectTrailFetches();
@@ -94,17 +90,15 @@ final class ScopedKeywordAnchorImportTest extends AbstractImportTestCase
 
         $this->assertCount(2, $this->keywordUids(), 'One record per keyword tree.');
 
-        $attraction = $this->fetchUidByRemoteId('tx_thuecat_tourist_attraction', self::ATTRACTION);
+        $attraction = $this->fetchUidByRemoteId('tx_thuecat_place', self::ATTRACTION);
         $trail = $this->fetchUidByRemoteId('tx_thuecat_trail', self::TRAIL);
-        $this->assertSame(self::THUECAT_ANCHOR, $this->anchorOfKeywordRelatedTo('tx_thuecat_tourist_attraction', $attraction));
+        $this->assertSame(self::THUECAT_ANCHOR, $this->anchorOfKeywordRelatedTo('tx_thuecat_place', $attraction));
         $this->assertSame(self::TRAILS_ANCHOR, $this->anchorOfKeywordRelatedTo('tx_thuecat_trail', $trail));
     }
 
     #[Test]
     public function attractionAndTrailInOneTreeShareTheKeywordRecord(): void
     {
-        $this->markTestSkipped('A place relates the trails it touches from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/TrailKeywordsSharedTreePreState.php');
         $this->expectFetch('attraction-sharing-trail-keyword.json');
         $this->expectTrailFetches();
@@ -113,9 +107,9 @@ final class ScopedKeywordAnchorImportTest extends AbstractImportTestCase
 
         $this->assertCount(1, $this->keywordUids());
 
-        $attraction = $this->fetchUidByRemoteId('tx_thuecat_tourist_attraction', self::ATTRACTION);
+        $attraction = $this->fetchUidByRemoteId('tx_thuecat_place', self::ATTRACTION);
         $trail = $this->fetchUidByRemoteId('tx_thuecat_trail', self::TRAIL);
-        $this->assertSame(self::SHARED_TREE_ANCHOR, $this->anchorOfKeywordRelatedTo('tx_thuecat_tourist_attraction', $attraction));
+        $this->assertSame(self::SHARED_TREE_ANCHOR, $this->anchorOfKeywordRelatedTo('tx_thuecat_place', $attraction));
         $this->assertSame(self::SHARED_TREE_ANCHOR, $this->anchorOfKeywordRelatedTo('tx_thuecat_trail', $trail));
     }
 
@@ -126,16 +120,14 @@ final class ScopedKeywordAnchorImportTest extends AbstractImportTestCase
     #[Test]
     public function relationKindResolvesUnderThuecatInATrailRun(): void
     {
-        $this->markTestSkipped('A trail relates the places it contains from 7.3 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/TrailKeywordAnchorsPreState.php');
         $this->expectTrailFetches();
         $this->expectFetch('tourist-information-with-trail-keyword.json');
 
         $this->importJob(3);
 
-        $touristInformation = $this->fetchUidByRemoteId('tx_thuecat_tourist_information', self::TOURIST_INFORMATION);
-        $this->assertSame(self::THUECAT_ANCHOR, $this->anchorOfKeywordRelatedTo('tx_thuecat_tourist_information', $touristInformation));
+        $touristInformation = $this->fetchUidByRemoteId('tx_thuecat_place', self::TOURIST_INFORMATION);
+        $this->assertSame(self::THUECAT_ANCHOR, $this->anchorOfKeywordRelatedTo('tx_thuecat_place', $touristInformation));
     }
 
     private function expectTrailFetches(): void

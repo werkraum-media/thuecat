@@ -34,13 +34,6 @@ final class ManagedByImportTest extends AbstractImportTestCase
 
     // The source delivers German and English only. Localizing the organisation must not
     // localize the records it manages.
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->markTestSkipped('A place relates its managing organisation from 7.1 on.');
-    }
-
     #[Test]
     public function translatingTheOrganisationCreatesNoAttractionTranslation(): void
     {
@@ -51,7 +44,7 @@ final class ManagedByImportTest extends AbstractImportTestCase
         $this->importJob(1);
 
         $this->assertSame([0, 1, 2], $this->fetchLanguagesByRemoteId('tx_thuecat_organisation', self::ORGANISATION, self::STORAGE_PID));
-        $this->assertSame([0, 1], $this->fetchLanguagesByRemoteId('tx_thuecat_tourist_attraction', self::ATTRACTION, self::STORAGE_PID));
+        $this->assertSame([0, 1], $this->fetchLanguagesByRemoteId('tx_thuecat_place', self::ATTRACTION, self::STORAGE_PID));
     }
 
     #[Test]
@@ -66,10 +59,10 @@ final class ManagedByImportTest extends AbstractImportTestCase
         $organisationUid = $this->fetchUidByRemoteId('tx_thuecat_organisation', self::ORGANISATION);
         $this->assertArrayHasKey(1, $this->fetchTranslationsByParent('tx_thuecat_organisation', $organisationUid));
 
-        $attractionTranslations = $this->fetchTranslationsByParentRemoteId('tx_thuecat_tourist_attraction', self::ATTRACTION);
+        $attractionTranslations = $this->fetchTranslationsByParentRemoteId('tx_thuecat_place', self::ATTRACTION);
         $this->assertArrayHasKey(1, $attractionTranslations);
 
-        $this->assertSame($organisationUid, $this->fetchRowByRemoteId('tx_thuecat_tourist_attraction', self::ATTRACTION)['managed_by']);
+        $this->assertSame($organisationUid, $this->fetchRowByRemoteId('tx_thuecat_place', self::ATTRACTION)['managed_by']);
         $this->assertSame($organisationUid, $attractionTranslations[1]['managed_by']);
     }
 
@@ -83,7 +76,7 @@ final class ManagedByImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $attractionTranslations = $this->fetchTranslationsByParent('tx_thuecat_tourist_attraction', 1);
+        $attractionTranslations = $this->fetchTranslationsByParent('tx_thuecat_place', 1);
         $this->assertArrayHasKey(1, $attractionTranslations);
         $this->assertSame(1, $attractionTranslations[1]['managed_by']);
     }

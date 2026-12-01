@@ -279,104 +279,14 @@ parameters:
 		-
 			message: '#^Unreachable statement \- code above always terminates\.$#'
 			identifier: deadCode.unreachable
-			count: 2
-			path: Tests/Functional/Import/EntityClaimingTest.php
+			count: 1
+			path: Tests/Functional/Import/MeetingRoomRelationsImportTest.php
 
 		-
-			message: '#^Constant WerkraumMedia\\ThueCat\\Tests\\Functional\\Import\\MeetingVenueRelationsImportTest\:\:CULTURAL_ESTATE is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 5
 			path: Tests/Functional/Import/MeetingVenueRelationsImportTest.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 9
-			path: Tests/Functional/Import/MeetingVenueRelationsImportTest.php
-
-		-
-			message: '#^Constant WerkraumMedia\\ThueCat\\Tests\\Functional\\Import\\ScopedKeywordAnchorImportTest\:\:ATTRACTION is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: Tests/Functional/Import/ScopedKeywordAnchorImportTest.php
-
-		-
-			message: '#^Constant WerkraumMedia\\ThueCat\\Tests\\Functional\\Import\\ScopedKeywordAnchorImportTest\:\:TOURIST_INFORMATION is unused\.$#'
-			identifier: classConstant.unused
-			count: 1
-			path: Tests/Functional/Import/ScopedKeywordAnchorImportTest.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 4
-			path: Tests/Functional/Import/ScopedKeywordAnchorImportTest.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: Tests/Functional/Import/TableMismatchGuardTest.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: Tests/Functional/Import/TrailImportTest.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: Tests/Functional/Import/TranslationRelationImportTest.php
-
-		-
-			message: '#^Method WerkraumMedia\\ThueCat\\Tests\\Functional\\ImporterTest\:\:fetchCategoryTitlesOf\(\) is unused\.$#'
-			identifier: method.unused
-			count: 1
-			path: Tests/Functional/ImporterTest.php
-
-		-
-			message: '#^Method WerkraumMedia\\ThueCat\\Tests\\Functional\\ImporterTest\:\:fetchContainedInAttractionOf\(\) is unused\.$#'
-			identifier: method.unused
-			count: 1
-			path: Tests/Functional/ImporterTest.php
-
-		-
-			message: '#^Method WerkraumMedia\\ThueCat\\Tests\\Functional\\ImporterTest\:\:fetchImportLog\(\) is unused\.$#'
-			identifier: method.unused
-			count: 1
-			path: Tests/Functional/ImporterTest.php
-
-		-
-			message: '#^Method WerkraumMedia\\ThueCat\\Tests\\Functional\\ImporterTest\:\:fetchTownByAttractionRemoteId\(\) is unused\.$#'
-			identifier: method.unused
-			count: 1
-			path: Tests/Functional/ImporterTest.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 8
-			path: Tests/Functional/ImporterTest.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 3
-			path: Tests/Functional/MediaImportTest.php
-
-		-
-			message: '#^Method WerkraumMedia\\ThueCat\\Tests\\Functional\\Resolver\\ResolverTest\:\:findKeyByRemoteId\(\) is unused\.$#'
-			identifier: method.unused
-			count: 1
-			path: Tests/Functional/Resolver/ResolverTest.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 10
-			path: Tests/Functional/Resolver/ResolverTest.php
 
 		-
 			message: '#^Cannot access offset ''SYS'' on mixed\.$#'

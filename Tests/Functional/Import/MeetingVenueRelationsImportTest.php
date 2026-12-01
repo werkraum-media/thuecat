@@ -28,7 +28,7 @@ use WerkraumMedia\ThueCat\Tests\Functional\AbstractImportTestCase;
  */
 final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
 {
-    private const string TABLE = 'tx_thuecat_tourist_attraction';
+    private const string TABLE = 'tx_thuecat_place';
 
     private const string WIELANDGUT = 'https://thuecat.org/resources/117034427781-ndta';
 
@@ -39,8 +39,6 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function operatorIsRelatedApartFromTheManagingOrganisation(): void
     {
-        $this->markTestSkipped('A place relates its operator from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->expectFetchForUrl(self::WIELANDGUT, 'thuecat.org/resources/meeting-venue-operated-by-other-organisation.json');
         $this->expectFetch('079491439271-qqjm.json');
@@ -50,7 +48,7 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
 
         $this->assertSame([
             'managed_by' => $this->fetchUidByRemoteId('tx_thuecat_organisation', 'https://thuecat.org/resources/079491439271-qqjm'),
-            'operated_by' => $this->fetchUidByRemoteId('tx_thuecat_organisation', 'https://thuecat.org/resources/214681324608-rqzg'),
+            'operated_by' => (string)$this->fetchUidByRemoteId('tx_thuecat_organisation', 'https://thuecat.org/resources/214681324608-rqzg'),
         ], $this->fetchColumnsByRemoteId(self::TABLE, self::WIELANDGUT, ['managed_by', 'operated_by']));
     }
 
@@ -58,8 +56,6 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function touchedTrailIsRelated(): void
     {
-        $this->markTestSkipped('A place relates the trails it touches from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/TrailTouchedByMeetingVenue.csv');
         $this->expectFetchForUrl(self::WIELANDGUT, 'thuecat.org/resources/meeting-venue-touching-trail.json');
@@ -136,8 +132,6 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function managedObjectIsRelated(): void
     {
-        $this->markTestSkipped('A place relates the places it manages from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->expectFetch('332021174274-eyhf.json');
         $this->expectFetch('201518958399-qbmh.json');
@@ -150,7 +144,7 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function droppedOperatorIsUnrelated(): void
     {
-        $this->markTestSkipped('A place relates its operator from 7.1 on.');
+        $this->markTestSkipped('A place reconciles its emptied relations from 8.2 on.');
 
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/MeetingVenueWithOperatorAndTrails.csv');
@@ -158,14 +152,12 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $this->assertSame(0, $this->fetchRowByRemoteId(self::TABLE, self::WIELANDGUT)['operated_by']);
+        $this->assertSame('', $this->fetchRowByRemoteId(self::TABLE, self::WIELANDGUT)['operated_by']);
     }
 
     #[Test]
     public function oneDroppedTrailIsUnrelated(): void
     {
-        $this->markTestSkipped('A place relates the trails it touches from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/MeetingVenueWithOperatorAndTrails.csv');
         $this->expectFetchForUrl(self::WIELANDGUT, 'thuecat.org/resources/meeting-venue-touching-trail.json');
@@ -179,7 +171,7 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function allDroppedTrailsAreUnrelated(): void
     {
-        $this->markTestSkipped('A place relates the trails it touches from 7.1 on.');
+        $this->markTestSkipped('A place reconciles its emptied relations from 8.2 on.');
 
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/MeetingVenueWithOperatorAndTrails.csv');
@@ -193,7 +185,7 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function droppedManagedObjectIsUnrelated(): void
     {
-        $this->markTestSkipped('A place relates the places it manages from 7.1 on.');
+        $this->markTestSkipped('A place reconciles its emptied relations from 8.2 on.');
 
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/MeetingVenueWithManagedObject.csv');

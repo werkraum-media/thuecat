@@ -35,13 +35,6 @@ final class VisitOnceTest extends AbstractImportTestCase
 
     protected string $fixtureGuzzleBase = __DIR__ . '/../Fixtures/Import/Guzzle';
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->markTestSkipped('A trail is reached from a place from 7.3 on.');
-    }
-
     #[Test]
     public function aReferenceToARootOfAnEarlierItemIsRelatedByItsStoredUid(): void
     {
@@ -69,6 +62,6 @@ final class VisitOnceTest extends AbstractImportTestCase
         $trailUid = $this->fetchUidByRemoteId('tx_thuecat_trail', self::TRAIL_ID);
         $this->assertGreaterThan(0, $trailUid, 'The trail must be imported.');
         $this->assertSame(1, $this->countRowsMatching('tx_thuecat_trail', ['sys_language_uid' => 0]));
-        $this->assertSame((string)$trailUid, $this->fetchRowByRemoteId('tx_thuecat_tourist_attraction', self::ATTRACTION_ID)['contained_in_trail'] ?? null, 'The attraction relates the trail stored by the earlier root.');
+        $this->assertSame((string)$trailUid, $this->fetchRowByRemoteId('tx_thuecat_place', self::ATTRACTION_ID)['contained_in_trail'] ?? null, 'The attraction relates the trail stored by the earlier root.');
     }
 }

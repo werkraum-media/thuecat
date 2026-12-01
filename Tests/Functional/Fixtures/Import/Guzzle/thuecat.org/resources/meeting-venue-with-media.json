@@ -35,13 +35,10 @@
                     "@value": "Waldhotel Ehrental"
                 }
             ],
-            "schema:logo": {
+            "schema:photo": {
                 "@id": "https://thuecat.org/resources/dms_5159186"
             },
-            "schema:subjectOf": [
-                {
-                    "@id": "https://thuecat.org/resources/724271217629-ffrb"
-                },
+            "schema:image": [
                 {
                     "@id": "https://thuecat.org/resources/dms_5159216"
                 }

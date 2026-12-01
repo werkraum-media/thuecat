@@ -451,9 +451,6 @@
         "@type": "thuecat:GastroPoi",
         "@value": "thuecat:ZeroGastronomy"
       },
-      "thuecat:managedBy": {
-        "@id": "https://thuecat.org/resources/570107928040-rfze"
-      },
       "thuecat:numberOfParkingSpace": {
         "@id": "genid-2c9c8a1b44cc404ebe32e34cdbb87884-b17",
         "@type": [
@@ -471,20 +468,6 @@
           "@value": "300"
         }
       },
-      "thuecat:objectsNearBy": [
-        {
-          "@id": "https://thuecat.org/resources/908740175209-zbep"
-        },
-        {
-          "@id": "https://thuecat.org/resources/835224016581-dara"
-        },
-        {
-          "@id": "https://thuecat.org/resources/043064193523-jcyt"
-        },
-        {
-          "@id": "https://thuecat.org/resources/363938447400-ammb"
-        }
-      ],
       "thuecat:otherService": {
         "@type": "thuecat:OtherService",
         "@value": "thuecat:ZeroOtherServiceEnumMem"

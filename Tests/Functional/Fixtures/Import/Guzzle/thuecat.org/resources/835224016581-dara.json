@@ -513,10 +513,7 @@
                     "@type": "thuecat:TrafficInfrastructure",
                     "@value": "thuecat:BusParkCoachParkEnumMem"
                 }
-            ],
-            "thuecat:whoWasHere": {
-                "@id": "https://thuecat.org/resources/901716982561-qqcn"
-            }
+            ]
         }
     ]
 }

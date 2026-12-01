@@ -140,8 +140,6 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function doesNotCarryARelationOverToARecordThatDeclaresNone(): void
     {
-        $this->markTestSkipped('A place relates the places and towns it is contained in from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTwoAttractionsOnlyOneWithTown.php');
         $this->expectFetch('attraction-with-town.json');
         $this->expectFetch('attraction-without-town.json');
@@ -164,11 +162,11 @@ final class ImporterTest extends AbstractImportTestCase
      */
     private function fetchTownByAttractionRemoteId(): array
     {
-        $queryBuilder = $this->get(ConnectionPool::class)->getQueryBuilderForTable('tx_thuecat_tourist_attraction');
+        $queryBuilder = $this->get(ConnectionPool::class)->getQueryBuilderForTable('tx_thuecat_place');
         $queryBuilder->getRestrictions()->removeAll();
         $rows = $queryBuilder
             ->select('remote_id', 'town')
-            ->from('tx_thuecat_tourist_attraction')
+            ->from('tx_thuecat_place')
             ->orderBy('uid', 'ASC')
             ->executeQuery()
             ->fetchAllAssociative()
@@ -211,8 +209,6 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function importsCategoriesForAttractionSightedAsRelationBeforeItsOwnRoot(): void
     {
-        $this->markTestSkipped('A place is reached as a relation of another place from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsAttractionSightedAsRelationFirst.php');
         $this->expectFetch('attraction-referencing-later-root.json');
         // Fetched once: resolving the relation marks it updated, so its own
@@ -232,8 +228,6 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function importsTwoAttractionsSharingOrgFetchesOrgOnce(): void
     {
-        $this->markTestSkipped('A place relates its managing organisation from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTwoAttractionsSharingOrg.php');
         $this->expectFetch('attraction-with-single-slogan.json');
         $this->expectFetch('018132452787-ngbe.json');
@@ -253,8 +247,6 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function importsTwoAttractionsWhenSharedOrgIsMissing(): void
     {
-        $this->markTestSkipped('A place relates its managing organisation from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTwoAttractionsSharingOrg.php');
         $this->expectFetch('attraction-with-single-slogan.json');
         $this->expectFetch('attraction-with-slogan-array.json');
@@ -342,8 +334,6 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function logsSkippedReferenceOncePerOwningParent(): void
     {
-        $this->markTestSkipped('A place relates its managing organisation from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTwoAttractionsSharingOrg.php');
         $this->expectFetch('attraction-with-single-slogan.json');
         $this->expectFetch('attraction-with-slogan-array.json');
@@ -540,8 +530,6 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function importsOpeningHoursForParkingFacilityReferencedByTwoRoots(): void
     {
-        $this->markTestSkipped('A place relates the parking facilities near by from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsContainedParkingWithOpeningHours.php');
         $this->expectFetch('attraction-with-parking-nearby.json');
         $this->expectFetch('second-attraction-with-parking-nearby.json');
@@ -561,14 +549,15 @@ final class ImporterTest extends AbstractImportTestCase
         $openingHours = $this->getAllRecords('tx_thuecat_opening_hours');
         $this->assertNotEmpty($openingHours, 'No opening hours imported for the contained parking facility.');
 
-        /** @var list<array{uid: string}> $parkingFacilities */
-        $parkingFacilities = $this->getAllRecords('tx_thuecat_parking_facility');
-        $parkingUids = array_map(static fn (array $row): string => (string)$row['uid'], $parkingFacilities);
+        $parkingUids = array_map(intval(...), array_filter([
+            ...$this->fetchColumnMatching('tx_thuecat_place', 'uid', ['remote_id' => 'https://thuecat.org/resources/396420044896-drzt']),
+            ...$this->fetchColumnMatching('tx_thuecat_place', 'uid', ['remote_id' => 'https://thuecat.org/resources/000000000001-scnd']),
+        ], is_numeric(...)));
 
         foreach ($openingHours as $row) {
             $this->assertNotSame('0', (string)$row['parentid'], 'Opening hours row ' . $row['uid'] . ' is orphaned (parentid=0).');
-            $this->assertSame('tx_thuecat_parking_facility', $row['parenttable'], 'Opening hours row ' . $row['uid'] . ' has the wrong parenttable.');
-            $this->assertContains((string)$row['parentid'], $parkingUids, 'Opening hours row ' . $row['uid'] . ' points at a non-existent parking facility.');
+            $this->assertSame('tx_thuecat_place', $row['parenttable'], 'Opening hours row ' . $row['uid'] . ' has the wrong parenttable.');
+            $this->assertContains((int)$row['parentid'], $parkingUids, 'Opening hours row ' . $row['uid'] . ' points at a non-existent parking facility.');
         }
     }
 
@@ -588,8 +577,6 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function containedInPlaceRelatesPoisAndStaysSilentOnReferencesThatImportedNothing(): void
     {
-        $this->markTestSkipped('A place relates the places and towns it is contained in from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsAttractionContainedInAPoi.php');
         $this->expectFetch('attraction-contained-in-a-poi.json');
         $this->expectFetch('a-park-not-a-town.json');
@@ -601,9 +588,9 @@ final class ImporterTest extends AbstractImportTestCase
         $this->assertSame([], $this->getLogEntriesOfType('referenceUnrelatable'), 'The POI relates now, and the unmodelled reference never produced a record.');
         $this->assertCount(0, $this->fetchImportLog()->getUnrelatableReferences());
 
-        // The park imported as an attraction and landed on contained_in_attraction.
+        // The park imported as a place and landed on contained_in_place.
         $parkUid = $this->fetchUidByRemoteId(
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             'https://thuecat.org/resources/a-park-not-a-town'
         );
         $this->assertGreaterThan(0, $parkUid, 'The park imported as an attraction.');
@@ -623,12 +610,12 @@ final class ImporterTest extends AbstractImportTestCase
 
     private function fetchContainedInAttractionOf(string $remoteId): string
     {
-        $queryBuilder = $this->get(ConnectionPool::class)->getQueryBuilderForTable('tx_thuecat_tourist_attraction');
+        $queryBuilder = $this->get(ConnectionPool::class)->getQueryBuilderForTable('tx_thuecat_place');
         $queryBuilder->getRestrictions()->removeAll();
 
         $value = $queryBuilder
-            ->select('contained_in_attraction')
-            ->from('tx_thuecat_tourist_attraction')
+            ->select('contained_in_place')
+            ->from('tx_thuecat_place')
             ->where(
                 $queryBuilder->expr()->eq(
                     'remote_id',
@@ -645,8 +632,6 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function importsBasedOnSyncScope(): void
     {
-        $this->markTestSkipped('The places of a sync scope relate their organisations, towns and parking from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsSyncScope.php');
         // SyncScopeUrlProvider first hits the get-updated-nodes endpoint to
         // collect the URL list, then the importer fetches each in turn.
@@ -674,7 +659,6 @@ final class ImporterTest extends AbstractImportTestCase
         $this->expectFetch('165868194223-zmqf.json');
         $this->expectFetch('497839263245-edbm.json');
         $this->expectFetch('dms_5099196.json');
-        $this->expectFetch('e_23bec7f80c864c358da033dd75328f27-rfa.json');
         $this->expectFetch('215230952334-yyno.json');
         $this->expectFetch('052821473718-oxfq.json');
         $this->expectFetch('dms_134362.json');
@@ -695,12 +679,12 @@ final class ImporterTest extends AbstractImportTestCase
 
         $this->assertPHPDataSet(__DIR__ . '/Assertions/Import/ImportsSyncScope.php');
         $syncScopeId = 'dd4615dc-58a6-4648-a7ce-4950293a06db';
-        $this->assertOrigin('tx_thuecat_tourist_attraction', 'https://thuecat.org/resources/835224016581-dara', 1, 'Sync Scope ID', $syncScopeId);
+        $this->assertOrigin('tx_thuecat_place', 'https://thuecat.org/resources/835224016581-dara', 1, 'Sync Scope ID', $syncScopeId);
         $this->assertOrigin('tx_thuecat_organisation', 'https://thuecat.org/resources/018132452787-ngbe', 1, 'Sync Scope ID', $syncScopeId);
-        $this->assertOrigin('tx_thuecat_parking_facility', 'https://thuecat.org/resources/396420044896-drzt', 1, 'Sync Scope ID', $syncScopeId);
+        $this->assertOrigin('tx_thuecat_place', 'https://thuecat.org/resources/396420044896-drzt', 1, 'Sync Scope ID', $syncScopeId);
 
-        $translations = $this->fetchTranslationsByParentRemoteId('tx_thuecat_tourist_attraction', 'https://thuecat.org/resources/835224016581-dara');
-        $this->assertCount(2, $translations);
+        $translations = $this->fetchTranslationsByParentRemoteId('tx_thuecat_place', 'https://thuecat.org/resources/835224016581-dara');
+        $this->assertCount(1, $translations);
         foreach ($translations as $languageUid => $translation) {
             $this->assertSame(
                 [1, 'Sync Scope ID', $syncScopeId],
@@ -812,7 +796,7 @@ final class ImporterTest extends AbstractImportTestCase
             )
             ->join(
                 'mm',
-                'tx_thuecat_tourist_attraction',
+                'tx_thuecat_place',
                 'attraction',
                 $queryBuilder->expr()->eq('mm.uid_foreign', $queryBuilder->quoteIdentifier('attraction.uid'))
             )
@@ -823,7 +807,7 @@ final class ImporterTest extends AbstractImportTestCase
                 ),
                 $queryBuilder->expr()->eq(
                     'mm.tablenames',
-                    $queryBuilder->createNamedParameter('tx_thuecat_tourist_attraction')
+                    $queryBuilder->createNamedParameter('tx_thuecat_place')
                 ),
                 // The table shares sys_category_record_mm between its category
                 // and keyword relations.

@@ -32,8 +32,6 @@ final class TranslationRelationImportTest extends AbstractImportTestCase
     #[Test]
     public function reimportPointsTranslatedTouristInformationAtDefaultRecords(): void
     {
-        $this->markTestSkipped('A place relates its town and organisations from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsTouristInformationRelatedToTranslatedRecords.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/ExistingTownAndTouristInformationRelatedToTranslatedRecords.csv');
         $this->expectFetch('tourist-information-related-to-translated-records.json');
@@ -42,7 +40,7 @@ final class TranslationRelationImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $translations = $this->fetchTranslationsByParent('tx_thuecat_tourist_information', 1);
+        $translations = $this->fetchTranslationsByParent('tx_thuecat_place', 1);
         $this->assertArrayHasKey(1, $translations);
         $this->assertSame(1, $translations[1]['managed_by']);
         $this->assertSame('1', $translations[1]['town']);

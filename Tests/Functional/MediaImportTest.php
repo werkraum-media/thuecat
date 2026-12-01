@@ -102,8 +102,6 @@ final class MediaImportTest extends AbstractImportTestCase
     #[Test]
     public function relatesVenueMediaOnceWhenTheVenueIsSightedAsRelationBeforeItsOwnRoot(): void
     {
-        $this->markTestSkipped('A place is reached as a relation of another place from 7.1 on.');
-
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsMediaForMeetingVenueSightedAsRelationFirst.php');
         $this->expectFetch('attraction-in-meeting-venue-with-media.json');
         $this->expectFetchForUrl(
@@ -123,14 +121,12 @@ final class MediaImportTest extends AbstractImportTestCase
 
         $fields = array_column($this->fetchChildren('sys_file_reference'), 'fieldname');
         sort($fields);
-        $this->assertSame(['logo', 'subject_of_media'], $fields);
+        $this->assertSame(['main_image', 'media_files'], $fields);
     }
 
     #[Test]
     public function relatesMeetingRoomPhotosAndFloorPlan(): void
     {
-        $this->markTestSkipped('Meeting rooms are reached through the place naming them from 7.3 on.');
-
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsMeetingRoomWithMedia.php');
         $this->expectFetchForUrl(
             'https://thuecat.org/resources/059632237210-rbpe',
@@ -930,8 +926,6 @@ final class MediaImportTest extends AbstractImportTestCase
     #[Test]
     public function promotesStagedMediaEvenWhenAnotherRootFailed(): void
     {
-        $this->markTestSkipped('The root fails on a relation a place resolves from 7.1 on.');
-
         $this->expectErrors = true;
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/PromotesMediaDespiteFailedRoot.php');
         $this->expectFetch('attraction-with-unmappable-relation.json');

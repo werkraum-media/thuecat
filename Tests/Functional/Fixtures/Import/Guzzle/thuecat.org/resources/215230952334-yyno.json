@@ -125,29 +125,6 @@
                     "@id": "https://thuecat.org/resources/052821473718-oxfq"
                 }
             ],
-            "schema:containsPlace": [
-                {
-                    "@id": "https://thuecat.org/resources/r_18832477-oapoi"
-                },
-                {
-                    "@id": "https://thuecat.org/resources/e_ttg00020050000733686-tomas"
-                },
-                {
-                    "@id": "https://thuecat.org/resources/r_16573254-oapoi"
-                },
-                {
-                    "@id": "https://thuecat.org/resources/109950083644-arqe"
-                },
-                {
-                    "@id": "https://thuecat.org/resources/355818601084-zegp"
-                },
-                {
-                    "@id": "https://thuecat.org/resources/517095953903-gpcn"
-                },
-                {
-                    "@id": "https://thuecat.org/resources/954828840942-orbg"
-                }
-            ],
             "schema:description": [
                 {
                     "@language": "de",
