@@ -134,7 +134,7 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
 
         $this->importJob(3);
 
-        $this->assertSame((string)$this->fetchUidByRemoteId(self::TABLE, 'https://thuecat.org/resources/201518958399-qbmh'), $this->fetchRowByRemoteId(self::TABLE, self::CULTURAL_ESTATE)['managed_objects']);
+        $this->assertRelates(self::TABLE, self::CULTURAL_ESTATE, 'managed_objects', self::TABLE, 'https://thuecat.org/resources/201518958399-qbmh');
     }
 
     #[Test]

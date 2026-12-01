@@ -61,7 +61,7 @@ final class RootAfterReferenceImportTest extends AbstractImportTestCase
         $this->importJob(1);
 
         $this->assertCount(1, array_keys($this->fetchLanguagesByRemoteId(self::TABLE, self::MEETING_VENUE_WITH_ROOMS, 10), 0, true));
-        $this->assertSame((string)$this->fetchUidByRemoteId(self::TABLE, self::MEETING_VENUE_WITH_ROOMS), $this->fetchRowByRemoteId(self::TABLE, self::ATTRACTION)['contained_in_place']);
+        $this->assertRelates(self::TABLE, self::ATTRACTION, 'contained_in_place', self::TABLE, self::MEETING_VENUE_WITH_ROOMS);
     }
 
     #[Test]
@@ -90,9 +90,7 @@ final class RootAfterReferenceImportTest extends AbstractImportTestCase
 
         $this->importJob(2);
 
-        $operator = $this->fetchUidByRemoteId('tx_thuecat_organisation', self::RESOURCES . '214681324608-rqzg');
-        $this->assertGreaterThan(0, $operator);
-        $this->assertSame((string)$operator, $this->fetchRowByRemoteId(self::TABLE, self::OPERATED_VENUE)['operated_by']);
+        $this->assertRelates(self::TABLE, self::OPERATED_VENUE, 'operated_by', 'tx_thuecat_organisation', self::RESOURCES . '214681324608-rqzg');
     }
 
     #[Test]
@@ -119,8 +117,7 @@ final class RootAfterReferenceImportTest extends AbstractImportTestCase
 
         $this->importJob(5);
 
-        $venue = $this->fetchUidByRemoteId(self::TABLE, self::MEETING_VENUE_WITH_ROOMS);
-        $this->assertSame((string)$venue, $this->fetchRowByRemoteId(self::TABLE, self::RESOURCES . 'attraction-also-in-meeting-venue')['contained_in_place']);
+        $this->assertRelates(self::TABLE, self::RESOURCES . 'attraction-also-in-meeting-venue', 'contained_in_place', self::TABLE, self::MEETING_VENUE_WITH_ROOMS);
         $this->assertSame($this->meetingVenueRoomRemoteIds(), $this->fetchMmRelatedRemoteIds(self::TABLE, self::MEETING_VENUE_WITH_ROOMS, 'meeting_rooms'));
     }
 

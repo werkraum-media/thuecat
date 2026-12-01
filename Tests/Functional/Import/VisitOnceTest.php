@@ -59,9 +59,7 @@ final class VisitOnceTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $trailUid = $this->fetchUidByRemoteId('tx_thuecat_trail', self::TRAIL_ID);
-        $this->assertGreaterThan(0, $trailUid, 'The trail must be imported.');
         $this->assertSame(1, $this->countRowsMatching('tx_thuecat_trail', ['sys_language_uid' => 0]));
-        $this->assertSame((string)$trailUid, $this->fetchRowByRemoteId('tx_thuecat_place', self::ATTRACTION_ID)['contained_in_trail'] ?? null, 'The attraction relates the trail stored by the earlier root.');
+        $this->assertRelates('tx_thuecat_place', self::ATTRACTION_ID, 'contained_in_trail', 'tx_thuecat_trail', self::TRAIL_ID);
     }
 }

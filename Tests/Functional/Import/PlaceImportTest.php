@@ -151,7 +151,6 @@ final class PlaceImportTest extends AbstractImportTestCase
 
         $this->importJob(4);
 
-        $place = $this->fetchRowByRemoteId('tx_thuecat_place', self::RESOURCES . 'place-with-relations');
         foreach ([
             'town' => ['tx_thuecat_town', 'relation-town'],
             'contained_in_place' => ['tx_thuecat_place', 'relation-container-place'],
@@ -167,9 +166,7 @@ final class PlaceImportTest extends AbstractImportTestCase
             'geo_touches_trail' => ['tx_thuecat_trail', 'relation-trail'],
             'geo_touches_place' => ['tx_thuecat_place', 'relation-touched-place'],
         ] as $field => [$table, $resource]) {
-            $uid = $this->fetchUidByRemoteId($table, self::RESOURCES . $resource);
-            $this->assertGreaterThan(0, $uid, $resource);
-            $this->assertSame((string)$uid, is_scalar($place[$field]) ? (string)$place[$field] : null, $field);
+            $this->assertRelates('tx_thuecat_place', self::RESOURCES . 'place-with-relations', $field, $table, self::RESOURCES . $resource);
         }
 
         $this->assertSame(
@@ -186,10 +183,7 @@ final class PlaceImportTest extends AbstractImportTestCase
 
         $this->importJob(11);
 
-        $this->assertSame(
-            (string)$this->fetchUidByRemoteId('tx_thuecat_town', self::RESOURCES . 'relation-town'),
-            $this->fetchRowByRemoteId('tx_thuecat_place', self::RESOURCES . 'place-in-destinations')['town']
-        );
+        $this->assertRelates('tx_thuecat_place', self::RESOURCES . 'place-in-destinations', 'town', 'tx_thuecat_town', self::RESOURCES . 'relation-town');
         foreach (['relation-region', 'relation-ski-resort'] as $resource) {
             foreach (['tx_thuecat_place', 'tx_thuecat_town', 'tx_thuecat_organisation'] as $table) {
                 $this->assertSame(0, $this->fetchUidByRemoteId($table, self::RESOURCES . $resource), $resource . ' in ' . $table);
@@ -206,11 +200,6 @@ final class PlaceImportTest extends AbstractImportTestCase
 
         $this->importJob(12);
 
-        $managingPlace = $this->fetchUidByRemoteId('tx_thuecat_place', self::RESOURCES . 'relation-managing-place');
-        $this->assertGreaterThan(0, $managingPlace);
-        $this->assertSame(
-            $managingPlace,
-            $this->fetchRowByRemoteId('tx_thuecat_place', self::RESOURCES . 'place-managed-by-place')['managed_by_place']
-        );
+        $this->assertRelates('tx_thuecat_place', self::RESOURCES . 'place-managed-by-place', 'managed_by_place', 'tx_thuecat_place', self::RESOURCES . 'relation-managing-place');
     }
 }

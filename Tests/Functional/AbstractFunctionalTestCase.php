@@ -263,6 +263,19 @@ abstract class AbstractFunctionalTestCase extends FunctionalTestCase
     }
 
     /**
+     * The target must be stored: a missing one has uid 0, which an unset relation column would match.
+     */
+    protected function assertRelates(string $table, string $remoteId, string $field, string $targetTable, string $targetRemoteId): void
+    {
+        $targetUid = $this->fetchUidByRemoteId($targetTable, $targetRemoteId);
+        $this->assertGreaterThan(0, $targetUid, $targetRemoteId . ' is not stored in ' . $targetTable . '.');
+
+        $value = $this->fetchRowByRemoteId($table, $remoteId)[$field] ?? null;
+        $this->assertIsScalar($value, $field);
+        $this->assertSame((string)$targetUid, (string)$value, $field);
+    }
+
+    /**
      * Translations of one default-language row, keyed by language. Languages without a row are absent.
      * Field names come from the schema, since the parent pointer differs per table.
      *
