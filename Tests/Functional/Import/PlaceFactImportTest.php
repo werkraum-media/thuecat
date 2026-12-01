@@ -109,6 +109,13 @@ final class PlaceFactImportTest extends AbstractImportTestCase
         $this->assertSame(['1776'], $this->fetchColumnMatching(self::FACT_TABLE, 'value', ['property' => 'thuecat:startOfConstruction', 'sys_language_uid' => 0]));
         $this->assertSame(['Johann Wolfgang von Goethe', 'Friedrich Schiller'], $this->fetchColumnMatching(self::FACT_TABLE, 'value', ['property' => 'thuecat:whoWasHere', 'sys_language_uid' => 0]));
         $this->assertSame(['unbekannt', 'Baumeister Konrad'], $this->fetchColumnMatching(self::FACT_TABLE, 'value', ['property' => 'thuecat:architect', 'sys_language_uid' => 0]));
+        $this->assertSame(
+            [
+                'https://thuecat.org/resources/place-with-persons::fact::thuecat:whoWasHere::0',
+                'https://thuecat.org/resources/place-with-persons::fact::thuecat:whoWasHere::2',
+            ],
+            $this->fetchColumnMatching(self::FACT_TABLE, 'remote_id', ['property' => 'thuecat:whoWasHere', 'sys_language_uid' => 0])
+        );
 
         $builder = $this->fetchColumnMatching(self::FACT_TABLE, 'uid', ['value' => 'Baumeister Konrad']);
         $this->assertIsInt($builder[0] ?? null);
@@ -125,6 +132,21 @@ final class PlaceFactImportTest extends AbstractImportTestCase
         $this->importJob(2);
 
         $this->assertSingleSkippedReferenceNaming('person-gone');
+    }
+
+    #[Test]
+    public function reportsEveryNamingOfAPersonThatFailedOnce(): void
+    {
+        $this->expectFetch('place-naming-a-gone-person-twice.json');
+        $this->expectNotFound('person-gone');
+
+        $this->importJob(3);
+
+        $messages = array_column($this->getSkippedReferenceLogEntries(), 'message');
+        $this->assertCount(2, $messages);
+        $this->assertStringContainsString('"thuecat:whoWasHere"', $messages[0]);
+        $this->assertStringContainsString('"thuecat:architect"', $messages[1]);
+        $this->assertSame(0, $this->countRows(self::FACT_TABLE));
     }
 
     #[Test]

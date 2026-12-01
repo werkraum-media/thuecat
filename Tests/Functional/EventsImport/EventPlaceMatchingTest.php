@@ -51,6 +51,21 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
     }
 
     #[Test]
+    public function referenceNamingOnlyAnOrganisationRelatesNoPlace(): void
+    {
+        $this->importPHPDataSet(__DIR__ . '/Fixtures/EventReferencedOrganisationPreState.php');
+        $this->expectFetch('e_refloc-hubev.json');
+        $this->expectFetchAt('thuecat.org', 'resources', '900000000001-goet.json');
+
+        $this->importJob(1);
+
+        $results = $this->fetchMatchResults();
+        $this->assertCount(1, $results);
+        $this->assertSame('unresolvedReference', $results[0]['context']['outcome']);
+        $this->assertSame(0, $results[0]['record_uid']);
+    }
+
+    #[Test]
     public function referenceWithoutALocalRecordRelatesNoPlace(): void
     {
         $this->importPHPDataSet(__DIR__ . '/Fixtures/EventUnknownReferencePreState.php');

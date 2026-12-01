@@ -23,7 +23,9 @@ namespace WerkraumMedia\ThueCat\Tests\Unit\Import\Parser\Entity;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Test;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\AddressEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\ChargingPointEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\OpeningHourSpecificationEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceEntity;
 use WerkraumMedia\ThueCat\Import\Parser\ParserContext;
 
@@ -392,6 +394,14 @@ final class PlaceEntityTest extends AbstractImportTestCase
             ...self::POINT_OF_INTEREST,
             $property => $this->quantity('100', 'thuecat:MTR'),
         ])[$field]);
+        $this->assertSame(2, $this->parsedRow(new PlaceEntity(), [
+            ...self::POINT_OF_INTEREST,
+            $property => $this->quantity('1.6', 'thuecat:MTR'),
+        ])[$field]);
+        $this->assertSame(1, $this->parsedRow(new PlaceEntity(), [
+            ...self::POINT_OF_INTEREST,
+            $property => $this->quantity('1.4', 'thuecat:MTR'),
+        ])[$field]);
     }
 
     #[Test]
@@ -472,6 +482,53 @@ final class PlaceEntityTest extends AbstractImportTestCase
         $this->assertSame(
             ['test:place-station::plug::0'],
             array_column($this->childRowsOf($entity, ChargingPointEntity::TABLE), 'remote_id')
+        );
+    }
+
+    #[Test]
+    public function chargingStationSkipsAnAdditionalPropertyThatIsNoNode(): void
+    {
+        $node = self::CHARGING_STATION;
+        $node['schema:additionalProperty'] = ['broken', ...$node['schema:additionalProperty']];
+
+        $this->assertSame(2, $this->parsedRow(new PlaceEntity(), $node)['number_of_charging_points']);
+    }
+
+    #[Test]
+    public function numbersOnlyTheAddressNodesItStores(): void
+    {
+        $entity = new PlaceEntity();
+        $this->parsedRow($entity, [
+            ...self::POINT_OF_INTEREST,
+            'schema:address' => [
+                'broken',
+                [],
+                ['schema:streetAddress' => ['@language' => 'de', '@value' => 'Markt 1']],
+            ],
+        ]);
+
+        $this->assertSame(
+            ['test:place::addr::0'],
+            array_column($this->childRowsOf($entity, AddressEntity::TABLE), 'remote_id')
+        );
+    }
+
+    #[Test]
+    public function skipsOpeningHoursThatNameNoDay(): void
+    {
+        $entity = new PlaceEntity();
+        $this->parsedRow($entity, [
+            ...self::POINT_OF_INTEREST,
+            'schema:openingHoursSpecification' => [
+                'broken',
+                ['schema:dayOfWeek' => 'Monday'],
+                ['schema:dayOfWeek' => [['@type' => 'schema:DayOfWeek'], ['@type' => 'schema:DayOfWeek', '@value' => 'schema:Tuesday']]],
+            ],
+        ]);
+
+        $this->assertSame(
+            ['test:place::oh::regular::::::::', 'test:place::oh::regular::Tuesday::::::'],
+            array_column($this->childRowsOf($entity, OpeningHourSpecificationEntity::TABLE), 'remote_id')
         );
     }
 
