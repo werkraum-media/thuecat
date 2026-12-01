@@ -20,7 +20,7 @@
 "tx_events_domain_model_event"
 ,"uid","pid","sys_language_uid","l10n_parent","title","remote_id"
 ,1,10,0,0,"Event imported before","https://thuecat.org/resources/test-event-0"
-"tx_thuecat_tourist_attraction"
+"tx_thuecat_place"
 ,"uid","pid","sys_language_uid","remote_id","title"
 ,1,10,0,"https://thuecat.org/resources/test-place-1","Test-Ort"
 "tx_thuecat_import_log"

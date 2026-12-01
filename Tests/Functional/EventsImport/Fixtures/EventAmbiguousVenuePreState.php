@@ -26,7 +26,7 @@ return [
             'title' => 'Storage folder',
         ],
     ],
-    'tx_thuecat_tourist_attraction' => [
+    'tx_thuecat_place' => [
         0 => [
             'uid' => '1',
             'pid' => '10',
@@ -50,7 +50,7 @@ return [
             'pid' => '10',
             'sys_language_uid' => '0',
             'parentid' => '1',
-            'parenttable' => 'tx_thuecat_tourist_attraction',
+            'parenttable' => 'tx_thuecat_place',
             'remote_id' => 'https://thuecat.org/resources/900000000020-bauh::addr::0',
             'street' => 'Stéphane-Hessel-Platz 1',
             'zip' => '99423',
@@ -61,7 +61,7 @@ return [
             'pid' => '10',
             'sys_language_uid' => '0',
             'parentid' => '2',
-            'parenttable' => 'tx_thuecat_tourist_attraction',
+            'parenttable' => 'tx_thuecat_place',
             'remote_id' => 'https://thuecat.org/resources/900000000023-bauhdup::addr::0',
             'street' => 'Stéphane-Hessel-Platz 1',
             'zip' => '99423',

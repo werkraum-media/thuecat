@@ -42,11 +42,9 @@ class EventPlaceMatcher
      * but are no place, so no event takes place at one.
      */
     protected const PLACE_TABLES = [
-        'tx_thuecat_tourist_attraction' => [self::FIELD_HOSTS],
+        'tx_thuecat_place' => [self::FIELD_HOSTS],
         'tx_thuecat_town' => [self::FIELD_HOSTS],
         'tx_thuecat_organisation' => [self::FIELD_MANAGES],
-        'tx_thuecat_tourist_information' => [self::FIELD_HOSTS],
-        'tx_thuecat_place' => [self::FIELD_HOSTS],
     ];
 
     public function __construct(

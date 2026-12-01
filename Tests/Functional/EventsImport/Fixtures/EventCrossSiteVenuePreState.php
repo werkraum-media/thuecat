@@ -36,7 +36,7 @@ return [
             'title' => 'Second site record storage',
         ],
     ],
-    'tx_thuecat_tourist_attraction' => [
+    'tx_thuecat_place' => [
         [
             'uid' => '1',
             'pid' => '4010',
@@ -60,7 +60,7 @@ return [
             'pid' => '4010',
             'sys_language_uid' => '0',
             'parentid' => '1',
-            'parenttable' => 'tx_thuecat_tourist_attraction',
+            'parenttable' => 'tx_thuecat_place',
             'remote_id' => 'https://thuecat.org/resources/900000000020-bauh::addr::0',
             'street' => 'Stéphane-Hessel-Platz 1',
             'zip' => '99423',
@@ -71,7 +71,7 @@ return [
             'pid' => '5010',
             'sys_language_uid' => '0',
             'parentid' => '2',
-            'parenttable' => 'tx_thuecat_tourist_attraction',
+            'parenttable' => 'tx_thuecat_place',
             'remote_id' => 'https://thuecat.org/resources/900000000030-bauh2::addr::0',
             'street' => 'Stéphane-Hessel-Platz 1',
             'zip' => '99423',

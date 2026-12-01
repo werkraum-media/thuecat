@@ -47,7 +47,7 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
 
         $eventUid = $this->eventUidOf('https://int.thuecat.org/resources/e_refloc-hubev');
 
-        $this->assertSame([$eventUid], $this->hostedEventsOf('tx_thuecat_tourist_attraction', 1), 'The referenced attraction does not list the event.');
+        $this->assertSame([$eventUid], $this->hostedEventsOf('tx_thuecat_place', 1), 'The referenced place does not list the event.');
     }
 
     #[Test]
@@ -62,7 +62,7 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
         // The event still imports; only the relation is absent.
         $this->assertGreaterThan(0, $this->eventUidOf('https://int.thuecat.org/resources/e_unknownref-hubev'));
 
-        $this->assertSame([], $this->hostedEventsOf('tx_thuecat_tourist_attraction', 1), 'An unresolvable reference related the event to a place anyway.');
+        $this->assertSame([], $this->hostedEventsOf('tx_thuecat_place', 1), 'An unresolvable reference related the event to a place anyway.');
     }
 
     #[Test]
@@ -75,9 +75,9 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
 
         $eventUid = $this->eventUidOf('https://int.thuecat.org/resources/e_bauhaus-hubev');
 
-        $this->assertSame([$eventUid], $this->hostedEventsOf('tx_thuecat_tourist_attraction', 1), 'The spelling variant was not matched to the place.');
+        $this->assertSame([$eventUid], $this->hostedEventsOf('tx_thuecat_place', 1), 'The spelling variant was not matched to the place.');
 
-        $this->assertSame([], $this->hostedEventsOf('tx_thuecat_tourist_attraction', 2), 'The postal code alone related the event to the wrong place.');
+        $this->assertSame([], $this->hostedEventsOf('tx_thuecat_place', 2), 'The postal code alone related the event to the wrong place.');
     }
 
     // The fixture's place stands for one an earlier job stored: the event's item finds it in the database.
@@ -85,17 +85,6 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
     public function inlineVenueMatchesAPlaceAPreviousJobStored(): void
     {
         $this->importPHPDataSet(__DIR__ . '/Fixtures/EventInlineVenueMatchPreState.php');
-        $this->expectFetch('e_bauhaus-hubev.json');
-
-        $this->importJob(1);
-
-        $this->assertSame([$this->eventUidOf('https://int.thuecat.org/resources/e_bauhaus-hubev')], $this->hostedEventsOf('tx_thuecat_tourist_attraction', 1));
-    }
-
-    #[Test]
-    public function inlineVenueMatchesARecordOfThePlaceTable(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/Fixtures/EventPlaceTableVenuePreState.php');
         $this->expectFetch('e_bauhaus-hubev.json');
 
         $this->importJob(1);
@@ -108,7 +97,7 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
     {
         $this->importNegativeFixtures();
 
-        $this->assertNotContains($this->eventUidOf('https://int.thuecat.org/resources/e_otherzip-hubev'), $this->hostedEventsOf('tx_thuecat_tourist_attraction', 1), 'A venue whose postal code differs was matched on its name alone.');
+        $this->assertNotContains($this->eventUidOf('https://int.thuecat.org/resources/e_otherzip-hubev'), $this->hostedEventsOf('tx_thuecat_place', 1), 'A venue whose postal code differs was matched on its name alone.');
     }
 
     /**
@@ -121,7 +110,7 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
     {
         $this->importNegativeFixtures();
 
-        $this->assertContains($this->eventUidOf('https://int.thuecat.org/resources/e_otherstreet-hubev'), $this->hostedEventsOf('tx_thuecat_tourist_attraction', 1), 'A differing street blocked a match that name and postal code agreed on.');
+        $this->assertContains($this->eventUidOf('https://int.thuecat.org/resources/e_otherstreet-hubev'), $this->hostedEventsOf('tx_thuecat_place', 1), 'A differing street blocked a match that name and postal code agreed on.');
     }
 
     #[Test]
@@ -129,7 +118,7 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
     {
         $this->importNegativeFixtures();
 
-        $this->assertSame([], $this->hostedEventsOf('tx_thuecat_tourist_attraction', 3), 'A place carrying no address was matched despite having no postal code.');
+        $this->assertSame([], $this->hostedEventsOf('tx_thuecat_place', 3), 'A place carrying no address was matched despite having no postal code.');
     }
 
     #[Test]
@@ -142,9 +131,9 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
 
         $eventUid = $this->eventUidOf('https://int.thuecat.org/resources/e_bauhaus-hubev');
 
-        $this->assertSame([$eventUid], $this->hostedEventsOf('tx_thuecat_tourist_attraction', 1));
+        $this->assertSame([$eventUid], $this->hostedEventsOf('tx_thuecat_place', 1));
 
-        $this->assertSame([], $this->hostedEventsOf('tx_thuecat_tourist_attraction', 2), 'A place of another site was matched.');
+        $this->assertSame([], $this->hostedEventsOf('tx_thuecat_place', 2), 'A place of another site was matched.');
     }
 
     /**
@@ -161,8 +150,8 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
 
         $this->assertGreaterThan(0, $this->eventUidOf('https://int.thuecat.org/resources/e_bauhaus-hubev'));
 
-        $this->assertSame([], $this->hostedEventsOf('tx_thuecat_tourist_attraction', 1), 'An ambiguous match picked the first candidate.');
-        $this->assertSame([], $this->hostedEventsOf('tx_thuecat_tourist_attraction', 2), 'An ambiguous match picked the second candidate.');
+        $this->assertSame([], $this->hostedEventsOf('tx_thuecat_place', 1), 'An ambiguous match picked the first candidate.');
+        $this->assertSame([], $this->hostedEventsOf('tx_thuecat_place', 2), 'An ambiguous match picked the second candidate.');
     }
 
     #[Test]
@@ -198,7 +187,7 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
         $this->importOrganizerFixtures();
 
         $this->assertGreaterThan(0, $this->eventUidOf('https://int.thuecat.org/resources/e_orgrefattr-hubev'));
-        $this->assertSame([], $this->fetchMmRelatedUids('tx_thuecat_tourist_attraction', 1, 'hosts_events'), 'An organizer reference filled the attraction anyway.');
+        $this->assertSame([], $this->fetchMmRelatedUids('tx_thuecat_place', 1, 'hosts_events'), 'An organizer reference filled the place anyway.');
     }
 
     /**
@@ -215,7 +204,7 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
 
         $this->assertSame(901, $this->eventUidOf('https://int.thuecat.org/resources/e_bauhaus-hubev'), 'The seeded event was not reused, so this run matched a different row.');
 
-        $this->assertSame([900, 901], $this->hostedEventsOf('tx_thuecat_tourist_attraction', 1));
+        $this->assertSame([900, 901], $this->hostedEventsOf('tx_thuecat_place', 1));
     }
 
     /**
@@ -231,13 +220,13 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
         $this->importJob(1);
 
         $firstUid = $this->eventUidOf('https://int.thuecat.org/resources/e_bauhaus-hubev');
-        $this->assertSame([$firstUid], $this->hostedEventsOf('tx_thuecat_tourist_attraction', 1));
+        $this->assertSame([$firstUid], $this->hostedEventsOf('tx_thuecat_place', 1));
 
         $this->expectFetch('e_bauhaus2-hubev.json');
         $this->importJob(2);
 
         $secondUid = $this->eventUidOf('https://int.thuecat.org/resources/e_bauhaus2-hubev');
-        $this->assertSame([$firstUid, $secondUid], $this->hostedEventsOf('tx_thuecat_tourist_attraction', 1), "The second configuration dropped the first one's relation.");
+        $this->assertSame([$firstUid, $secondUid], $this->hostedEventsOf('tx_thuecat_place', 1), "The second configuration dropped the first one's relation.");
     }
 
     #[Test]
@@ -248,7 +237,7 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $this->assertSame([...range(1000, 1059), $this->eventUidOf('https://int.thuecat.org/resources/e_bauhaus-hubev')], $this->hostedEventsOf('tx_thuecat_tourist_attraction', 1));
+        $this->assertSame([...range(1000, 1059), $this->eventUidOf('https://int.thuecat.org/resources/e_bauhaus-hubev')], $this->hostedEventsOf('tx_thuecat_place', 1));
     }
 
     #[Test]
@@ -275,7 +264,7 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
         $this->assertCount(1, $results, 'The run recorded no match result.');
 
         $this->assertSame('https://int.thuecat.org/resources/e_refloc-hubev', $results[0]['remote_id']);
-        $this->assertSame('tx_thuecat_tourist_attraction', $results[0]['table_name']);
+        $this->assertSame('tx_thuecat_place', $results[0]['table_name']);
         $this->assertSame(1, $results[0]['record_uid']);
         $this->assertSame('resolvedByReference', $results[0]['context']['outcome']);
         $this->assertSame('hosts_events', $results[0]['context']['field']);
@@ -292,7 +281,7 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
         $results = $this->fetchMatchResults();
         $this->assertCount(1, $results);
 
-        $this->assertSame('tx_thuecat_tourist_attraction', $results[0]['table_name']);
+        $this->assertSame('tx_thuecat_place', $results[0]['table_name']);
         $this->assertSame(1, $results[0]['record_uid']);
         $this->assertSame('resolvedByNameAndPostalCode', $results[0]['context']['outcome']);
         $this->assertSame('Bauhaus Museum Weimar', $results[0]['context']['name']);
@@ -346,7 +335,7 @@ final class EventPlaceMatchingTest extends AbstractImportTestCase
 
         $this->assertSame('ambiguous', $results[0]['context']['outcome']);
         $this->assertSame(0, $results[0]['record_uid']);
-        $this->assertSame(['tx_thuecat_tourist_attraction:1', 'tx_thuecat_tourist_attraction:2'], $results[0]['context']['candidates']);
+        $this->assertSame(['tx_thuecat_place:1', 'tx_thuecat_place:2'], $results[0]['context']['candidates']);
     }
 
     /**

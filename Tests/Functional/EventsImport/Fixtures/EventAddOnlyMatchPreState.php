@@ -27,7 +27,7 @@ return [
             'title' => 'Storage folder',
         ],
     ],
-    'tx_thuecat_tourist_attraction' => [
+    'tx_thuecat_place' => [
         0 => [
             'uid' => '1',
             'pid' => '10',
@@ -38,7 +38,7 @@ return [
             'hosts_events' => '2',
         ],
     ],
-    'tx_thuecat_tourist_attraction_hosts_events_mm' => [
+    'tx_thuecat_place_hosts_events_mm' => [
         ['uid_local' => '1', 'uid_foreign' => '900', 'sorting' => '1'],
         ['uid_local' => '1', 'uid_foreign' => '901', 'sorting' => '2'],
     ],
@@ -48,7 +48,7 @@ return [
             'pid' => '10',
             'sys_language_uid' => '0',
             'parentid' => '1',
-            'parenttable' => 'tx_thuecat_tourist_attraction',
+            'parenttable' => 'tx_thuecat_place',
             'remote_id' => 'https://thuecat.org/resources/900000000020-bauh::addr::0',
             'street' => 'Stéphane-Hessel-Platz 1',
             'zip' => '99423',

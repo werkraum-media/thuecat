@@ -107,7 +107,7 @@ final class SyncChannelImportTest extends AbstractSyncChannelImportTestCase
         $this->importJob(1);
 
         $this->assertSame([$this->fetchUidByRemoteId('tx_events_domain_model_event', 'https://thuecat.org/resources/test-event-1')], $this->fetchMmRelatedUidsByRemoteId(
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             'https://thuecat.org/resources/test-place-1',
             'hosts_events'
         ));
