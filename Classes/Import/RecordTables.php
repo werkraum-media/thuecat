@@ -23,10 +23,7 @@ namespace WerkraumMedia\ThueCat\Import;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Events\EventEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\MeetingRoomEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\OrganisationEntity;
-use WerkraumMedia\ThueCat\Import\Parser\Entity\ParkingFacilityEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceEntity;
-use WerkraumMedia\ThueCat\Import\Parser\Entity\TouristAttractionEntity;
-use WerkraumMedia\ThueCat\Import\Parser\Entity\TouristInformationEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\TownEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\TrailEntity;
 
@@ -42,10 +39,10 @@ final class RecordTables
 {
     public const array STANDALONE = [
         EventEntity::TABLE,
-        TouristAttractionEntity::TABLE,
+        'tx_thuecat_tourist_attraction',
         PlaceEntity::TABLE,
-        TouristInformationEntity::TABLE,
-        ParkingFacilityEntity::TABLE,
+        'tx_thuecat_tourist_information',
+        'tx_thuecat_parking_facility',
         TownEntity::TABLE,
         OrganisationEntity::TABLE,
         MeetingRoomEntity::TABLE,

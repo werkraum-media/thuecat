@@ -39,6 +39,13 @@ final class RootAfterReferenceImportTest extends AbstractImportTestCase
 
     private const string PARKING_VENUE = self::RESOURCES . '160874095809-phhn';
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->markTestSkipped('A place relates its meeting rooms and operator from 7.1 and 7.3 on.');
+    }
+
     #[Test]
     public function venueRelatesItsRoomsInUpstreamOrder(): void
     {

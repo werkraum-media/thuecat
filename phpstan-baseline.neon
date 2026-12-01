@@ -217,12 +217,6 @@ parameters:
 			path: Classes/Import/Parser/Entity/AbstractEntity.php
 
 		-
-			message: '#^Cannot cast mixed to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: Classes/Import/Parser/Entity/AbstractPlaceEntity.php
-
-		-
 			message: '#^Cannot access offset ''schema\:containsPlace'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
@@ -283,6 +277,108 @@ parameters:
 			path: Classes/Typo3/Hook/AddTitleForStaticUrlsDataHandlerHook.php
 
 		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: Tests/Functional/Import/EntityClaimingTest.php
+
+		-
+			message: '#^Constant WerkraumMedia\\ThueCat\\Tests\\Functional\\Import\\MeetingVenueRelationsImportTest\:\:CULTURAL_ESTATE is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: Tests/Functional/Import/MeetingVenueRelationsImportTest.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 9
+			path: Tests/Functional/Import/MeetingVenueRelationsImportTest.php
+
+		-
+			message: '#^Constant WerkraumMedia\\ThueCat\\Tests\\Functional\\Import\\ScopedKeywordAnchorImportTest\:\:ATTRACTION is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: Tests/Functional/Import/ScopedKeywordAnchorImportTest.php
+
+		-
+			message: '#^Constant WerkraumMedia\\ThueCat\\Tests\\Functional\\Import\\ScopedKeywordAnchorImportTest\:\:TOURIST_INFORMATION is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: Tests/Functional/Import/ScopedKeywordAnchorImportTest.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 4
+			path: Tests/Functional/Import/ScopedKeywordAnchorImportTest.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: Tests/Functional/Import/TableMismatchGuardTest.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: Tests/Functional/Import/TrailImportTest.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: Tests/Functional/Import/TranslationRelationImportTest.php
+
+		-
+			message: '#^Method WerkraumMedia\\ThueCat\\Tests\\Functional\\ImporterTest\:\:fetchCategoryTitlesOf\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: Tests/Functional/ImporterTest.php
+
+		-
+			message: '#^Method WerkraumMedia\\ThueCat\\Tests\\Functional\\ImporterTest\:\:fetchContainedInAttractionOf\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: Tests/Functional/ImporterTest.php
+
+		-
+			message: '#^Method WerkraumMedia\\ThueCat\\Tests\\Functional\\ImporterTest\:\:fetchImportLog\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: Tests/Functional/ImporterTest.php
+
+		-
+			message: '#^Method WerkraumMedia\\ThueCat\\Tests\\Functional\\ImporterTest\:\:fetchTownByAttractionRemoteId\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: Tests/Functional/ImporterTest.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 8
+			path: Tests/Functional/ImporterTest.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 3
+			path: Tests/Functional/MediaImportTest.php
+
+		-
+			message: '#^Method WerkraumMedia\\ThueCat\\Tests\\Functional\\Resolver\\ResolverTest\:\:findKeyByRemoteId\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: Tests/Functional/Resolver/ResolverTest.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 10
+			path: Tests/Functional/Resolver/ResolverTest.php
+
+		-
 			message: '#^Cannot access offset ''SYS'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2
@@ -317,24 +413,6 @@ parameters:
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 1
 			path: Tests/Unit/Import/ImportCacheRegistrationTest.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: Tests/Unit/Import/Parser/Entity/ParkingFacilityEntityTest.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, mixed given\.$#'
-			identifier: argument.type
-			count: 2
-			path: Tests/Unit/Import/Parser/Entity/TouristAttractionEntityTest.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, mixed given\.$#'
-			identifier: argument.type
-			count: 1
-			path: Tests/Unit/Import/Parser/Entity/TransientEntity/OfferEntityTest.php
 
 		-
 			message: '#^Method WerkraumMedia\\ThueCat\\Tests\\Unit\\Import\\Vocabulary\\VocabularyIndexCacheTest\:\:written\(\) should return array\<string, mixed\> but returns array\<mixed, mixed\>\.$#'

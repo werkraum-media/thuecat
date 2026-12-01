@@ -51,9 +51,7 @@ use WerkraumMedia\ThueCat\Import\Parser\Entity\Events\OrganizerEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Events\Support\StaleDateReaper;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\KeywordTermEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\MeetingRoomEntity;
-use WerkraumMedia\ThueCat\Import\Parser\Entity\MeetingVenueEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\ParkingEntity;
-use WerkraumMedia\ThueCat\Import\Parser\Entity\ParkingFacilityEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\ParkingSpaceEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceFactEntity;
@@ -145,7 +143,7 @@ class Resolver
         'managedObjects' => [
             'tx_thuecat_tourist_attraction' => 'managed_objects',
         ],
-        MeetingVenueEntity::ROOMS_BUCKET => [
+        PlaceEntity::ROOMS_BUCKET => [
             MeetingRoomEntity::TABLE => 'meeting_rooms',
         ],
         MeetingRoomEntity::ROOMS_BUCKET => [
@@ -225,10 +223,6 @@ class Resolver
             'separator' => AdditionalDescriptionEntity::SEPARATOR,
             'field' => 'additional_descriptions_inline',
         ],
-        'tx_thuecat_parking_facility' => [
-            'separator' => ParkingFacilityEntity::INLINE_SEPARATOR,
-            'field' => 'parking_facilities_inline',
-        ],
         'tx_thuecat_trail_way_type' => [
             'separator' => TrailWayTypeEntity::SEPARATOR,
             'field' => 'way_types',
@@ -263,7 +257,7 @@ class Resolver
      * so other places are discarded after the fetch, unreported: they relate from their own containedInPlace.
      */
     protected const ROOM_BUCKETS = [
-        MeetingVenueEntity::ROOMS_BUCKET,
+        PlaceEntity::ROOMS_BUCKET,
         MeetingRoomEntity::ROOMS_BUCKET,
     ];
 
@@ -1646,7 +1640,7 @@ class Resolver
                 $payload->rekeyRow($table, $remoteId, $newKey);
                 $payload->setField($table, $newKey, 'pid', $context->storagePid);
                 if ($context->origin instanceof ImportOrigin
-                    && $this->carriesOrigin($table, $remoteId)
+                    && in_array($table, self::ORIGIN_TABLES, true)
                     && (str_starts_with($newKey, 'NEW') || !$this->hasStoredOrigin($table, (int)$newKey))
                 ) {
                     foreach ($context->origin->toFields() as $field => $value) {
@@ -1665,17 +1659,6 @@ class Resolver
         $this->wireInlineChildrenToParents($payload, $context);
         $this->wireChildrenOntoParentFields($payload, $context);
         $this->importInlineMedia($payload, $context);
-    }
-
-    protected function carriesOrigin(string $table, string $remoteId): bool
-    {
-        if (!in_array($table, self::ORIGIN_TABLES, true)) {
-            return false;
-        }
-
-        $separator = self::INLINE_CHILD_PARENTS[$table]['separator'] ?? null;
-
-        return $separator === null || !str_contains($remoteId, $separator);
     }
 
     /**
@@ -1975,7 +1958,7 @@ class Resolver
                             continue;
                         }
 
-                        if ($bucket === MeetingVenueEntity::HOSTED_EVENTS_BUCKET) {
+                        if ($bucket === PlaceEntity::HOSTED_EVENTS_BUCKET) {
                             // Fetches nothing, so the cap has nothing to bound.
                             $this->collectHostedEvents(
                                 $payload,
@@ -2162,7 +2145,7 @@ class Resolver
         array $references
     ): void {
         foreach ($references as $reference) {
-            $payload->removeTransient($ownerTable, $ownerRemoteId, MeetingVenueEntity::HOSTED_EVENTS_BUCKET, $reference);
+            $payload->removeTransient($ownerTable, $ownerRemoteId, PlaceEntity::HOSTED_EVENTS_BUCKET, $reference);
 
             $eventUid = $this->findUidByRemoteId(EventEntity::TABLE, $reference, $context->sitePageIds);
             if ($eventUid > 0) {

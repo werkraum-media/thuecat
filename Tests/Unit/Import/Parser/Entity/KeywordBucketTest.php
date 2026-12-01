@@ -23,7 +23,7 @@ namespace WerkraumMedia\ThueCat\Tests\Unit\Import\Parser\Entity;
 use PHPUnit\Framework\Attributes\Test;
 use WerkraumMedia\ThueCat\Import\Parser\DataHandlerPayload;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\AbstractEntity;
-use WerkraumMedia\ThueCat\Import\Parser\Entity\TouristAttractionEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceEntity;
 use WerkraumMedia\ThueCat\Import\Parser\ParserContext;
 
 /** Keywords travel in their own bucket, never among the categories. */
@@ -37,7 +37,7 @@ final class KeywordBucketTest extends AbstractImportTestCase
         $payload = new DataHandlerPayload();
         $payload->addEntity($this->parseFixture());
 
-        $categories = $payload->getCategories()[TouristAttractionEntity::TABLE][self::REMOTE_ID] ?? [];
+        $categories = $payload->getCategories()[PlaceEntity::TABLE][self::REMOTE_ID] ?? [];
 
         $this->assertNotSame([], $categories, 'The fixture must produce type categories.');
         $this->assertSame([], array_filter(
@@ -54,12 +54,12 @@ final class KeywordBucketTest extends AbstractImportTestCase
         $this->assertArrayNotHasKey(AbstractEntity::KEYWORD_BUCKET, $entity->getTransients());
     }
 
-    private function parseFixture(): TouristAttractionEntity
+    private function parseFixture(): PlaceEntity
     {
         $node = $this->nodeFromFixture('165868194223-zmqf.json', 'schema:TouristAttraction');
         $this->assertNotNull($node);
 
-        $entity = new TouristAttractionEntity();
+        $entity = new PlaceEntity();
         $entity->parse($node, 'de', new ParserContext(0));
 
         return $entity;

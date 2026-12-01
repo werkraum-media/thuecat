@@ -28,13 +28,13 @@ use RuntimeException;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Events\EventEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\OrganisationEntity;
-use WerkraumMedia\ThueCat\Import\Parser\Entity\TouristAttractionEntity;
-use WerkraumMedia\ThueCat\Import\Parser\Entity\TouristInformationEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\TownEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\TrailEntity;
 use WerkraumMedia\ThueCat\Import\Settings\AnchorScope;
 use WerkraumMedia\ThueCat\Import\Settings\AnchorScopeRegistry;
-use WerkraumMedia\ThueCat\Tests\Unit\Import\Settings\Fixtures\ConflictingAttractionEntity;
-use WerkraumMedia\ThueCat\Tests\Unit\Import\Settings\Fixtures\InheritingAttractionEntity;
+use WerkraumMedia\ThueCat\Tests\Unit\Import\Settings\Fixtures\ConflictingPlaceEntity;
+use WerkraumMedia\ThueCat\Tests\Unit\Import\Settings\Fixtures\InheritingPlaceEntity;
 
 final class AnchorScopeRegistryTest extends TestCase
 {
@@ -75,7 +75,7 @@ final class AnchorScopeRegistryTest extends TestCase
      */
     public static function declaredScopes(): Iterator
     {
-        yield 'tourist attraction' => ['tx_thuecat_tourist_attraction', 'thuecat'];
+        yield 'place' => ['tx_thuecat_place', 'thuecat'];
         yield 'event' => ['tx_events_domain_model_event', 'events'];
         yield 'trail' => ['tx_thuecat_trail', 'trails'];
     }
@@ -86,15 +86,15 @@ final class AnchorScopeRegistryTest extends TestCase
     public static function scopelessTables(): Iterator
     {
         yield 'organisation' => ['tx_thuecat_organisation'];
-        yield 'tourist information' => ['tx_thuecat_tourist_information'];
+        yield 'town' => ['tx_thuecat_town'];
     }
 
     #[Test]
     public function acceptsASubclassInheritingItsTablesScope(): void
     {
-        $subject = $this->createSubject([InheritingAttractionEntity::class]);
+        $subject = $this->createSubject([InheritingPlaceEntity::class]);
 
-        $this->assertSame('thuecat', $subject->forTable('tx_thuecat_tourist_attraction')?->value);
+        $this->assertSame('thuecat', $subject->forTable('tx_thuecat_place')?->value);
     }
 
     /**
@@ -104,20 +104,20 @@ final class AnchorScopeRegistryTest extends TestCase
     #[Test]
     public function rejectsOneTableClaimedByTwoScopes(): void
     {
-        $subject = $this->createSubject([ConflictingAttractionEntity::class]);
+        $subject = $this->createSubject([ConflictingPlaceEntity::class]);
 
         // Caught here and asserted outside: PHPUnit's own failure is a
         // RuntimeException too, so a fail() inside the try would be swallowed.
         $exception = null;
         try {
-            $subject->forTable('tx_thuecat_tourist_attraction');
+            $subject->forTable('tx_thuecat_place');
         } catch (RuntimeException $caught) {
             $exception = $caught;
         }
 
         $this->assertInstanceOf(RuntimeException::class, $exception, 'Two scopes for one table must be rejected.');
         $this->assertSame(1790929291, $exception->getCode());
-        $this->assertStringContainsString('tx_thuecat_tourist_attraction', $exception->getMessage());
+        $this->assertStringContainsString('tx_thuecat_place', $exception->getMessage());
         $this->assertStringContainsString('thuecat', $exception->getMessage());
         $this->assertStringContainsString('conflicting', $exception->getMessage());
     }
@@ -132,11 +132,11 @@ final class AnchorScopeRegistryTest extends TestCase
     {
         $factories = [];
         foreach ([
-            TouristAttractionEntity::class,
+            PlaceEntity::class,
             EventEntity::class,
             TrailEntity::class,
             OrganisationEntity::class,
-            TouristInformationEntity::class,
+            TownEntity::class,
             ...$additionalEntities,
         ] as $class) {
             $factories[$class] = static fn (): never => throw new RuntimeException('Not to be instantiated.', 1790924770);

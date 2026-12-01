@@ -19,7 +19,7 @@ declare(strict_types=1);
  */
 
 return [
-    'tx_thuecat_tourist_attraction' => [
+    'tx_thuecat_place' => [
         0 => [
             'uid' => '1',
             'pid' => '10',
@@ -87,7 +87,7 @@ return [
             'uid' => '1',
             'uid_local' => '3',
             'uid_foreign' => '1',
-            'tablenames' => 'tx_thuecat_tourist_attraction',
+            'tablenames' => 'tx_thuecat_place',
             'fieldname' => 'media_files',
             'sorting_foreign' => '1',
             'title' => 'Bild vor dem Fehler',
@@ -96,7 +96,7 @@ return [
             'uid' => '2',
             'uid_local' => '4',
             'uid_foreign' => '1',
-            'tablenames' => 'tx_thuecat_tourist_attraction',
+            'tablenames' => 'tx_thuecat_place',
             'fieldname' => 'media_files',
             'sorting_foreign' => '2',
             'title' => 'Bild nach dem Fehler',
@@ -105,7 +105,7 @@ return [
             'uid' => '3',
             'uid_local' => '5',
             'uid_foreign' => '2',
-            'tablenames' => 'tx_thuecat_tourist_attraction',
+            'tablenames' => 'tx_thuecat_place',
             'fieldname' => 'media_files',
             'sorting_foreign' => '1',
             'title' => 'Bild der Nachbarattraktion',
@@ -114,7 +114,7 @@ return [
             'uid' => '4',
             'uid_local' => '3',
             'uid_foreign' => '3',
-            'tablenames' => 'tx_thuecat_tourist_attraction',
+            'tablenames' => 'tx_thuecat_place',
             'fieldname' => 'media_files',
             'sorting_foreign' => '1',
             'title' => '[Translate to English:] Bild vor dem Fehler',
@@ -123,7 +123,7 @@ return [
             'uid' => '5',
             'uid_local' => '4',
             'uid_foreign' => '3',
-            'tablenames' => 'tx_thuecat_tourist_attraction',
+            'tablenames' => 'tx_thuecat_place',
             'fieldname' => 'media_files',
             'sorting_foreign' => '2',
             'title' => '[Translate to English:] Bild nach dem Fehler',
@@ -132,7 +132,7 @@ return [
             'uid' => '6',
             'uid_local' => '5',
             'uid_foreign' => '4',
-            'tablenames' => 'tx_thuecat_tourist_attraction',
+            'tablenames' => 'tx_thuecat_place',
             'fieldname' => 'media_files',
             'sorting_foreign' => '1',
             'title' => '[Translate to English:] Bild der Nachbarattraktion',

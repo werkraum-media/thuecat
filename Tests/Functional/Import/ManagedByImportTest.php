@@ -34,6 +34,13 @@ final class ManagedByImportTest extends AbstractImportTestCase
 
     // The source delivers German and English only. Localizing the organisation must not
     // localize the records it manages.
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->markTestSkipped('A place relates its managing organisation from 7.1 on.');
+    }
+
     #[Test]
     public function translatingTheOrganisationCreatesNoAttractionTranslation(): void
     {

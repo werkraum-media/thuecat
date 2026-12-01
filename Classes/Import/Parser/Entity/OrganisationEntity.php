@@ -24,7 +24,7 @@ namespace WerkraumMedia\ThueCat\Import\Parser\Entity;
 use WerkraumMedia\ThueCat\Import\Parser\ParserContext;
 use WerkraumMedia\ThueCat\Import\Reconciliation\FieldMechanism;
 
-class OrganisationEntity extends AbstractPlaceEntity
+class OrganisationEntity extends AbstractEntity
 {
     public const TABLE = 'tx_thuecat_organisation';
 

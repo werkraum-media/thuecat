@@ -1,0 +1,30 @@
+{
+    "@context": {
+        "schema": "http://schema.org/",
+        "thuecat": "https://thuecat.org/ontology/thuecat/1.0/",
+        "ttgds": "https://thuecat.org/ontology/ttgds/1.0/"
+    },
+    "@graph": [
+        {
+            "@id": "https://thuecat.org/resources/place-conference-hotel",
+            "@type": [
+                "schema:Thing",
+                "schema:Place",
+                "schema:Organization",
+                "schema:LocalBusiness",
+                "schema:LodgingBusiness",
+                "schema:Hotel",
+                "schema:FoodEstablishment",
+                "schema:Restaurant",
+                "thuecat:MeetingCongressHotel",
+                "ttgds:FoodEstablishmentLodgingBusiness"
+            ],
+            "schema:name": [
+                {
+                    "@language": "de",
+                    "@value": "Tagungshotel"
+                }
+            ]
+        }
+    ]
+}

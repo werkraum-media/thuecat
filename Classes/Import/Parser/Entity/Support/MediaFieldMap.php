@@ -24,9 +24,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\EntityInterface;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Events\EventEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\MeetingRoomEntity;
-use WerkraumMedia\ThueCat\Import\Parser\Entity\ParkingFacilityEntity;
-use WerkraumMedia\ThueCat\Import\Parser\Entity\TouristAttractionEntity;
-use WerkraumMedia\ThueCat\Import\Parser\Entity\TouristInformationEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\TrailEntity;
 
 /**
@@ -43,9 +41,7 @@ class MediaFieldMap
      * @var list<class-string<EntityInterface>>
      */
     protected const OWNERS = [
-        TouristAttractionEntity::class,
-        TouristInformationEntity::class,
-        ParkingFacilityEntity::class,
+        PlaceEntity::class,
         MeetingRoomEntity::class,
         EventEntity::class,
         TrailEntity::class,

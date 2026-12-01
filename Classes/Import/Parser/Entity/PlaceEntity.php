@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace WerkraumMedia\ThueCat\Import\Parser\Entity;
 
 use WerkraumMedia\ThueCat\Domain\Model\PlaceFacet;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\Places\Support\PlaceCategoryMapper;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Support\PropertyValueReader;
 use WerkraumMedia\ThueCat\Import\Parser\ParserContext;
 
@@ -29,9 +30,18 @@ use WerkraumMedia\ThueCat\Import\Parser\ParserContext;
  * and any schema:Place no other entity claims. What a place is used as is
  * written as facets from its @type, never as a table or record type.
  */
-class PlaceEntity extends AbstractPlaceEntity
+class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface
 {
     public const TABLE = 'tx_thuecat_place';
+
+    public const MEDIA_FIELDS = [
+        'photo' => 'main_image',
+        'image' => 'media_files',
+    ];
+
+    public const HOSTED_EVENTS_BUCKET = 'hostedEvents';
+
+    public const ROOMS_BUCKET = 'meetingRooms';
 
     protected const URLS = [
         'url' => 'schema:url',
@@ -252,6 +262,7 @@ class PlaceEntity extends AbstractPlaceEntity
         $types = array_values(array_filter((array)($node['@type'] ?? []), is_string(...)));
         $this->facets = PlaceFacet::maskForTypes($types);
         $this->extractGeo($node['schema:geo'] ?? null, $language);
+        $this->recordMediaTransient($node['schema:photo'] ?? null, $node['schema:image'] ?? null, null);
 
         foreach (self::URLS as $field => $property) {
             $this->$field = implode("\n", $this->extractUrls($node[$property] ?? null, $language));
@@ -266,7 +277,7 @@ class PlaceEntity extends AbstractPlaceEntity
         }
 
         foreach (self::DISTANCES as $field => $property) {
-            $this->$field = $this->normalisedQuantity($node, $property, $parserContext);
+            $this->$field = $this->normalisedQuantity($node, $this->remote_id, $property, $parserContext);
         }
 
         if (array_intersect(self::CHARGING_STATION_TYPES, $types) !== []) {
@@ -290,12 +301,15 @@ class PlaceEntity extends AbstractPlaceEntity
 
         $this->buildAddress($node, $this->remote_id, $language, $translationLanguages);
         $this->buildOpeningHourSpecifications($node, $this->remote_id);
-        $this->buildInlineChildren($node, self::CHILD_CLASSES, $language, $translationLanguages);
+        $this->buildInlineChildren($node, $this->remote_id, self::CHILD_CLASSES, $language, $translationLanguages);
         $this->recordTerms($node);
         $this->buildFacts($node, $language, $translationLanguages);
         foreach (self::NAME_FACT_BUCKETS as $bucket => $property) {
             $this->recordTransient($bucket, $node[$property] ?? null);
         }
+
+        $this->applyCategoryMapper(new PlaceCategoryMapper(), $node);
+        $this->recordKeywords($node);
     }
 
     /**
@@ -453,5 +467,10 @@ class PlaceEntity extends AbstractPlaceEntity
             'ttgds:FoodEstablishmentLodgingBusiness',
             'schema:Place',
         ];
+    }
+
+    public static function anchorScope(): string
+    {
+        return 'thuecat';
     }
 }

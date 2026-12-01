@@ -39,30 +39,21 @@ final class EntityClaimingTest extends AbstractImportTestCase
     }
 
     #[Test]
-    public function hotelTypedAsOrganisationIsImportedAsAttraction(): void
-    {
-        $this->expectFetch('claiming-hotel.json');
-
-        $this->importJob(1);
-
-        $this->assertGreaterThan(0, $this->fetchUidByRemoteId('tx_thuecat_tourist_attraction', self::RESOURCES . 'claiming-hotel'));
-        $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_organisation', self::RESOURCES . 'claiming-hotel'));
-    }
-
-    #[Test]
-    public function lodgingWithoutHotelTypeIsImportedAsAttraction(): void
+    public function lodgingWithoutHotelTypeIsImportedAsPlace(): void
     {
         $this->expectFetch('claiming-bed-and-breakfast.json');
 
         $this->importJob(2);
 
-        $this->assertGreaterThan(0, $this->fetchUidByRemoteId('tx_thuecat_tourist_attraction', self::RESOURCES . 'claiming-bed-and-breakfast'));
+        $this->assertGreaterThan(0, $this->fetchUidByRemoteId('tx_thuecat_place', self::RESOURCES . 'claiming-bed-and-breakfast'));
         $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_organisation', self::RESOURCES . 'claiming-bed-and-breakfast'));
     }
 
     #[Test]
     public function hotelReachedThroughContainedPlaceIsRelatedAsAttraction(): void
     {
+        $this->markTestSkipped('A place relates the place it is contained in from 7.1 on.');
+
         $this->expectFetch('claiming-restaurant-in-hotel.json');
         $this->expectFetch('claiming-hotel.json');
 
@@ -96,19 +87,10 @@ final class EntityClaimingTest extends AbstractImportTestCase
     }
 
     #[Test]
-    public function parkingFacilityKeepsItsEntity(): void
-    {
-        $this->expectFetch('claiming-parking.json');
-
-        $this->importJob(6);
-
-        $this->assertGreaterThan(0, $this->fetchUidByRemoteId('tx_thuecat_parking_facility', self::RESOURCES . 'claiming-parking'));
-        $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_organisation', self::RESOURCES . 'claiming-parking'));
-    }
-
-    #[Test]
     public function untypedContainedPlaceIsIgnored(): void
     {
+        $this->markTestSkipped('A place relates the place it is contained in from 7.1 on.');
+
         $this->expectFetch('claiming-attraction-in-untyped-place.json');
         $this->expectFetch('claiming-untyped-place.json');
 

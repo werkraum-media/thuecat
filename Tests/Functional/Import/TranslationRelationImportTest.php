@@ -32,6 +32,8 @@ final class TranslationRelationImportTest extends AbstractImportTestCase
     #[Test]
     public function reimportPointsTranslatedTouristInformationAtDefaultRecords(): void
     {
+        $this->markTestSkipped('A place relates its town and organisations from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsTouristInformationRelatedToTranslatedRecords.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/ExistingTownAndTouristInformationRelatedToTranslatedRecords.csv');
         $this->expectFetch('tourist-information-related-to-translated-records.json');

@@ -51,13 +51,13 @@ final class SyncChannelImportTest extends AbstractSyncChannelImportTestCase
     }
 
     #[Test]
-    public function channelOfPlacesImportsTheTouristAttraction(): void
+    public function channelOfPlacesImportsThePlace(): void
     {
         $this->expectChannelServing('list-changed-attraction.json', 'test-attraction-1');
 
         $this->importJob(1);
 
-        $this->assertSame('Test-Sehenswürdigkeit', $this->fetchRowByRemoteId('tx_thuecat_tourist_attraction', 'https://thuecat.org/resources/test-attraction-1')['title']);
+        $this->assertSame('Test-Sehenswürdigkeit', $this->fetchRowByRemoteId('tx_thuecat_place', 'https://thuecat.org/resources/test-attraction-1')['title']);
     }
 
     #[Test]

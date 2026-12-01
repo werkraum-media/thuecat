@@ -76,7 +76,7 @@ return [
             'title' => 'Handverschlagwortet',
         ],
     ],
-    'tx_thuecat_tourist_attraction' => [
+    'tx_thuecat_place' => [
         [
             'uid' => '1',
             'pid' => '10',
@@ -90,21 +90,21 @@ return [
         [
             'uid_local' => '203',
             'uid_foreign' => '1',
-            'tablenames' => 'tx_thuecat_tourist_attraction',
+            'tablenames' => 'tx_thuecat_place',
             'fieldname' => 'keywords',
             'sorting_foreign' => '1',
         ],
         [
             'uid_local' => '202',
             'uid_foreign' => '1',
-            'tablenames' => 'tx_thuecat_tourist_attraction',
+            'tablenames' => 'tx_thuecat_place',
             'fieldname' => 'keywords',
             'sorting_foreign' => '2',
         ],
         [
             'uid_local' => '204',
             'uid_foreign' => '1',
-            'tablenames' => 'tx_thuecat_tourist_attraction',
+            'tablenames' => 'tx_thuecat_place',
             'fieldname' => 'keywords',
             'sorting_foreign' => '3',
         ],

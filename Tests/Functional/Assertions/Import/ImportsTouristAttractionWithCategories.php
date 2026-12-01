@@ -23,12 +23,12 @@ declare(strict_types=1);
 // being related — it gives the tree a level, nothing more. The unmapped
 // thuecat:Building and the ignored structural types produce no row.
 return [
-    'tx_thuecat_tourist_attraction' => [
+    'tx_thuecat_place' => [
         0 => [
             'uid' => '1',
             'pid' => '10',
             'sys_language_uid' => '0',
-            'l18n_parent' => '0',
+            'l10n_parent' => '0',
             'l10n_source' => '0',
             'remote_id' => 'https://thuecat.org/resources/attraction-with-category',
             'title' => 'Museum mit Kategorien',
@@ -71,13 +71,13 @@ return [
         0 => [
             'uid_local' => '102',
             'uid_foreign' => '1',
-            'tablenames' => 'tx_thuecat_tourist_attraction',
+            'tablenames' => 'tx_thuecat_place',
             'fieldname' => 'categories',
         ],
         1 => [
             'uid_local' => '103',
             'uid_foreign' => '1',
-            'tablenames' => 'tx_thuecat_tourist_attraction',
+            'tablenames' => 'tx_thuecat_place',
             'fieldname' => 'categories',
         ],
     ],

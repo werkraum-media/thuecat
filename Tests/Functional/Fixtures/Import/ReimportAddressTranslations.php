@@ -25,7 +25,7 @@ return [
         ],
     ],
     // State left by a first import; the run under test updates it in place.
-    'tx_thuecat_tourist_attraction' => [
+    'tx_thuecat_place' => [
         0 => [
             'uid' => '1',
             'pid' => '10',
@@ -38,7 +38,7 @@ return [
             'uid' => '2',
             'pid' => '10',
             'sys_language_uid' => '1',
-            'l18n_parent' => '1',
+            'l10n_parent' => '1',
             'l10n_source' => '1',
             'remote_id' => 'https://thuecat.org/resources/900000000001-goet',
             'title' => 'Example house in the park',
@@ -51,7 +51,7 @@ return [
             'pid' => '10',
             'sys_language_uid' => '0',
             'parentid' => '1',
-            'parenttable' => 'tx_thuecat_tourist_attraction',
+            'parenttable' => 'tx_thuecat_place',
             'remote_id' => 'https://thuecat.org/resources/900000000001-goet::addr::0',
             'street' => 'Beispielweg 5',
             'zip' => '99425',
@@ -68,7 +68,7 @@ return [
             'l18n_parent' => '1',
             'l18n_source' => '1',
             'parentid' => '2',
-            'parenttable' => 'tx_thuecat_tourist_attraction',
+            'parenttable' => 'tx_thuecat_place',
             'remote_id' => 'https://thuecat.org/resources/900000000001-goet::addr::0',
             'street' => 'Example Lane 5',
             'zip' => '99423',

@@ -26,19 +26,18 @@ use WerkraumMedia\ThueCat\Tests\Functional\AbstractImportTestCase;
 final class SlugImportTest extends AbstractImportTestCase
 {
     #[Test]
-    public function newAttractionAndItsTranslationGetSlugsFromTheirOwnTitles(): void
+    public function newPlaceAndItsTranslationGetSlugsFromTheirOwnTitles(): void
     {
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsTouristAttractionWithSingleSlogan.php');
         $this->expectFetch('attraction-with-single-slogan.json');
-        $this->expectFetch('018132452787-ngbe.json');
 
         $this->importJob(1);
 
         $remoteId = 'https://thuecat.org/resources/attraction-with-single-slogan';
-        $default = $this->fetchRowByRemoteId('tx_thuecat_tourist_attraction', $remoteId);
+        $default = $this->fetchRowByRemoteId('tx_thuecat_place', $remoteId);
         $this->assertSame('attraktion-mit-single-slogan', $default['slug']);
 
-        $translations = $this->fetchTranslationsByParentRemoteId('tx_thuecat_tourist_attraction', $remoteId);
+        $translations = $this->fetchTranslationsByParentRemoteId('tx_thuecat_place', $remoteId);
         $this->assertArrayHasKey(1, $translations);
         $this->assertSame('attraction-with-single-slogan', $translations[1]['slug']);
     }
@@ -49,12 +48,11 @@ final class SlugImportTest extends AbstractImportTestCase
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsTouristAttractionWithSingleSlogan.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/ExistingAttractionWithSameTitle.csv');
         $this->expectFetch('attraction-with-single-slogan.json');
-        $this->expectFetch('018132452787-ngbe.json');
 
         $this->importJob(1);
 
         $imported = $this->fetchRowByRemoteId(
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             'https://thuecat.org/resources/attraction-with-single-slogan'
         );
         $this->assertIsString($imported['slug']);
@@ -68,16 +66,15 @@ final class SlugImportTest extends AbstractImportTestCase
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsTouristAttractionWithSingleSlogan.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/ExistingAttractionWithOldTitleAndSlug.csv');
         $this->expectFetch('attraction-with-single-slogan.json');
-        $this->expectFetch('018132452787-ngbe.json');
 
         $this->importJob(1);
 
         $remoteId = 'https://thuecat.org/resources/attraction-with-single-slogan';
-        $default = $this->fetchRowByRemoteId('tx_thuecat_tourist_attraction', $remoteId);
+        $default = $this->fetchRowByRemoteId('tx_thuecat_place', $remoteId);
         $this->assertSame('Attraktion mit single slogan', $default['title']);
         $this->assertSame('alter-titel', $default['slug']);
 
-        $translations = $this->fetchTranslationsByParentRemoteId('tx_thuecat_tourist_attraction', $remoteId);
+        $translations = $this->fetchTranslationsByParentRemoteId('tx_thuecat_place', $remoteId);
         $this->assertArrayHasKey(1, $translations);
         $this->assertSame('Attraction with single slogan', $translations[1]['title']);
         $this->assertSame('old-title', $translations[1]['slug']);

@@ -29,7 +29,7 @@ use WerkraumMedia\ThueCat\Import\Reconciliation\FieldMechanism;
  * A meeting room is reached only through the venue or the room naming it, never as an import root. It relates the
  * rooms its own schema:containsPlace names, as delivered; its schema:containedInPlace is not stored.
  */
-class MeetingRoomEntity extends AbstractPlaceEntity
+class MeetingRoomEntity extends AbstractEntity
 {
     public const TABLE = 'tx_thuecat_meeting_room';
 
@@ -177,7 +177,7 @@ class MeetingRoomEntity extends AbstractPlaceEntity
         $normaliser = new QuantityNormaliser();
         $value = $normaliser->normalise($quantity);
         if ($value === null) {
-            $this->reportUnmatched($parserContext, $property, $normaliser->unitOf($quantity));
+            $this->reportUnmatched($parserContext, $this->remote_id, $property, $normaliser->unitOf($quantity));
             return '';
         }
 
@@ -205,7 +205,7 @@ class MeetingRoomEntity extends AbstractPlaceEntity
         }
 
         if (!str_contains($id, '/dms_')) {
-            $this->reportUnmatched($parserContext, 'schema:accommodationFloorPlan', $id);
+            $this->reportUnmatched($parserContext, $this->remote_id, 'schema:accommodationFloorPlan', $id);
             return;
         }
 

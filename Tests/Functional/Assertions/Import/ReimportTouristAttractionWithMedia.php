@@ -21,7 +21,7 @@ declare(strict_types=1);
 // state — same rows, same uids, default-language refs plus their synced
 // translation copies. No doubling.
 return [
-    'tx_thuecat_tourist_attraction' => [
+    'tx_thuecat_place' => [
         0 => [
             'uid' => '1',
             'pid' => '10',
@@ -34,7 +34,7 @@ return [
             'uid' => '2',
             'pid' => '10',
             'sys_language_uid' => '1',
-            'l18n_parent' => '1',
+            'l10n_parent' => '1',
             'remote_id' => 'https://thuecat.org/resources/attraction-with-media',
             'title' => 'Attraction with media',
             'media_files' => '4',

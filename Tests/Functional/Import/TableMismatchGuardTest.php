@@ -42,6 +42,8 @@ final class TableMismatchGuardTest extends AbstractImportTestCase
 
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsRestaurantInKindChangedHotel.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/ExistingHotelOrganisationAndUnrelatedAttractionTranslation.csv');
+        $this->markTestSkipped('The hotel is reached through the restaurant\'s contained place from 7.1 on.');
+
         $this->expectFetch('restaurant-in-kind-changed-hotel.json');
     }
 

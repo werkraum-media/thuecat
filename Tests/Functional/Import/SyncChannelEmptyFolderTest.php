@@ -91,13 +91,13 @@ final class SyncChannelEmptyFolderTest extends AbstractSyncChannelImportTestCase
     }
 
     #[Test]
-    public function jobStoringTouristAttractionsInItsFolderDoesNotWarn(): void
+    public function jobStoringPlacesInItsFolderDoesNotWarn(): void
     {
         $this->expectFiveYearRunServing('list-changed-attraction.json', 'test-attraction-1');
 
         $this->importJob(4);
 
-        $this->assertSame(50, $this->fetchRowByRemoteId('tx_thuecat_tourist_attraction', 'https://thuecat.org/resources/test-attraction-1')['pid']);
+        $this->assertSame(50, $this->fetchRowByRemoteId('tx_thuecat_place', 'https://thuecat.org/resources/test-attraction-1')['pid']);
         $this->assertSame([], $this->getLogEntriesOfType('storageFolderEmpty'));
     }
 

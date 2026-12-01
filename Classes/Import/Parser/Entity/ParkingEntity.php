@@ -42,6 +42,6 @@ class ParkingEntity extends AbstractPlaceChildEntity
         $height = $this->nodesOf($node['thuecat:entryHeight'] ?? null)[0] ?? [];
         $this->entry_height = $this->extractValue($height['schema:value'] ?? null, $language);
         $this->buildOpeningHourSpecifications($node, $this->remote_id);
-        $this->buildInlineChildren($node, ['thuecat:numberOfParkingSpace' => ParkingSpaceEntity::class], $language, $translationLanguages);
+        $this->buildInlineChildren($node, $this->remote_id, ['thuecat:numberOfParkingSpace' => ParkingSpaceEntity::class], $language, $translationLanguages);
     }
 }

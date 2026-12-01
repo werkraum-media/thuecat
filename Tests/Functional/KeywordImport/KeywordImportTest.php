@@ -152,7 +152,7 @@ final class KeywordImportTest extends AbstractImportTestCase
         ], $this->getSkippedReferenceLogEntries(), 'Each unusable node is reported once, naming the resource.');
 
         $this->assertNotSame([], $this->fetchRowsByRemoteId(
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             'https://thuecat.org/resources/husk-poi'
         ), 'The owning record still imports.');
     }
@@ -194,7 +194,7 @@ final class KeywordImportTest extends AbstractImportTestCase
     // Before the keywords column existed, tableHasField() suppressed every
     // relation, so earlier tests only proved the CATEGORY was created.
     #[Test]
-    public function relatesTheImportedKeywordsToTheAttraction(): void
+    public function relatesTheImportedKeywordsToThePlace(): void
     {
         $this->importPHPDataSet(__DIR__ . '/Fixtures/KeywordImportPreState.php');
         $this->expectKeywordFetches();
@@ -206,14 +206,14 @@ final class KeywordImportTest extends AbstractImportTestCase
 
         // Each translation is its own record row with its own MM entry.
         $related = $this->fetchRelatedRecordLanguages(
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             $term[0]['uid'],
             'keywords'
         );
         $this->assertSame([0, 1, 2], $related, 'The term must be related to the attraction in each language, once each.');
 
         $this->assertCount(1, $set, 'The term set still exists as a category.');
-        $this->assertSame(0, $this->countKeywordRelations('tx_thuecat_tourist_attraction', $set[0]['uid']), 'Intermediate levels structure the tree; only the cited keyword is a relation.');
+        $this->assertSame(0, $this->countKeywordRelations('tx_thuecat_place', $set[0]['uid']), 'Intermediate levels structure the tree; only the cited keyword is a relation.');
     }
 
     #[Test]
@@ -226,7 +226,7 @@ final class KeywordImportTest extends AbstractImportTestCase
 
         $term = $this->fetchCategoriesByRemoteId('keyword:https://thuecat.org/resources/475728955106-qdcc');
 
-        $this->assertSame(0, $this->countRelationsForField('tx_thuecat_tourist_attraction', $term[0]['uid'], 'categories'), 'A keyword must never be written into the @type category relation.');
+        $this->assertSame(0, $this->countRelationsForField('tx_thuecat_place', $term[0]['uid'], 'categories'), 'A keyword must never be written into the @type category relation.');
     }
 
     // Out of scope here: these entities never call recordKeywords(), so nothing
@@ -256,8 +256,8 @@ final class KeywordImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $this->assertSame(0, $this->countKeywordRelations('tx_thuecat_tourist_attraction', 202), 'A keyword absent from the current payload must not stay related.');
-        $this->assertSame([0, 1, 2], $this->fetchRelatedRecordLanguages('tx_thuecat_tourist_attraction', 203, 'keywords'), 'The keyword still provided keeps its relation, once per language.');
+        $this->assertSame(0, $this->countKeywordRelations('tx_thuecat_place', 202), 'A keyword absent from the current payload must not stay related.');
+        $this->assertSame([0, 1, 2], $this->fetchRelatedRecordLanguages('tx_thuecat_place', 203, 'keywords'), 'The keyword still provided keeps its relation, once per language.');
     }
 
     // Submitting the relation list replaces it, so anything the importer omits
@@ -270,7 +270,7 @@ final class KeywordImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $this->assertNotSame(0, $this->countKeywordRelations('tx_thuecat_tourist_attraction', 204), "A keyword with no remote_id is outside the importer's reach.");
+        $this->assertNotSame(0, $this->countKeywordRelations('tx_thuecat_place', 204), "A keyword with no remote_id is outside the importer's reach.");
     }
 
     // Editors may still use a keyword the import stopped delivering.
@@ -303,7 +303,7 @@ final class KeywordImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $this->assertNotSame(0, $this->countKeywordRelations('tx_thuecat_tourist_attraction', 202), 'A term that failed to resolve keeps the relation it already had.');
+        $this->assertNotSame(0, $this->countKeywordRelations('tx_thuecat_place', 202), 'A term that failed to resolve keeps the relation it already had.');
     }
 
     // 404 is upstream positively reporting the term absent, the one signal
@@ -319,7 +319,7 @@ final class KeywordImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $this->assertSame(0, $this->countKeywordRelations('tx_thuecat_tourist_attraction', 202), 'A term upstream reports gone loses its relation.');
+        $this->assertSame(0, $this->countKeywordRelations('tx_thuecat_place', 202), 'A term upstream reports gone loses its relation.');
     }
 
     /**
@@ -337,10 +337,10 @@ final class KeywordImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $this->assertNotSame(0, $this->countKeywordRelations('tx_thuecat_tourist_attraction', 203), 'Not yet reaped: the owner collects nothing and never reaches the flush.');
+        $this->assertNotSame(0, $this->countKeywordRelations('tx_thuecat_place', 203), 'Not yet reaped: the owner collects nothing and never reaches the flush.');
 
         $this->assertNotSame([], $this->fetchRowsByRemoteId(
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             'https://thuecat.org/resources/poi-without-keywords'
         ), 'The record itself survives regardless.');
     }
@@ -355,7 +355,7 @@ final class KeywordImportTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $this->assertSame(1, $this->countRelationsForOwner('tx_thuecat_tourist_attraction', 2, 'keywords'), 'The untouched record keeps its relation to the shared keyword.');
+        $this->assertSame(1, $this->countRelationsForOwner('tx_thuecat_place', 2, 'keywords'), 'The untouched record keeps its relation to the shared keyword.');
     }
 
     /**
@@ -388,7 +388,7 @@ final class KeywordImportTest extends AbstractImportTestCase
         ] as $shape => $remoteId) {
             $rows = $this->fetchCategoriesByRemoteId($remoteId);
             $this->assertCount(1, $rows, sprintf('Shape "%s" yields one category.', $shape));
-            $this->assertSame(1, $this->countKeywordRelations('tx_thuecat_tourist_attraction', $rows[0]['uid']), sprintf('Shape "%s" is related to the place.', $shape));
+            $this->assertSame(1, $this->countKeywordRelations('tx_thuecat_place', $rows[0]['uid']), sprintf('Shape "%s" is related to the place.', $shape));
         }
     }
 

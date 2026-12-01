@@ -46,6 +46,6 @@ class PlaceOfferEntity extends AbstractPlaceChildEntity
         $this->offer_type = $this->extractCuries($node['thuecat:offerType'] ?? null);
         $this->availability = $this->extractValue($node['schema:availability'] ?? null, $language);
         $this->url = $this->extractValue($node['schema:url'] ?? null, $language);
-        $this->buildInlineChildren($node, ['schema:priceSpecification' => PriceSpecificationEntity::class], $language, $translationLanguages);
+        $this->buildInlineChildren($node, $this->remote_id, ['schema:priceSpecification' => PriceSpecificationEntity::class], $language, $translationLanguages);
     }
 }

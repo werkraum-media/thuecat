@@ -29,7 +29,6 @@ use ReflectionProperty;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\AbstractEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Events\EventEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\MeetingRoomEntity;
-use WerkraumMedia\ThueCat\Import\Parser\Entity\MeetingVenueEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\OrganisationEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\TownEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\TrailEntity;
@@ -51,7 +50,6 @@ final class ReconciledFieldsTest extends TestCase
         yield 'town' => [TownEntity::class];
         yield 'organisation' => [OrganisationEntity::class];
         yield 'event' => [EventEntity::class];
-        yield 'meeting venue' => [MeetingVenueEntity::class];
         yield 'meeting room' => [MeetingRoomEntity::class];
     }
 

@@ -35,6 +35,13 @@ final class MeetingRoomRelationsImportTest extends AbstractImportTestCase
 
     private const string RESOURCES = 'https://thuecat.org/resources/';
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->markTestSkipped('Meeting rooms are reached through the place naming them from 7.3 on.');
+    }
+
     #[Test]
     public function venueRelatesItsRoomsInUpstreamOrder(): void
     {

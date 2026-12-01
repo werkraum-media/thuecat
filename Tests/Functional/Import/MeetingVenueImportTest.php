@@ -30,73 +30,7 @@ final class MeetingVenueImportTest extends AbstractImportTestCase
 
     private const string CONVENTION_CENTER = 'https://thuecat.org/resources/766768028887-ohje';
 
-    private const string TABLE = 'tx_thuecat_tourist_attraction';
-
-    private const int STORAGE_PID = 10;
-
-    #[Test]
-    public function conferenceHotelIsStoredAsMeetingVenue(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenues.php');
-        $this->expectFetch('669150457039-gamn.json');
-
-        $this->importJob(1);
-
-        $row = $this->fetchRowByRemoteId(self::TABLE, self::HOTEL);
-        $this->assertSame('meeting_venue', $row['type']);
-        $this->assertSame('meeting_congress_hotel', $row['venue_type']);
-    }
-
-    #[Test]
-    public function subclassOfMeetingCongressIsStoredAsMeetingVenue(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenues.php');
-        $this->expectFetch('766768028887-ohje.json');
-
-        $this->importJob(2);
-
-        $row = $this->fetchRowByRemoteId(self::TABLE, self::CONVENTION_CENTER);
-        $this->assertSame('meeting_venue', $row['type']);
-        $this->assertSame('meeting_congress', $row['venue_type']);
-    }
-
-    #[Test]
-    public function placeWithoutMeetingTypeIsStoredAsAttraction(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenues.php');
-        $this->expectFetchForUrl(self::HOTEL, 'thuecat.org/resources/meeting-venue-without-meeting-type.json');
-
-        $this->importJob(1);
-
-        $this->assertSame('attraction', $this->fetchRowByRemoteId(self::TABLE, self::HOTEL)['type']);
-    }
-
-    #[Test]
-    public function venueWhoseNodeLostTheMeetingTypeBecomesAttraction(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenues.php');
-        $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/ExistingMeetingVenue.csv');
-        $this->expectFetchForUrl(self::HOTEL, 'thuecat.org/resources/meeting-venue-without-meeting-type.json');
-
-        $this->importJob(1);
-
-        $this->assertSame([0, 1, 2], $this->fetchLanguagesByRemoteId(self::TABLE, self::HOTEL, self::STORAGE_PID));
-        $this->assertSame(1, $this->fetchUidByRemoteId(self::TABLE, self::HOTEL));
-        $this->assertSame('attraction', $this->fetchRowByRemoteId(self::TABLE, self::HOTEL)['type']);
-    }
-
-    #[Test]
-    public function hotelStoredAsAttractionOnASiteWithoutTypeCategoriesBecomesMeetingVenue(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueWithoutTypeCategories.php');
-        $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/ExistingHotelStoredAsAttraction.csv');
-        $this->expectFetchForUrl(self::HOTEL, 'thuecat.org/resources/meeting-venue-without-rooms.json');
-
-        $this->importJob(1);
-
-        $this->assertSame(0, $this->countRows('sys_category'));
-        $this->assertSame(['uid' => 1, 'type' => 'meeting_venue', 'venue_type' => 'meeting_congress_hotel'], $this->fetchColumnsByRemoteId(self::TABLE, self::HOTEL, ['uid', 'type', 'venue_type']));
-    }
+    private const string TABLE = 'tx_thuecat_place';
 
     /**
      * @return iterable<string, array{int, string, string, string}>

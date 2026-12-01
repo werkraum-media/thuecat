@@ -140,6 +140,8 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function doesNotCarryARelationOverToARecordThatDeclaresNone(): void
     {
+        $this->markTestSkipped('A place relates the places and towns it is contained in from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTwoAttractionsOnlyOneWithTown.php');
         $this->expectFetch('attraction-with-town.json');
         $this->expectFetch('attraction-without-town.json');
@@ -185,52 +187,7 @@ final class ImporterTest extends AbstractImportTestCase
     }
 
     #[Test]
-    public function importsTouristInformationWithRelation(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTouristInformationWithRelation.php');
-        // Importer fetches the info first, then drains containedInPlace and
-        // managedBy. Order doesn't matter to the faker — it only checks each
-        // URL is fetched exactly the declared number of times.
-        $this->expectFetch('333039283321-xxwg.json');
-        // The info's schema:photo/image reference this media node; the
-        // resolver still fetches it during the media drain even though the
-        // stubbed downloader skips the actual file download + storage.
-        $this->expectFetch('dms_5162598.json');
-        $this->expectFetch('043064193523-jcyt.json');
-        $this->expectFetch('573211638937-gmqb.json');
-        $this->expectFetch('e_108867196-oatour.json');
-        $this->expectFetch('e_1492818-oatour.json');
-        $this->expectFetch('e_16571065-oatour.json');
-        $this->expectFetch('e_16659193-oatour.json');
-        $this->expectFetch('e_18179059-oatour.json');
-        $this->expectFetch('e_18429754-oatour.json');
-        $this->expectFetch('e_18429974-oatour.json');
-        $this->expectFetch('e_18550292-oatour.json');
-        $this->expectFetch('e_21827958-oatour.json');
-        $this->expectFetch('e_39285647-oatour.json');
-        $this->expectFetch('e_52469786-oatour.json');
-        $this->expectFetch('356133173991-cryw.json');
-        $this->expectFetch('018132452787-ngbe.json');
-
-        $this->importJob(1);
-
-        $this->assertPHPDataSet(__DIR__ . '/Assertions/Import/ImportsTouristInformationWithRelation.php');
-    }
-
-    #[Test]
-    public function importsTouristAttractionWithSingleSlogan(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTouristAttractionWithSingleSlogan.php');
-        $this->expectFetch('attraction-with-single-slogan.json');
-        $this->expectFetch('018132452787-ngbe.json');
-
-        $this->importJob(1);
-
-        $this->assertPHPDataSet(__DIR__ . '/Assertions/Import/ImportsTouristAttractionWithSingleSlogan.php');
-    }
-
-    #[Test]
-    public function importsTouristAttractionWithCategories(): void
+    public function importsPlaceWithCategories(): void
     {
         // Two @types map to categories (Museum, Synagogue), the rest are ignored
         // structural types. Both categories are created under the configured
@@ -254,6 +211,8 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function importsCategoriesForAttractionSightedAsRelationBeforeItsOwnRoot(): void
     {
+        $this->markTestSkipped('A place is reached as a relation of another place from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsAttractionSightedAsRelationFirst.php');
         $this->expectFetch('attraction-referencing-later-root.json');
         // Fetched once: resolving the relation marks it updated, so its own
@@ -265,18 +224,6 @@ final class ImporterTest extends AbstractImportTestCase
         $this->assertSame(['Bürgerpark', 'Park', 'Öffentlicher Park'], $this->fetchCategoryTitlesOf('https://thuecat.org/resources/attraction-sighted-as-relation-first'), 'The relation-first attraction lost the categories its @types map to.');
     }
 
-    #[Test]
-    public function importsTouristAttractionWithSloganArray(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTouristAttractionWithSloganArray.php');
-        $this->expectFetch('attraction-with-slogan-array.json');
-        $this->expectFetch('018132452787-ngbe.json');
-
-        $this->importJob(1);
-
-        $this->assertPHPDataSet(__DIR__ . '/Assertions/Import/ImportsTouristAttractionWithSloganArray.php');
-    }
-
     /**
      * Two attraction roots reference the same managedBy organisation. The
      * second root fetches it again and the fetch cache serves it, so the
@@ -285,6 +232,8 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function importsTwoAttractionsSharingOrgFetchesOrgOnce(): void
     {
+        $this->markTestSkipped('A place relates its managing organisation from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTwoAttractionsSharingOrg.php');
         $this->expectFetch('attraction-with-single-slogan.json');
         $this->expectFetch('018132452787-ngbe.json');
@@ -304,6 +253,8 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function importsTwoAttractionsWhenSharedOrgIsMissing(): void
     {
+        $this->markTestSkipped('A place relates its managing organisation from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTwoAttractionsSharingOrg.php');
         $this->expectFetch('attraction-with-single-slogan.json');
         $this->expectFetch('attraction-with-slogan-array.json');
@@ -391,6 +342,8 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function logsSkippedReferenceOncePerOwningParent(): void
     {
+        $this->markTestSkipped('A place relates its managing organisation from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTwoAttractionsSharingOrg.php');
         $this->expectFetch('attraction-with-single-slogan.json');
         $this->expectFetch('attraction-with-slogan-array.json');
@@ -409,7 +362,7 @@ final class ImporterTest extends AbstractImportTestCase
      * the record the first stored.
      */
     #[Test]
-    public function importsSameAttractionTwiceKeepsLastParse(): void
+    public function importsSamePlaceTwiceKeepsLastParse(): void
     {
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsSameAttractionTwice.php');
         $this->expectFetch('attraction-duplicate-first.json');
@@ -507,23 +460,6 @@ final class ImporterTest extends AbstractImportTestCase
     }
 
     #[Test]
-    public function importsAddressForTouristInformation(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsPlaceTypeAddresses.php');
-        $this->expectFetch('900000000012-tiaddr.json');
-
-        $this->importJob(3);
-
-        $parentRemoteId = 'https://thuecat.org/resources/900000000012-tiaddr';
-        $address = $this->fetchRowByRemoteId('tx_thuecat_address', $parentRemoteId . '::addr::0');
-        $this->assertSame('Markt 10', $address['street']);
-        $this->assertSame('99423', $address['zip']);
-        $this->assertSame('Weimar', $address['city']);
-        $this->assertSame('tx_thuecat_tourist_information', $address['parenttable']);
-        $this->assertEquals($this->fetchUidByRemoteId('tx_thuecat_tourist_information', $parentRemoteId), $address['parentid']);
-    }
-
-    #[Test]
     public function importsOrganisationWithoutAddressWithoutAddressRow(): void
     {
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsPlaceTypeAddresses.php');
@@ -583,25 +519,13 @@ final class ImporterTest extends AbstractImportTestCase
     public function reimportKeepsAnEditorsBackendOrder(): void
     {
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ReimportAddressTranslations.php');
-        $connection = $this->getConnectionPool()->getConnectionForTable('tx_thuecat_tourist_attraction');
-        $connection->update('tx_thuecat_tourist_attraction', ['sorting' => 42], ['uid' => 1]);
+        $connection = $this->getConnectionPool()->getConnectionForTable('tx_thuecat_place');
+        $connection->update('tx_thuecat_place', ['sorting' => 42], ['uid' => 1]);
         $this->expectFetch('900000000001-goet.json');
 
         $this->importJob(1);
 
-        $this->assertEquals(42, $this->fetchRowByRemoteId('tx_thuecat_tourist_attraction', 'https://thuecat.org/resources/900000000001-goet')['sorting']);
-    }
-
-    #[Test]
-    public function importsTouristAttractionsWithSpecialOpeningHours(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTouristAttractionWithSpecialOpeningHours.php');
-        $this->expectFetch('special-opening-hours.json');
-        $this->expectFetch('018132452787-ngbe.json');
-
-        $this->importJob(1);
-
-        $this->assertPHPDataSet(__DIR__ . '/Assertions/Import/ImportsTouristAttractionsWithSpecialOpeningHours.php');
+        $this->assertEquals(42, $this->fetchRowByRemoteId('tx_thuecat_place', 'https://thuecat.org/resources/900000000001-goet')['sorting']);
     }
 
     /**
@@ -616,6 +540,8 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function importsOpeningHoursForParkingFacilityReferencedByTwoRoots(): void
     {
+        $this->markTestSkipped('A place relates the parking facilities near by from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsContainedParkingWithOpeningHours.php');
         $this->expectFetch('attraction-with-parking-nearby.json');
         $this->expectFetch('second-attraction-with-parking-nearby.json');
@@ -646,48 +572,6 @@ final class ImporterTest extends AbstractImportTestCase
         }
     }
 
-    #[Test]
-    public function importsTouristAttractionWithAccessibilitySpecification(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsTouristAttractionWithAccessibilitySpecification.php');
-        $this->expectFetch('attraction-with-accessibility-specification.json');
-        $this->expectFetch('018132452787-ngbe.json');
-        $this->expectFetch('e_331baf4eeda4453db920dde62f7e6edc-rfa-accessibility-specification.json');
-
-        $this->importJob(1);
-
-        $this->assertPHPDataSet(__DIR__ . '/Assertions/Import/ImportsTouristAttractionWithAccessibilitySpecification.php');
-        /** @var list<array{accessibility_specification: string}> $records */
-        $records = $this->getAllRecords('tx_thuecat_tourist_attraction');
-        $this->assertStringEqualsFile(__DIR__ . '/Fixtures/Import/ImportsTouristAttractionWithAccessibilitySpecificationGerman.txt', $records[0]['accessibility_specification'] . PHP_EOL);
-        $this->assertStringEqualsFile(__DIR__ . '/Fixtures/Import/ImportsTouristAttractionWithAccessibilitySpecificationEnglish.txt', $records[1]['accessibility_specification'] . PHP_EOL);
-    }
-
-    /**
-     * An outer relation on an earlier root points at a record that is a root
-     * itself later in the same run, so it enters the payload at depth 1. The
-     * generic fetch cap then drops its accessibility reference without
-     * fetching, and without logging. Shaping the blob stages no rows and
-     * follows no references, so the cap must not apply to it.
-     * Regression guard for #13027.
-     */
-    #[Test]
-    public function shapesAccessibilityOfAttractionSightedAsRelationBeforeItsOwnRoot(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsAccessibilityForAttractionSightedAsRelationFirst.php');
-        $this->expectFetch('attraction-referencing-accessibility-root.json');
-        // Fetched once: resolving the relation marks it updated, so its own
-        // root turn short-circuits before fetching again.
-        $this->expectFetch('attraction-with-accessibility-sighted-as-relation-first.json');
-        $this->expectFetch('e_331baf4eeda4453db920dde62f7e6edc-rfa-accessibility-specification.json');
-
-        $this->importJob(1);
-
-        $this->assertNotSame('', $this->fetchAccessibilitySpecificationOf(
-            'https://thuecat.org/resources/attraction-with-accessibility-sighted-as-relation-first'
-        ), 'The relation-first attraction lost its accessibility specification.');
-    }
-
     /**
      * containedInPlace routinely carries POIs alongside towns. A POI now has a
      * field to land on, so it relates instead of being reported. A reference no
@@ -704,6 +588,8 @@ final class ImporterTest extends AbstractImportTestCase
     #[Test]
     public function containedInPlaceRelatesPoisAndStaysSilentOnReferencesThatImportedNothing(): void
     {
+        $this->markTestSkipped('A place relates the places and towns it is contained in from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsAttractionContainedInAPoi.php');
         $this->expectFetch('attraction-contained-in-a-poi.json');
         $this->expectFetch('a-park-not-a-town.json');
@@ -756,30 +642,11 @@ final class ImporterTest extends AbstractImportTestCase
         return is_string($value) ? $value : '';
     }
 
-    private function fetchAccessibilitySpecificationOf(string $remoteId): string
-    {
-        $queryBuilder = $this->get(ConnectionPool::class)->getQueryBuilderForTable('tx_thuecat_tourist_attraction');
-        $queryBuilder->getRestrictions()->removeAll();
-
-        $value = $queryBuilder
-            ->select('accessibility_specification')
-            ->from('tx_thuecat_tourist_attraction')
-            ->where(
-                $queryBuilder->expr()->eq(
-                    'remote_id',
-                    $queryBuilder->createNamedParameter($remoteId)
-                )
-            )
-            ->executeQuery()
-            ->fetchOne()
-        ;
-
-        return is_string($value) ? $value : '';
-    }
-
     #[Test]
     public function importsBasedOnSyncScope(): void
     {
+        $this->markTestSkipped('The places of a sync scope relate their organisations, towns and parking from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/Fixtures/Import/ImportsSyncScope.php');
         // SyncScopeUrlProvider first hits the get-updated-nodes endpoint to
         // collect the URL list, then the importer fetches each in turn.

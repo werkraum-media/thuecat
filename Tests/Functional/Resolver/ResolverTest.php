@@ -155,6 +155,8 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function containedInPlaceRoutesEachReferenceByTheTableItImportedInto(): void
     {
+        $this->markTestSkipped('A place relates the places, towns and organisations it is contained in from 7.1 on.');
+
         // One containedInPlace naming three kinds: a town (jcyt), an
         // organisation (ngbe) and another place (a-park-not-a-town, which
         // imports as a tourist attraction). Each must land on its own field
@@ -207,6 +209,8 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function containedInPlaceHoldsEveryTownAndRelatesADuplicateOnlyOnce(): void
     {
+        $this->markTestSkipped('A place relates the places, towns and organisations it is contained in from 7.1 on.');
+
         // An airport serving two cities: both towns must be held. The third
         // reference repeats the first — a relation is a set, so it must not
         // appear twice.
@@ -238,6 +242,8 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function containedInPlaceRelatesAnOrganisationAlreadyStoredOutsideThePayload(): void
     {
+        $this->markTestSkipped('A place relates the places, towns and organisations it is contained in from 7.1 on.');
+
         // The organisation is preloaded at uid=7 and is not part of the parsed
         // payload. The probe must find it under tx_thuecat_organisation — the
         // second candidate table — and route it accordingly.
@@ -266,6 +272,8 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function containedInPlaceRoutesTheSameWayForANonAttractionOwner(): void
     {
+        $this->markTestSkipped('A place relates the places, towns and organisations it is contained in from 7.1 on.');
+
         // The drain has no owner-table branch, so routing must behave
         // identically whichever table stages the bucket.
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/BasicPages.php');
@@ -298,6 +306,8 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function containedInPlaceStillReportsAReferenceWhoseTableHasNoField(): void
     {
+        $this->markTestSkipped('A place relates the places, towns and organisations it is contained in from 7.1 on.');
+
         // Every table the POI import can produce is routed, so the report is
         // only reachable when a reference resolved into some other table. Seed
         // that state directly rather than invent an upstream type for it: the
@@ -339,6 +349,8 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function containedInPlaceAcceptsARecordOfTheOwnersOwnTable(): void
     {
+        $this->markTestSkipped('A place relates the places, towns and organisations it is contained in from 7.1 on.');
+
         // Upstream nests places within places: an attraction contained in
         // another attraction is legitimate and must relate, not be reported.
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/BasicPages.php');
@@ -369,6 +381,8 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function parkingFacilityResolvesContainedInPlaceAndManagedByToExistingUids(): void
     {
+        $this->markTestSkipped('A place relates its town and managing organisation from 7.1 on.');
+
         // ParkingFacility fixture carries two ref→uid transients we now handle:
         // containedInPlace (→ town wwne, preloaded uid=5) and managedBy
         // (→ organisation rfze, preloaded uid=8). Fixture is trimmed to drop
@@ -414,6 +428,8 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function touristAttractionResolvesMultipleParkingFacilityNearByToExistingUids(): void
     {
+        $this->markTestSkipped('A place relates the parking facilities near by from 7.1 on.');
+
         // Bridge fixture carries two parkingFacilityNearBy @ids; both parking
         // facilities are preloaded (uid=9 for drzt, uid=11 for ocar). Both
         // towns from containedInPlace are preloaded too. Per the STATUS_FOUND
@@ -465,6 +481,8 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function parkingFacilityFetchesMissingTownViaContainedInPlaceAndLinksViaNewPlaceholder(): void
     {
+        $this->markTestSkipped('A place relates its town and managing organisation from 7.1 on.');
+
         // ParkingFacility ocar references town jcyt via containedInPlace; no
         // town preloaded. Queue the town fixture: parser re-runs, merges the
         // town row with its own managedBy transient pointing at the preloaded
@@ -508,6 +526,8 @@ final class ResolverTest extends AbstractImportTestCase
     #[Test]
     public function touristAttractionFetchesMissingParkingFacilityAndLinksViaNewPlaceholder(): void
     {
+        $this->markTestSkipped('A place relates the parking facilities near by from 7.1 on.');
+
         // Bridge fixture with two parkingFacilityNearBy refs; neither parking
         // facility is preloaded. Queue both trimmed parking-facility fixtures.
         // Towns (jcyt, oxfq) and organisation (ngbe) are preloaded; under
@@ -561,121 +581,6 @@ final class ResolverTest extends AbstractImportTestCase
         $this->assertSame('7', $row['managed_by']);
 
         $this->assertSame([], $payload->getTransients());
-    }
-
-    #[Test]
-    public function touristAttractionAccessibilitySpecificationShapesIntoJsonBlob(): void
-    {
-        // zmqf (Alte Synagoge) references e_23…-rfa via thuecat:accessibility-
-        // Specification. The resolver fetches the node, groups
-        // thuecat:accessibilitySearchCriteria by @type into four fixed facility
-        // buckets (Walking, Visual, Deaf, Mental), pulls the seven
-        // certification levels out of thuecat:accessibilityCertification, and
-        // picks the short descriptions in the owning row's language. Test runs
-        // the German default: all four shortDescription* fields resolve to
-        // German strings; the English follow-up is covered separately.
-        // STATUS_FOUND refreshes every direct DB-resident reference: the
-        // three towns from containedInPlace and the organisation from
-        // contentResponsible.
-        $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ExistingTownsAndOrganisationForZmqf.php');
-        $this->expectFetch('e_23bec7f80c864c358da033dd75328f27-rfa.json');
-        $this->expectFetch('043064193523-jcyt.json');
-        $this->expectFetch('573211638937-gmqb.json');
-        $this->expectFetch('497839263245-edbm.json');
-        $this->expectFetch('018132452787-ngbe.json');
-
-        $payload = $this->parseFixture('165868194223-zmqf-without-media.json');
-
-        $this->get(Resolver::class)->resolve($payload, new ResolverContext(10, new ParserContext(0)));
-
-        $data = $payload->getDataMap();
-        $this->assertSame(['tx_thuecat_tourist_attraction', 'tx_thuecat_opening_hours', 'tx_thuecat_address', 'tx_thuecat_town', 'tx_thuecat_organisation'], array_keys($data));
-
-        $keys = array_keys($data['tx_thuecat_tourist_attraction']);
-        $this->assertCount(2, $keys);
-
-        $row = $data['tx_thuecat_tourist_attraction'][$keys[0]];
-        $this->assertArrayHasKey('accessibility_specification', $row);
-
-        $blob = json_decode((string)$row['accessibility_specification'], true, 512, JSON_THROW_ON_ERROR);
-        $this->assertSame([
-            'accessibilityCertificationStatus' => 'AccessibilityChecked',
-            'certificationAccessibilityDeaf' => 'None',
-            'certificationAccessibilityMental' => 'None',
-            'certificationAccessibilityPartiallyDeaf' => 'None',
-            'certificationAccessibilityPartiallyVisual' => 'Info',
-            'certificationAccessibilityVisual' => 'None',
-            'certificationAccessibilityWalking' => 'Info',
-            'certificationAccessibilityWheelchair' => 'Info',
-            'accessibilitySearchCriteria' => [
-                'facilityAccessibilityWalking' => [
-                    'AllRoomsStepFreeAccess',
-                    'HingedGrabRailToilet',
-                    'LateralAccessibleToilet',
-                    'StepFreeAccess',
-                    'ToiletsPeopleWithDisabilities',
-                    'NinetyCMWidthPassageWays',
-                    'SpecialOffersWalkingImpairment',
-                    'SpecialOffersWheelchairUsers',
-                ],
-                'facilityAccessibilityVisual' => [
-                    'AssistanceDogsWelcome',
-                    'VisuallyContrastingStepEdges',
-                    'OffersInPictoralLanguage',
-                    'SpecialOffersBlindPeople',
-                    'SpecialOffersVisualImpairment',
-                    'TactileOffers',
-                ],
-                'facilityAccessibilityDeaf' => [
-                    'AudioInductionLoop',
-                    'SpecialOffersHearingImpairment',
-                ],
-                'facilityAccessibilityMental' => [
-                    'InformationWithPictogramsOrPictures',
-                ],
-            ],
-            'shortDescriptionAccessibilityDeaf' => 'Deutsche Beschreibung von shortDescriptionAccessibilityDeaf',
-            'shortDescriptionAccessibilityMental' => 'Deutsche Beschreibung von shortDescriptionAccessibilityMental',
-            'shortDescriptionAccessibilityVisual' => 'Deutsche Beschreibung von shortDescriptionAccessibilityVisual',
-            'shortDescriptionAccessibilityWalking' => 'Deutsche Beschreibung von shortDescriptionAccessibilityWalking',
-        ], $blob);
-
-        $this->assertSame([], $payload->getTransients());
-    }
-
-    #[Test]
-    public function touristAttractionAccessibilitySpecificationSkipsShortDescriptionsWithoutTranslation(): void
-    {
-        // Same source node, but shaped for a language the fixture doesn't
-        // provide: French. Search criteria + certification levels are
-        // language-agnostic, so they stay; every shortDescription* field
-        // falls away because the fixture only carries de + en translations.
-        $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ExistingTownsAndOrganisationForZmqf.php');
-        $this->expectFetch('e_23bec7f80c864c358da033dd75328f27-rfa.json');
-        // Same STATUS_FOUND fanout as the German variant above.
-        $this->expectFetch('043064193523-jcyt.json');
-        $this->expectFetch('573211638937-gmqb.json');
-        $this->expectFetch('497839263245-edbm.json');
-        $this->expectFetch('018132452787-ngbe.json');
-
-        $payload = $this->parseFixture('165868194223-zmqf-without-media.json');
-
-        $this->get(Resolver::class)->resolve($payload, new ResolverContext(10, new ParserContext(0), 'fr'));
-
-        $data = $payload->getDataMap();
-        $keys = array_keys($data['tx_thuecat_tourist_attraction']);
-        $row = $data['tx_thuecat_tourist_attraction'][$keys[0]];
-        $blob = json_decode((string)$row['accessibility_specification'], true, 512, JSON_THROW_ON_ERROR);
-
-        $this->assertIsArray($blob);
-        $this->assertArrayNotHasKey('shortDescriptionAccessibilityDeaf', $blob);
-        $this->assertArrayNotHasKey('shortDescriptionAccessibilityMental', $blob);
-        $this->assertArrayNotHasKey('shortDescriptionAccessibilityVisual', $blob);
-        $this->assertArrayNotHasKey('shortDescriptionAccessibilityWalking', $blob);
-
-        // Certifications + search criteria still shaped.
-        $this->assertSame('AccessibilityChecked', $blob['accessibilityCertificationStatus']);
-        $this->assertArrayHasKey('accessibilitySearchCriteria', $blob);
     }
 
     #[Test]

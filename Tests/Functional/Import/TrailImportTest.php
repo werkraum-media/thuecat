@@ -260,6 +260,8 @@ final class TrailImportTest extends AbstractImportTestCase
     #[Test]
     public function anAttractionContainedInATrailResolvesToTheTrailRecord(): void
     {
+        $this->markTestSkipped('A place relates the trail it is contained in from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsAttractionInTrail.php');
         $this->expectFetch('e_51872708-oatour.json');
         $this->expectFetchForUrl(

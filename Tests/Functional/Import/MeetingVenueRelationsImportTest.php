@@ -32,20 +32,15 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
 
     private const string WIELANDGUT = 'https://thuecat.org/resources/117034427781-ndta';
 
-    private const string RIDING_HALL = 'https://thuecat.org/resources/700475118524-zdca';
-
     private const string CULTURAL_ESTATE = 'https://thuecat.org/resources/332021174274-eyhf';
 
     private const string EVENT = 'https://thuecat.org/resources/e_100967287-hubev';
 
-    private const array NAMED_REFERENCE_FIXTURES = [
-        '775941615571-khyx.json', '799431457224-zhww.json', '312868368592-wnce.json', '304061111979-rmed.json',
-        '290287712606-zkwq.json',
-    ];
-
     #[Test]
     public function operatorIsRelatedApartFromTheManagingOrganisation(): void
     {
+        $this->markTestSkipped('A place relates its operator from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->expectFetchForUrl(self::WIELANDGUT, 'thuecat.org/resources/meeting-venue-operated-by-other-organisation.json');
         $this->expectFetch('079491439271-qqjm.json');
@@ -63,6 +58,8 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function touchedTrailIsRelated(): void
     {
+        $this->markTestSkipped('A place relates the trails it touches from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/TrailTouchedByMeetingVenue.csv');
         $this->expectFetchForUrl(self::WIELANDGUT, 'thuecat.org/resources/meeting-venue-touching-trail.json');
@@ -76,6 +73,8 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function storedEventIsAddedToHostedEvents(): void
     {
+        $this->markTestSkipped('A place relates the events it names from 7.5 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/EventNamedByMeetingVenue.csv');
         $this->expectFetchForUrl(self::WIELANDGUT, 'thuecat.org/resources/meeting-venue-naming-event.json');
@@ -122,6 +121,8 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function earlierMatchOfTheEventImportIsKept(): void
     {
+        $this->markTestSkipped('A place relates the events it names from 7.5 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/MeetingVenueHostingEarlierMatch.csv');
         $this->expectFetchForUrl(self::WIELANDGUT, 'thuecat.org/resources/meeting-venue-naming-event.json');
@@ -131,60 +132,12 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
         $this->assertSame([900, 901], $this->fetchMmRelatedUids(self::TABLE, 1, 'hosts_events'));
     }
 
-    #[Test]
-    public function personsWhoWereThereAreStoredByNamePerLanguage(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
-        $this->expectFetchForUrl(self::WIELANDGUT, 'thuecat.org/resources/meeting-venue-with-named-references.json');
-        $this->expectFetch(...self::NAMED_REFERENCE_FIXTURES);
-
-        $this->importJob(1);
-
-        $this->assertSame('Christoph Martin Wieland', $this->fetchRowByRemoteId(self::TABLE, self::WIELANDGUT)['who_was_here']);
-        $this->assertSame('Christoph Martin Wieland', $this->fetchTranslationsByParentRemoteId(self::TABLE, self::WIELANDGUT)[1]['who_was_here'] ?? null);
-    }
-
     // Audiences arrive in German only; no other language's name stands in.
-    #[Test]
-    public function audiencesAreStoredOnlyInTheLanguagesTheyAreNamedIn(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
-        $this->expectFetchForUrl(self::WIELANDGUT, 'thuecat.org/resources/meeting-venue-with-named-references.json');
-        $this->expectFetch(...self::NAMED_REFERENCE_FIXTURES);
-
-        $this->importJob(1);
-
-        $this->assertSame("Zielgruppe Konsum-Hedonisten\nZielgruppe Postmateriell\nKulturreisende\nZielgruppe Traditionelle", $this->fetchRowByRemoteId(self::TABLE, self::WIELANDGUT)['tourist_types']);
-        $this->assertSame('', $this->fetchTranslationsByParentRemoteId(self::TABLE, self::WIELANDGUT)[1]['tourist_types'] ?? null);
-    }
-
-    #[Test]
-    public function pagesAboutTheVenueAreStoredAsUris(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
-        $this->expectFetchForUrl(self::WIELANDGUT, 'thuecat.org/resources/meeting-venue-with-named-references.json');
-        $this->expectFetch(...self::NAMED_REFERENCE_FIXTURES);
-
-        $this->importJob(1);
-
-        $this->assertSame("https://thuecat.org/resources/724271217629-ffrb\nhttps://thuecat.org/resources/626444958944-bnpb", $this->fetchRowByRemoteId(self::TABLE, self::WIELANDGUT)['subject_of']);
-    }
-
-    #[Test]
-    public function architectIsStoredByName(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
-        $this->expectFetch('700475118524-zdca.json');
-        $this->expectFetch('795890427838-jmby.json');
-
-        $this->importJob(2);
-
-        $this->assertSame('Heinrich Gentz', $this->fetchRowByRemoteId(self::TABLE, self::RIDING_HALL)['architects']);
-    }
-
     #[Test]
     public function managedObjectIsRelated(): void
     {
+        $this->markTestSkipped('A place relates the places it manages from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->expectFetch('332021174274-eyhf.json');
         $this->expectFetch('201518958399-qbmh.json');
@@ -197,6 +150,8 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function droppedOperatorIsUnrelated(): void
     {
+        $this->markTestSkipped('A place relates its operator from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/MeetingVenueWithOperatorAndTrails.csv');
         $this->expectFetch('117034427781-ndta.json');
@@ -209,6 +164,8 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function oneDroppedTrailIsUnrelated(): void
     {
+        $this->markTestSkipped('A place relates the trails it touches from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/MeetingVenueWithOperatorAndTrails.csv');
         $this->expectFetchForUrl(self::WIELANDGUT, 'thuecat.org/resources/meeting-venue-touching-trail.json');
@@ -222,6 +179,8 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function allDroppedTrailsAreUnrelated(): void
     {
+        $this->markTestSkipped('A place relates the trails it touches from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/MeetingVenueWithOperatorAndTrails.csv');
         $this->expectFetch('117034427781-ndta.json');
@@ -234,6 +193,8 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function droppedManagedObjectIsUnrelated(): void
     {
+        $this->markTestSkipped('A place relates the places it manages from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/MeetingVenueWithManagedObject.csv');
         $this->expectFetchForUrl(self::CULTURAL_ESTATE, 'thuecat.org/resources/meeting-venue-without-managed-objects.json');

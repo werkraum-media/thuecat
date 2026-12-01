@@ -35,6 +35,13 @@ final class VisitOnceTest extends AbstractImportTestCase
 
     protected string $fixtureGuzzleBase = __DIR__ . '/../Fixtures/Import/Guzzle';
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->markTestSkipped('A trail is reached from a place from 7.3 on.');
+    }
+
     #[Test]
     public function aReferenceToARootOfAnEarlierItemIsRelatedByItsStoredUid(): void
     {

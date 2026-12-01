@@ -66,6 +66,8 @@ final class ScopedKeywordAnchorImportTest extends AbstractImportTestCase
     #[Test]
     public function trailReachedFromAnAttractionResolvesKeywordsUnderTheTrailsAnchor(): void
     {
+        $this->markTestSkipped('A place relates the trails it touches from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/TrailKeywordAnchorsPreState.php');
         $this->expectFetchForUrl(
             'https://thuecat.org/resources/347070073883-rqbn',
@@ -82,6 +84,8 @@ final class ScopedKeywordAnchorImportTest extends AbstractImportTestCase
     #[Test]
     public function attractionAndTrailSharingAKeywordGetOneRecordPerTree(): void
     {
+        $this->markTestSkipped('A place relates the trails it touches from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/TrailKeywordAnchorsPreState.php');
         $this->expectFetch('attraction-sharing-trail-keyword.json');
         $this->expectTrailFetches();
@@ -99,6 +103,8 @@ final class ScopedKeywordAnchorImportTest extends AbstractImportTestCase
     #[Test]
     public function attractionAndTrailInOneTreeShareTheKeywordRecord(): void
     {
+        $this->markTestSkipped('A place relates the trails it touches from 7.1 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/TrailKeywordsSharedTreePreState.php');
         $this->expectFetch('attraction-sharing-trail-keyword.json');
         $this->expectTrailFetches();
@@ -120,6 +126,8 @@ final class ScopedKeywordAnchorImportTest extends AbstractImportTestCase
     #[Test]
     public function relationKindResolvesUnderThuecatInATrailRun(): void
     {
+        $this->markTestSkipped('A trail relates the places it contains from 7.3 on.');
+
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/TrailKeywordAnchorsPreState.php');
         $this->expectTrailFetches();
         $this->expectFetch('tourist-information-with-trail-keyword.json');

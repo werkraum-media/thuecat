@@ -338,7 +338,7 @@ return (static function (string $tableName): array {
     return [
         'ctrl' => [
             'label' => 'title',
-            'default_sortby' => 'title',
+            'sortby' => 'sorting',
             'tstamp' => 'tstamp',
             'crdate' => 'crdate',
             'title' => $languagePath,

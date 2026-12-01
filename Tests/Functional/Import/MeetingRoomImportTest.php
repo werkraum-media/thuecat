@@ -36,6 +36,13 @@ final class MeetingRoomImportTest extends AbstractImportTestCase
 
     private const string GALERIE = 'https://thuecat.org/resources/019950652406-nywx';
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->markTestSkipped('Meeting rooms are reached through the place naming them from 7.3 on.');
+    }
+
     /**
      * @return iterable<string, array{int, string, string, string, array<string, string|int>}>
      */

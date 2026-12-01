@@ -28,7 +28,7 @@ use WerkraumMedia\ThueCat\Import\Parser\ParserContext;
  *
  * Its LOCALISED columns are read per language and translated wherever the node delivers the language.
  */
-abstract class AbstractPlaceChildEntity extends AbstractPlaceEntity
+abstract class AbstractPlaceChildEntity extends AbstractEntity
 {
     public const string SEPARATOR = '';
 
