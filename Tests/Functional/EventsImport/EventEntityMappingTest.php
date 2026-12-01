@@ -41,6 +41,8 @@ final class EventEntityMappingTest extends AbstractFunctionalTestCase
     #[Test]
     public function mapsKreuzchorFixtureToExpectedRows(): void
     {
+        $dateTime = new DateTimeImmutable('2026-11-20T00:00:00+01:00');
+        $this->getContainer()->get(Context::class)->setAspect('date', new DateTimeAspect($dateTime));
         $this->assertFixtureMapsTo('e_19542-hubev', 'KreuzchorMapping');
     }
 

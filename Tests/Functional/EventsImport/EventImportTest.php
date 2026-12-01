@@ -45,6 +45,10 @@ final class EventImportTest extends AbstractImportTestCase
     #[Test]
     public function importsKreuzchorEventWithSingleDate(): void
     {
+        $this->getContainer()->get(Context::class)->setAspect(
+            'date',
+            new DateTimeAspect(new DateTimeImmutable('2026-11-20T00:00:00+01:00'))
+        );
         $this->importPHPDataSet(__DIR__ . '/Fixtures/EventImportKreuzchorPreState.php');
         $this->expectFetch('e_19542-hubev.json');
 
@@ -56,6 +60,10 @@ final class EventImportTest extends AbstractImportTestCase
     #[Test]
     public function reimportDeletesOccurrencesTheScheduleNoLongerProduces(): void
     {
+        $this->getContainer()->get(Context::class)->setAspect(
+            'date',
+            new DateTimeAspect(new DateTimeImmutable('2026-11-20T00:00:00+01:00'))
+        );
         $this->importPHPDataSet(__DIR__ . '/Fixtures/EventReimportStaleDatesPreState.php');
         $this->expectFetch('e_19542-hubev.json');
 
@@ -67,6 +75,10 @@ final class EventImportTest extends AbstractImportTestCase
     #[Test]
     public function reimportLeavesDatesOfEventsOutsideTheRunUntouched(): void
     {
+        $this->getContainer()->get(Context::class)->setAspect(
+            'date',
+            new DateTimeAspect(new DateTimeImmutable('2026-11-20T00:00:00+01:00'))
+        );
         $this->importPHPDataSet(__DIR__ . '/Fixtures/EventReimportOtherEventPreState.php');
         $this->expectFetch('e_19542-hubev.json');
 
