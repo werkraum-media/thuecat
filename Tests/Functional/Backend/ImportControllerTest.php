@@ -126,6 +126,17 @@ final class ImportControllerTest extends AbstractBackendTestCase
     }
 
     #[Test]
+    public function indexLinksEachConfigurationsTitleToItsEditFormReturningToTheModule(): void
+    {
+        $this->assertMatchesRegularExpression(
+            '#<tr data-configuration="41">\s*<td>\s*Weimar \[41\]\s*<a [^>]*title="Edit configuration" href="typo3/record/edit\?[^"]*'
+            . 'edit%5Btx_thuecat_import_configuration%5D%5B41%5D=edit[^"]*'
+            . '&amp;returnUrl=typo3/module/thuecat/imports\?#s',
+            (string)$this->get(ImportController::class)->indexAction($this->request)->getBody()
+        );
+    }
+
+    #[Test]
     public function indexShowsNoJobStateForAConfigurationWhoseJobsAreFinished(): void
     {
         $this->assertDoesNotMatchRegularExpression(

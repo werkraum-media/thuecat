@@ -1,11 +1,25 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
     xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
+    xmlns:be="http://typo3.org/ns/TYPO3/CMS/Backend/ViewHelpers"
     data-namespace-typo3-fluid="true">
 
 <tbody data-configuration-block="{configuration.row.uid}">
                         <tr data-configuration="{configuration.row.uid}">
 
-                            <td>{configuration.row.title} [{configuration.row.uid}]</td>
+                            <td>
+                                {configuration.row.title} [{configuration.row.uid}]
+                                <f:comment>The status refresh renders this row in an AJAX request, whose URL must not become the return URL.</f:comment>
+                                <be:link.editRecord
+                                    table="tx_thuecat_import_configuration"
+                                    uid="{configuration.row.uid}"
+                                    module="thuecat_imports"
+                                    returnUrl="{f:be.uri(route: 'thuecat_imports')}"
+                                    class="btn btn-default"
+                                    title="{f:translate(key: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_mod_imports.xlf:configuration.edit')}"
+                                >
+                                    <core:icon identifier="actions-open" size="small" />
+                                </be:link.editRecord>
+                            </td>
                             <td>{configuration.type}</td>
                             <td>{configuration.row.storageTitle} [{configuration.row.storagePid}]</td>
                             <td>{configuration.schedule}</td>
