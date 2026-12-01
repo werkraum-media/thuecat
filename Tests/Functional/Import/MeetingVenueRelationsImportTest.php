@@ -69,8 +69,6 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function storedEventIsAddedToHostedEvents(): void
     {
-        $this->markTestSkipped('A place relates the events it names from 7.5 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/EventNamedByMeetingVenue.csv');
         $this->expectFetchForUrl(self::WIELANDGUT, 'thuecat.org/resources/meeting-venue-naming-event.json');
@@ -117,8 +115,6 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function earlierMatchOfTheEventImportIsKept(): void
     {
-        $this->markTestSkipped('A place relates the events it names from 7.5 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/MeetingVenueHostingEarlierMatch.csv');
         $this->expectFetchForUrl(self::WIELANDGUT, 'thuecat.org/resources/meeting-venue-naming-event.json');

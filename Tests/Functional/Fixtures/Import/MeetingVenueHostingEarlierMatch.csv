@@ -1,7 +1,7 @@
-"tx_thuecat_tourist_attraction"
-,"uid","pid","sys_language_uid","l18n_parent","remote_id","title","type","venue_type","hosts_events"
-,1,10,0,0,"https://thuecat.org/resources/117034427781-ndta","Wielandgut Oßmannstedt","meeting_venue","meeting_congress",1
-"tx_thuecat_tourist_attraction_hosts_events_mm"
+"tx_thuecat_place"
+,"uid","pid","sys_language_uid","l10n_parent","remote_id","title","hosts_events"
+,1,10,0,0,"https://thuecat.org/resources/117034427781-ndta","Wielandgut Oßmannstedt",1
+"tx_thuecat_place_hosts_events_mm"
 ,"uid_local","uid_foreign","sorting"
 ,1,900,1
 "tx_events_domain_model_event"

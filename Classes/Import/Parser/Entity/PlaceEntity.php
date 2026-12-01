@@ -57,6 +57,7 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
         'thuecat:managedObjects' => 'managedObjects',
         'schema:department' => 'department',
         'schema:geoTouches' => 'geoTouches',
+        'schema:event' => self::HOSTED_EVENTS_BUCKET,
     ];
 
     protected const URLS = [
