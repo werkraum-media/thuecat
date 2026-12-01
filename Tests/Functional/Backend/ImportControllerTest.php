@@ -377,6 +377,8 @@ final class ImportControllerTest extends AbstractBackendTestCase
         yield 'first skipped reference' => ['https://thuecat.org/resources/ref-1 Warning: Reference skipped: HTTP 404'];
         yield 'second skipped reference' => ['https://thuecat.org/resources/ref-2 Warning: Reference skipped: HTTP 410'];
         yield 'event–place match' => ['https://thuecat.org/resources/event-1: Related to place 3'];
+        yield 'unmapped property label' => ['Unmapped Property [1]'];
+        yield 'unmapped property' => ['https://thuecat.org/resources/place-1: Property test:newThing is not imported: its value is a blank node.'];
     }
 
     #[DataProvider('logLines')]

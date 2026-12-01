@@ -202,4 +202,23 @@ final class PlaceImportTest extends AbstractImportTestCase
 
         $this->assertRelates('tx_thuecat_place', self::RESOURCES . 'place-managed-by-place', 'managed_by_place', 'tx_thuecat_place', self::RESOURCES . 'relation-managing-place');
     }
+
+    #[Test]
+    public function logsAnUnknownPropertyOnceAndDropsTheKnownSkipsSilently(): void
+    {
+        $this->expectFetch('place-with-unmapped-properties.json');
+
+        $this->importJob(13);
+
+        $entries = $this->getLogEntriesOfType('unmappedProperty');
+        $this->assertCount(1, $entries);
+        $this->assertSame('warning', $entries[0]['severity']);
+        $this->assertSame(self::RESOURCES . 'place-with-unmapped-properties', $entries[0]['remote_id']);
+        $this->assertSame('tx_thuecat_place', $entries[0]['table_name']);
+        $this->assertSame(['property' => 'test:newThing', 'shape' => 'blank node'], $this->logEntryContext('unmappedProperty'));
+        $this->assertSame(1, $this->countRowsMatching('tx_thuecat_import_log_entry', ['severity' => 'warning']));
+        $this->assertNotContains('error', $this->logSeverities());
+        $this->assertSame(0, $this->countRows('tx_thuecat_vocabulary_term'));
+        $this->assertSame(0, $this->countRows('tx_thuecat_place_fact'));
+    }
 }

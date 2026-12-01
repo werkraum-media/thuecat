@@ -301,6 +301,7 @@ class Importer
         $this->importLogger->recordUnresolvableEventDates($parserContext->unresolvableEventDates);
         $this->importLogger->recordEventsWithoutDates($parserContext->eventsWithoutDates);
         $this->importLogger->recordUnmatchedValues($parserContext->unmatchedValues);
+        $this->importLogger->recordUnmappedProperties($parserContext->unmappedProperties);
 
         return new RootOutcome($loggerPayload, $substNEWwithIDs);
     }

@@ -156,6 +156,10 @@ return (static function (string $extensionKey, string $tableName): array {
                             'label' => $languagePath . '.type.valueUnmatched',
                             'value' => 'valueUnmatched',
                         ],
+                        [
+                            'label' => $languagePath . '.type.unmappedProperty',
+                            'value' => 'unmappedProperty',
+                        ],
                     ],
                 ],
             ],
@@ -346,6 +350,9 @@ return (static function (string $extensionKey, string $tableName): array {
                 'showitem' => '--palette--;;always, kind, table_name, record_uid, message, context',
             ],
             'valueUnmatched' => [
+                'showitem' => '--palette--;;always, table_name, message, context',
+            ],
+            'unmappedProperty' => [
                 'showitem' => '--palette--;;always, table_name, message, context',
             ],
         ],

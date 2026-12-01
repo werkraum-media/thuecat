@@ -49,6 +49,13 @@ class ParserContext
      */
     public array $unmatchedValues = [];
 
+    /**
+     * Keyed by property, so a property reported by several places of the root is logged once.
+     *
+     * @var array<string, array{table: string, remoteId: string, property: string, shape: string}>
+     */
+    public array $unmappedProperties = [];
+
     public function __construct(
         public readonly int $importConfigurationUid,
     ) {

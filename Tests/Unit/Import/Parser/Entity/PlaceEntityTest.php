@@ -21,12 +21,12 @@ declare(strict_types=1);
 namespace WerkraumMedia\ThueCat\Tests\Unit\Import\Parser\Entity;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Test;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\AddressEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\ChargingPointEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\OpeningHourSpecificationEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceFactEntity;
 use WerkraumMedia\ThueCat\Import\Parser\ParserContext;
 
 final class PlaceEntityTest extends AbstractImportTestCase
@@ -549,9 +549,121 @@ final class PlaceEntityTest extends AbstractImportTestCase
     }
 
     #[Test]
-    #[DoesNotPerformAssertions]
     public function additionalPropertyOfAnotherPlaceIsReportedAsUnmapped(): void
     {
-        $this->markTestSkipped('The unmappedProperty log entry arrives with 9.2; 9.3 writes this assertion and un-skips it.');
+        $node = self::CHARGING_STATION;
+        $node['@type'] = ['schema:Place', 'schema:ParkingFacility', 'ttgds:OtherInfraStructure'];
+        $parserContext = new ParserContext(0);
+
+        $this->parsedRow(new PlaceEntity(), $node, $parserContext);
+
+        $this->assertSame(['schema:additionalProperty' => [
+            'table' => 'tx_thuecat_place',
+            'remoteId' => 'test:place-station',
+            'property' => 'schema:additionalProperty',
+            'shape' => 'blank node',
+        ]], $parserContext->unmappedProperties);
+    }
+
+    #[Test]
+    public function additionalPropertyOfAChargingStationIsNotReported(): void
+    {
+        $parserContext = new ParserContext(0);
+
+        $this->parsedRow(new PlaceEntity(), self::CHARGING_STATION, $parserContext);
+
+        $this->assertSame([], $parserContext->unmappedProperties);
+    }
+
+    /**
+     * @return iterable<string, array{string, mixed}>
+     */
+    public static function knownSkips(): iterable
+    {
+        yield 'accessibility specification' => ['thuecat:accessibilitySpecification', ['@id' => 'test:accessibility']];
+        yield 'webcam' => ['thuecat:webcam', ['@id' => 'test:webcam']];
+        yield 'available language' => ['schema:availableLanguage', [
+            ['@type' => 'thuecat:Language', '@value' => 'thuecat:German'],
+            ['@type' => 'thuecat:Language', '@value' => 'thuecat:English'],
+        ]];
+        yield 'channel' => ['tourism:channel', [['@id' => 'test:channel-1'], ['@id' => 'test:channel-2']]];
+    }
+
+    #[DataProvider('knownSkips')]
+    #[Test]
+    public function knownSkipIsNeitherFetchedNorStoredNorReported(string $property, mixed $value): void
+    {
+        $bare = new PlaceEntity();
+        $bareRow = $this->parsedRow($bare, self::POINT_OF_INTEREST);
+        $entity = new PlaceEntity();
+        $parserContext = new ParserContext(0);
+
+        $row = $this->parsedRow($entity, [...self::POINT_OF_INTEREST, $property => $value], $parserContext);
+
+        $this->assertSame($bareRow, $row);
+        $this->assertSame($bare->getTransients(), $entity->getTransients());
+        $this->assertSame([], $entity->getTerms());
+        $this->assertSame([], $this->childRowsOf($entity, PlaceFactEntity::TABLE));
+        $this->assertSame([], $parserContext->unmappedProperties);
+    }
+
+    /**
+     * @return iterable<string, array{mixed, string}>
+     */
+    public static function unmappedValues(): iterable
+    {
+        $blankNode = ['schema:name' => ['@language' => 'de', '@value' => 'Etwas Neues']];
+        yield 'blank node, repeated' => [[$blankNode, $blankNode, $blankNode], 'blank node'];
+        yield 'reference, repeated' => [[['@id' => 'test:target-1'], ['@id' => 'test:target-2']], 'reference'];
+        yield 'reference before a blank node' => [[['@id' => 'test:target'], $blankNode], 'reference'];
+        yield 'enum value before a blank node' => [[['@type' => 'test:Enumeration', '@value' => 'test:EnumValue'], $blankNode], 'blank node'];
+    }
+
+    #[DataProvider('unmappedValues')]
+    #[Test]
+    public function unknownPropertyIsReportedOnceWithTheShapeOfItsValueAndNotStored(mixed $value, string $shape): void
+    {
+        $entity = new PlaceEntity();
+        $parserContext = new ParserContext(0);
+
+        $row = $this->parsedRow($entity, [...self::POINT_OF_INTEREST, 'test:newThing' => $value], $parserContext);
+
+        $this->assertSame(['test:newThing' => [
+            'table' => 'tx_thuecat_place',
+            'remoteId' => 'test:place',
+            'property' => 'test:newThing',
+            'shape' => $shape,
+        ]], $parserContext->unmappedProperties);
+        $this->assertSame($this->parsedRow(new PlaceEntity(), self::POINT_OF_INTEREST), $row);
+        $this->assertSame([], $this->childRowsOf($entity, PlaceFactEntity::TABLE));
+    }
+
+    #[Test]
+    public function unknownPropertyOfSeveralPlacesOfOneRootIsReportedOnce(): void
+    {
+        $parserContext = new ParserContext(0);
+        $value = ['@id' => 'test:target'];
+
+        $this->parsedRow(new PlaceEntity(), [...self::POINT_OF_INTEREST, 'test:newThing' => $value], $parserContext);
+        $this->parsedRow(new PlaceEntity(), [...self::LODGING, '@id' => 'test:other-place', 'test:newThing' => $value], $parserContext);
+
+        $this->assertSame(['test:newThing'], array_keys($parserContext->unmappedProperties));
+        $this->assertSame('test:place', $parserContext->unmappedProperties['test:newThing']['remoteId']);
+    }
+
+    #[Test]
+    public function enumValuesAndLiteralsAreNeverUnmapped(): void
+    {
+        $parserContext = new ParserContext(0);
+
+        $this->parsedRow(new PlaceEntity(), [
+            ...self::POINT_OF_INTEREST,
+            'test:enumProperty' => ['@type' => 'test:Enumeration', '@value' => 'test:EnumValue'],
+            'test:text' => ['@language' => 'de', '@value' => 'Ein Text'],
+            'test:typedLiteral' => ['@type' => 'schema:Integer', '@value' => '3'],
+            'test:quantity' => $this->quantity('3', 'test:Unit'),
+        ], $parserContext);
+
+        $this->assertSame([], $parserContext->unmappedProperties);
     }
 }

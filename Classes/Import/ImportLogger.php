@@ -663,6 +663,29 @@ class ImportLogger
     }
 
     /**
+     * Warning, not error: the place imported; what upstream added is not yet stored anywhere.
+     *
+     * @param array<string, array{table: string, remoteId: string, property: string, shape: string}> $properties
+     */
+    public function recordUnmappedProperties(array $properties): void
+    {
+        foreach ($properties as $property) {
+            $this->stage([
+                'type' => 'unmappedProperty',
+                'severity' => self::SEVERITY_WARNING,
+                'remote_id' => $property['remoteId'],
+                'table_name' => $property['table'],
+                'message' => sprintf(
+                    'Property %s is not imported: its value is a %s.',
+                    $property['property'],
+                    $property['shape']
+                ),
+                'context' => json_encode(['property' => $property['property'], 'shape' => $property['shape']]) ?: '{}',
+            ]);
+        }
+    }
+
+    /**
      * Warning, not error: every event the run fetched may already live in
      * another folder of the site, which is a configuration question, not a
      * failed import.

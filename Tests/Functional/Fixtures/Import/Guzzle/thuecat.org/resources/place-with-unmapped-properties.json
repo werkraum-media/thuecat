@@ -1,0 +1,57 @@
+{
+    "@context": {
+        "schema": "http://schema.org/",
+        "thuecat": "https://thuecat.org/ontology/thuecat/1.0/",
+        "tourism": "https://thuecat.org/ontology/tourism/1.0/",
+        "ttgds": "https://thuecat.org/ontology/ttgds/1.0/"
+    },
+    "@graph": [
+        {
+            "@id": "https://thuecat.org/resources/place-with-unmapped-properties",
+            "@type": [
+                "schema:Place",
+                "schema:Thing",
+                "schema:CivicStructure",
+                "schema:Playground",
+                "ttgds:OtherInfraStructure"
+            ],
+            "schema:name": [
+                {
+                    "@language": "de",
+                    "@value": "Spielplatz"
+                }
+            ],
+            "thuecat:accessibilitySpecification": {
+                "@id": "https://thuecat.org/resources/test-accessibility"
+            },
+            "thuecat:webcam": {
+                "@id": "https://thuecat.org/resources/test-webcam"
+            },
+            "schema:availableLanguage": [
+                {
+                    "@type": "thuecat:Language",
+                    "@value": "thuecat:German"
+                }
+            ],
+            "tourism:channel": [
+                {
+                    "@id": "https://thuecat.org/resources/test-channel"
+                }
+            ],
+            "test:newThing": [
+                {
+                    "schema:name": {
+                        "@language": "de",
+                        "@value": "Etwas Neues"
+                    }
+                },
+                {
+                    "schema:name": {
+                        "@language": "de",
+                        "@value": "Noch etwas Neues"
+                    }
+                }
+            ]
+        }
+    ]
+}

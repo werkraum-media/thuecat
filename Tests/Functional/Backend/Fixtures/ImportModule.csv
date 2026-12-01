@@ -34,3 +34,4 @@
 ,1,0,5,"referenceSkipped","warning","https://thuecat.org/resources/ref-1","Reference skipped: HTTP 404","","",0
 ,2,0,5,"referenceSkipped","warning","https://thuecat.org/resources/ref-2","Reference skipped: HTTP 410","","",0
 ,3,0,5,"eventPlaceMatch","info","https://thuecat.org/resources/event-1","Related to place 3","resolvedByReference","tx_thuecat_place",3
+,4,0,5,"unmappedProperty","warning","https://thuecat.org/resources/place-1","Property test:newThing is not imported: its value is a blank node.","","tx_thuecat_place",0

@@ -233,6 +233,25 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
         'dcterms:title' => 'mirrors schema:name',
         'dcterms:description' => 'mirrors schema:description',
         'dcterms:identifier' => 'mirrors schema:identifier',
+        'tourism:channel' => 'publication channel of the ThueCat system',
+        'schema:availableLanguage' => 'languages of the ThueCat record, not of the place',
+        'thuecat:accessibilitySpecification' => 'accessibility specifications are not imported',
+        'thuecat:winterActivityCondition' => 'live condition',
+        'thuecat:operatingCondition' => 'live condition',
+        'thuecat:webcam' => 'live condition',
+        'schema:subjectOf' => 'reference not followed',
+        'schema:availableService' => 'reference not followed',
+        'schema:audience' => 'reference not followed',
+        'schema:logo' => 'reference not followed',
+        'thuecat:containedInSkiResort' => 'ski resorts are no relation target',
+    ];
+
+    // Read outside the column, child and reference maps.
+    protected const OTHER_MAPPED_PROPERTIES = [
+        'schema:geo',
+        'schema:photo',
+        'schema:image',
+        'schema:keywords',
     ];
 
     // Read by a column or a child, so their literals are no facts.
@@ -365,6 +384,7 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
         $this->remote_id = $this->getRemoteId($node);
         $types = array_values(array_filter((array)($node['@type'] ?? []), is_string(...)));
         $this->facets = PlaceFacet::maskForTypes($types);
+        $this->reportUnmappedProperties($node, $types, $parserContext);
         $this->extractGeo($node['schema:geo'] ?? null, $language);
         $this->recordMediaTransient($node['schema:photo'] ?? null, $node['schema:image'] ?? null, null);
 
@@ -491,6 +511,54 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
     }
 
     /**
+     * Enum values and literals become terms and facts, so only nodes and references can be unmapped.
+     *
+     * @param array<string, mixed> $node
+     * @param list<string> $types
+     */
+    protected function reportUnmappedProperties(array $node, array $types, ParserContext $parserContext): void
+    {
+        $mapped = [
+            ...self::COLUMN_PROPERTIES,
+            ...array_keys(self::CHILD_CLASSES),
+            ...array_keys(self::KNOWN_SKIPPED),
+            ...array_keys(self::REFERENCES),
+            ...self::NAME_FACT_BUCKETS,
+            ...self::TERM_REFERENCE_PROPERTIES,
+            ...self::OTHER_MAPPED_PROPERTIES,
+            ...self::URLS,
+            ...self::BOOLEANS,
+            ...self::CAPACITIES,
+            ...self::TIMES,
+            ...self::DISTANCES,
+        ];
+        if (array_intersect(self::CHARGING_STATION_TYPES, $types) === []) {
+            $mapped = array_diff($mapped, ['schema:additionalProperty']);
+        }
+
+        foreach ($node as $property => $values) {
+            if (in_array($property, $mapped, true) || isset($parserContext->unmappedProperties[$property])) {
+                continue;
+            }
+
+            foreach ($this->nodesOf($values) as $value) {
+                $literal = $value['schema:value'] ?? $value;
+                if (is_array($literal) && is_string($literal['@value'] ?? null)) {
+                    continue;
+                }
+
+                $parserContext->unmappedProperties[$property] = [
+                    'table' => self::TABLE,
+                    'remoteId' => $this->remote_id,
+                    'property' => $property,
+                    'shape' => array_keys($value) === ['@id'] ? 'reference' : 'blank node',
+                ];
+                break;
+            }
+        }
+    }
+
+    /**
      * Any property may carry enum values, known or not, so none is named: a typed literal whose value is a CURIE is
      * an enum value wherever it appears.
      *
@@ -499,6 +567,10 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
     protected function recordTerms(array $node): void
     {
         foreach ($node as $property => $values) {
+            if (isset(self::KNOWN_SKIPPED[$property])) {
+                continue;
+            }
+
             foreach ($this->nodesOf($values) as $value) {
                 $reference = $value['@id'] ?? null;
                 if (in_array($property, self::TERM_REFERENCE_PROPERTIES, true) && is_string($reference)) {

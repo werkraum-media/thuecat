@@ -17,6 +17,7 @@ $roots = [
     10 => 'place-former-venue',
     11 => 'place-in-destinations',
     12 => 'place-managed-by-place',
+    13 => 'place-with-unmapped-properties',
 ];
 
 $configurations = [];

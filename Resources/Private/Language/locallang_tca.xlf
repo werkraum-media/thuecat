@@ -1662,6 +1662,9 @@
             <trans-unit id="tx_thuecat_import_log_entry.type.valueUnmatched" xml:space="preserve">
                 <source>Value Unmatched</source>
             </trans-unit>
+            <trans-unit id="tx_thuecat_import_log_entry.type.unmappedProperty" xml:space="preserve">
+                <source>Unmapped Property</source>
+            </trans-unit>
             <trans-unit id="tx_thuecat_import_log_entry.kind" xml:space="preserve">
                 <source>Field</source>
             </trans-unit>
