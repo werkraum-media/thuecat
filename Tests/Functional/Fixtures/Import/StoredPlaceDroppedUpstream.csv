@@ -1,0 +1,30 @@
+"tx_thuecat_place"
+,"uid","pid","sys_language_uid","l10n_parent","remote_id","title","url","smoking_allowed","seats_inside","distance_airport","terms","address_inline","parking_inline","parking_spaces_inline","facts_inline","media_files"
+,1,10,0,0,"https://thuecat.org/resources/place-playground","Alter Spielplatz","https://example.com/test-stored","true",40,5000,2,1,1,1,1,1
+"tx_thuecat_vocabulary_term"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","property","title"
+,1,10,0,0,"test:StoredTermOne","schema:paymentAccepted","Erster Begriff"
+,2,10,0,0,"test:StoredTermTwo","schema:paymentAccepted","Zweiter Begriff"
+"tx_thuecat_place_term_mm"
+,"uid_local","uid_foreign","sorting"
+,1,1,1
+,1,2,2
+"tx_thuecat_address"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","parentid","parenttable","street"
+,1,10,0,0,"https://thuecat.org/resources/place-playground::addr::0",1,"tx_thuecat_place","Alter Weg 1"
+"tx_thuecat_parking"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","parentid","parenttable","title","parking_spaces_inline"
+,1,10,0,0,"https://thuecat.org/resources/place-playground::parking::0",1,"tx_thuecat_place","Alter Parkplatz",1
+"tx_thuecat_parking_space"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","parentid","parenttable","spaces"
+,1,10,0,0,"https://thuecat.org/resources/place-playground::parking::0::space::0",1,"tx_thuecat_parking",3
+,2,10,0,0,"https://thuecat.org/resources/place-playground::space::0",1,"tx_thuecat_place",30
+"tx_thuecat_place_fact"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","parentid","parenttable","property","value"
+,1,10,0,0,"https://thuecat.org/resources/place-playground::fact::0",1,"tx_thuecat_place","thuecat:startOfConstruction","1900"
+"sys_file"
+,"uid","storage","type","extension","mime_type","name","identifier"
+,1,1,2,"jpg","image/jpeg","stored.jpg","/thuecat/stored.jpg"
+"sys_file_reference"
+,"uid","pid","uid_local","uid_foreign","tablenames","fieldname"
+,1,10,1,1,"tx_thuecat_place","media_files"

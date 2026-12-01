@@ -277,18 +277,6 @@ parameters:
 			path: Classes/Typo3/Hook/AddTitleForStaticUrlsDataHandlerHook.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: Tests/Functional/Import/MeetingRoomRelationsImportTest.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 3
-			path: Tests/Functional/Import/MeetingVenueRelationsImportTest.php
-
-		-
 			message: '#^Cannot access offset ''SYS'' on mixed\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
 			count: 2

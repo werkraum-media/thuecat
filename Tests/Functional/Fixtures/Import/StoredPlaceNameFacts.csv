@@ -1,0 +1,7 @@
+"tx_thuecat_place"
+,"uid","pid","sys_language_uid","l10n_parent","remote_id","title","facts_inline"
+,1,10,0,0,"https://thuecat.org/resources/place-naming-a-gone-person-twice","Pavillon am Park",2
+"tx_thuecat_place_fact"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","parentid","parenttable","property","value"
+,1,10,0,0,"https://thuecat.org/resources/place-naming-a-gone-person-twice::fact::thuecat:whoWasHere::0",1,"tx_thuecat_place","thuecat:whoWasHere","Gast"
+,2,10,0,0,"https://thuecat.org/resources/place-naming-a-gone-person-twice::fact::thuecat:architect::0",1,"tx_thuecat_place","thuecat:architect","Baumeister"

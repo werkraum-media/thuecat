@@ -579,7 +579,13 @@ class Resolver
                     $titles = $term['reference']
                         ? $this->referencedTermTitles($context, $table, $ownerRemoteId, $term['property'], $term['value'])
                         : $this->vocabularyTermTitles($context, $labels, $term['value']);
+                    // A resource that cannot be fetched says nothing about the place no longer naming it.
                     if ($titles === null) {
+                        $stored = $this->findUidByColumn(self::TERM_TABLE, 'remote_id', $term['value'], [$context->storagePid], ['property' => $term['property']]);
+                        if ($stored > 0) {
+                            $payload->setRelationField($table, $ownerKey, $term['field'] ?? self::TERM_FIELD, $stored);
+                        }
+
                         continue;
                     }
 
@@ -2170,12 +2176,14 @@ class Resolver
         foreach ($references as $position => $reference) {
             $payload->removeTransient(PlaceEntity::TABLE, $ownerRemoteId, $bucket, $reference);
 
+            $remoteId = $ownerRemoteId . PlaceFactEntity::SEPARATOR . $property . '::' . $position;
             $node = $this->fetchNamedReference($context, PlaceEntity::TABLE, $ownerRemoteId, $property, $reference);
+            // The stored name stays: a person that cannot be fetched is not one upstream dropped.
             if ($node === null) {
+                $payload->claimChild(PlaceEntity::TABLE, $ownerRemoteId, $remoteId);
                 continue;
             }
 
-            $remoteId = $ownerRemoteId . PlaceFactEntity::SEPARATOR . $property . '::' . $position;
             $payload->addRow(PlaceFactEntity::TABLE, $remoteId, [
                 'remote_id' => $remoteId,
                 'property' => $property,

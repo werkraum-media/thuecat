@@ -170,7 +170,7 @@ final readonly class RootReconciliation
     /**
      * A relation list the root wrote nothing into is one upstream emptied: a list is written whenever one member
      * resolved or a failure carried the stored ones over. The list keeps only what the import did not create. Without
-     * an anchor nothing is written into the list, so what upstream supplies is unknown and the list stays.
+     * an anchor nothing is written into a category list, so what upstream supplies is unknown and the list stays.
      *
      * @param class-string<EntityInterface> $entity
      * @param list<string> $supplied
@@ -180,29 +180,68 @@ final readonly class RootReconciliation
     private function editorOnlyRelations(?Site $site, string $table, string $remoteId, int $uid, string $entity, array $supplied): array
     {
         $lists = [];
+        $schema = $this->tcaSchemaFactory->get($table);
         foreach (array_keys($entity::RECONCILED_FIELDS, FieldMechanism::RelationReplace, true) as $field) {
             if (in_array($field, $supplied, true)) {
                 continue;
             }
 
-            $kind = $field === $entity::KEYWORD_FIELD ? AnchorKind::Keyword : AnchorKind::Category;
-            if (!$site instanceof Site || !$this->categoryAnchorResolver->resolvePair($site, $table, $kind)->isSet()) {
-                continue;
+            $tcaField = $schema->getField($field);
+            if ($tcaField->isType(TableColumnType::CATEGORY)) {
+                $kind = $field === $entity::KEYWORD_FIELD ? AnchorKind::Keyword : AnchorKind::Category;
+                if (!$site instanceof Site || !$this->categoryAnchorResolver->resolvePair($site, $table, $kind)->isSet()) {
+                    continue;
+                }
+
+                $imported = $this->sysCategoryRepository->findRelatedRemoteIds($table, $uid, $field);
+                $kept = fn (): array => $this->sysCategoryRepository->findRelatedUidsWithoutRemoteId($table, $uid, $field);
+            } else {
+                /** @var array{foreign_table: string, MM: string} $configuration */
+                $configuration = $tcaField->getConfiguration();
+                $related = $this->mmRelatedRemoteIds($configuration, $uid);
+                $imported = array_values(array_filter($related, static fn (string $relatedRemoteId): bool => $relatedRemoteId !== ''));
+                $kept = static fn (): array => array_keys($related, '', true);
             }
 
-            $imported = $this->sysCategoryRepository->findRelatedRemoteIds($table, $uid, $field);
             if ($imported === []) {
                 continue;
             }
 
-            foreach ($imported as $categoryRemoteId) {
-                $this->importLogger->recordRemovedUpstream($table, $remoteId, $field, $categoryRemoteId);
+            foreach ($imported as $relatedRemoteId) {
+                $this->importLogger->recordRemovedUpstream($table, $remoteId, $field, $relatedRemoteId);
             }
 
-            $lists[$field] = implode(',', $this->sysCategoryRepository->findRelatedUidsWithoutRemoteId($table, $uid, $field));
+            $lists[$field] = implode(',', $kept());
         }
 
         return $lists;
+    }
+
+    /**
+     * The records one MM field of an owner relates, in stored order, as uid => remote_id.
+     *
+     * @param array{foreign_table: string, MM: string} $configuration
+     *
+     * @return array<int, string>
+     */
+    private function mmRelatedRemoteIds(array $configuration, int $ownerUid): array
+    {
+        $queryBuilder = $this->connectionPool->getQueryBuilderForTable($configuration['foreign_table']);
+        $queryBuilder->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        $queryBuilder->select('r.uid', 'r.remote_id')
+            ->from($configuration['MM'], 'mm')
+            ->join('mm', $configuration['foreign_table'], 'r', $queryBuilder->expr()->eq('r.uid', $queryBuilder->quoteIdentifier('mm.uid_foreign')))
+            ->where($queryBuilder->expr()->eq('mm.uid_local', $queryBuilder->createNamedParameter($ownerUid, Connection::PARAM_INT)))
+            ->orderBy('mm.sorting')
+        ;
+
+        $related = [];
+        foreach ($queryBuilder->executeQuery()->fetchAllAssociative() as $row) {
+            /** @var array{uid: int|string, remote_id: string|null} $row */
+            $related[(int)$row['uid']] = (string)$row['remote_id'];
+        }
+
+        return $related;
     }
 
     /**

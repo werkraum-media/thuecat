@@ -140,8 +140,6 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function droppedOperatorIsUnrelated(): void
     {
-        $this->markTestSkipped('A place reconciles its emptied relations from 8.2 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/MeetingVenueWithOperatorAndTrails.csv');
         $this->expectFetch('117034427781-ndta.json');
@@ -167,8 +165,6 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function allDroppedTrailsAreUnrelated(): void
     {
-        $this->markTestSkipped('A place reconciles its emptied relations from 8.2 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/MeetingVenueWithOperatorAndTrails.csv');
         $this->expectFetch('117034427781-ndta.json');
@@ -181,8 +177,6 @@ final class MeetingVenueRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function droppedManagedObjectIsUnrelated(): void
     {
-        $this->markTestSkipped('A place reconciles its emptied relations from 8.2 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueRelations.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/MeetingVenueWithManagedObject.csv');
         $this->expectFetchForUrl(self::CULTURAL_ESTATE, 'thuecat.org/resources/meeting-venue-without-managed-objects.json');

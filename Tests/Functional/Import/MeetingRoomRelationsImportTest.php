@@ -185,8 +185,6 @@ final class MeetingRoomRelationsImportTest extends AbstractImportTestCase
     #[Test]
     public function allDroppedRoomsAreUnrelated(): void
     {
-        $this->markTestSkipped('A place reconciles its emptied relations from 8.2 on.');
-
         $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingRooms.php');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/ExistingMeetingVenueWithRooms.csv');
         $this->expectFetchForUrl(self::RESOURCES . '669150457039-gamn', 'thuecat.org/resources/meeting-venue-without-rooms.json');

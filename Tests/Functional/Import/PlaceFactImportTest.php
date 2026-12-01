@@ -144,6 +144,8 @@ final class PlaceFactImportTest extends AbstractImportTestCase
 
         $messages = array_column($this->getSkippedReferenceLogEntries(), 'message');
         $this->assertCount(2, $messages);
+        $this->assertIsString($messages[0]);
+        $this->assertIsString($messages[1]);
         $this->assertStringContainsString('"thuecat:whoWasHere"', $messages[0]);
         $this->assertStringContainsString('"thuecat:architect"', $messages[1]);
         $this->assertSame(0, $this->countRows(self::FACT_TABLE));

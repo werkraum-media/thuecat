@@ -30,6 +30,7 @@ use WerkraumMedia\ThueCat\Import\Parser\Entity\AbstractEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\Events\EventEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\MeetingRoomEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\OrganisationEntity;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\PlaceEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\TownEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\TrailEntity;
 use WerkraumMedia\ThueCat\Import\Reconciliation\FieldMechanism;
@@ -51,6 +52,7 @@ final class ReconciledFieldsTest extends TestCase
         yield 'organisation' => [OrganisationEntity::class];
         yield 'event' => [EventEntity::class];
         yield 'meeting room' => [MeetingRoomEntity::class];
+        yield 'place' => [PlaceEntity::class];
     }
 
     /**

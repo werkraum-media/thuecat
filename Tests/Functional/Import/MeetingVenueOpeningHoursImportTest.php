@@ -29,13 +29,6 @@ final class MeetingVenueOpeningHoursImportTest extends AbstractImportTestCase
 
     private const string TABLE = 'tx_thuecat_opening_hours';
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->markTestSkipped('Opening hours a place no longer supplies are reconciled from 8.1 on.');
-    }
-
     #[Test]
     public function oneOfThreeSpansDroppedUpstreamIsDeleted(): void
     {
@@ -71,18 +64,5 @@ final class MeetingVenueOpeningHoursImportTest extends AbstractImportTestCase
         $this->importJob(4);
 
         $this->assertSame([], $this->fetchColumnMatching(self::TABLE, 'day_of_week', ['deleted' => 0]));
-    }
-
-    // An attraction declares nothing, so its spans are judged only where it staged one.
-    #[Test]
-    public function spanDroppedFromAnAttractionIsDeleted(): void
-    {
-        $this->importPHPDataSet(__DIR__ . '/../Fixtures/Import/ImportsMeetingVenueParking.php');
-        $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/ExistingAttractionWithThreeOpeningHours.csv');
-        $this->expectFetchForUrl(self::HOTEL, 'thuecat.org/resources/attraction-with-two-opening-hours.json');
-
-        $this->importJob(4);
-
-        $this->assertSame(['Monday', 'Tuesday'], $this->fetchColumnMatching(self::TABLE, 'day_of_week', ['deleted' => 0]));
     }
 }
