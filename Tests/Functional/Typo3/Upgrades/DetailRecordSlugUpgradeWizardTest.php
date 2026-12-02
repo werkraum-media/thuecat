@@ -30,15 +30,12 @@ final class DetailRecordSlugUpgradeWizardTest extends AbstractBackendTestCase
     #[Test]
     public function fillsEmptySlugsPerRowAndLanguage(): void
     {
-        $this->markTestSkipped('Its records are places from 12.4 on, when the place becomes a detail record kind.');
-
-        // @phpstan-ignore deadCode.unreachable
         $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Upgrades/DetailRecordsWithoutSlugs.csv');
 
         $this->get(DetailRecordSlugUpgradeWizard::class)->executeUpdate();
 
-        $this->assertSame('gemeindebrunnen-weimar', $this->fetchRowByRemoteId('tx_thuecat_tourist_attraction', 'test:wizard-attraction')['slug']);
-        $translations = $this->fetchTranslationsByParentRemoteId('tx_thuecat_tourist_attraction', 'test:wizard-attraction');
+        $this->assertSame('gemeindebrunnen-weimar', $this->fetchRowByRemoteId('tx_thuecat_place', 'test:wizard-place')['slug']);
+        $translations = $this->fetchTranslationsByParentRemoteId('tx_thuecat_place', 'test:wizard-place');
         $this->assertArrayHasKey(1, $translations);
         $this->assertSame('community-fountain-weimar', $translations[1]['slug']);
         $this->assertSame('rennsteig', $this->fetchRowByRemoteId('tx_thuecat_trail', 'test:wizard-trail')['slug']);
@@ -47,36 +44,27 @@ final class DetailRecordSlugUpgradeWizardTest extends AbstractBackendTestCase
     #[Test]
     public function leavesExistingSlugsUntouched(): void
     {
-        $this->markTestSkipped('Its records are places from 12.4 on, when the place becomes a detail record kind.');
-
-        // @phpstan-ignore deadCode.unreachable
         $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Upgrades/DetailRecordsWithoutSlugs.csv');
 
         $this->get(DetailRecordSlugUpgradeWizard::class)->executeUpdate();
 
-        $this->assertSame('eigener-slug', $this->fetchRowByRemoteId('tx_thuecat_tourist_attraction', 'test:wizard-own-slug')['slug']);
+        $this->assertSame('eigener-slug', $this->fetchRowByRemoteId('tx_thuecat_place', 'test:wizard-own-slug')['slug']);
     }
 
     #[Test]
     public function replacesSlashesInTitlesWithTheFallbackCharacter(): void
     {
-        $this->markTestSkipped('Its records are places from 12.4 on, when the place becomes a detail record kind.');
-
-        // @phpstan-ignore deadCode.unreachable
         $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Upgrades/DetailRecordsWithoutSlugs.csv');
 
         $this->get(DetailRecordSlugUpgradeWizard::class)->executeUpdate();
 
-        $this->assertSame('wunderbar-gerber3', $this->fetchRowByRemoteId('tx_thuecat_tourist_attraction', 'test:wizard-slash-attraction')['slug']);
+        $this->assertSame('wunderbar-gerber3', $this->fetchRowByRemoteId('tx_thuecat_place', 'test:wizard-slash-place')['slug']);
         $this->assertSame('weimar-erfurt', $this->fetchRowByRemoteId('tx_thuecat_trail', 'test:wizard-slash-trail')['slug']);
     }
 
     #[Test]
     public function reportsUpdateNecessaryWhileAnEmptySlugRemains(): void
     {
-        $this->markTestSkipped('Its records are places from 12.4 on, when the place becomes a detail record kind.');
-
-        // @phpstan-ignore deadCode.unreachable
         $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Upgrades/DetailRecordsWithoutSlugs.csv');
 
         $this->assertTrue($this->get(DetailRecordSlugUpgradeWizard::class)->updateNecessary());
@@ -85,9 +73,6 @@ final class DetailRecordSlugUpgradeWizardTest extends AbstractBackendTestCase
     #[Test]
     public function reportsNothingToDoWhenNoEmptySlugRemains(): void
     {
-        $this->markTestSkipped('Its records are places from 12.4 on, when the place becomes a detail record kind.');
-
-        // @phpstan-ignore deadCode.unreachable
         $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Upgrades/DetailRecordsWithSlugs.csv');
 
         $this->assertFalse($this->get(DetailRecordSlugUpgradeWizard::class)->updateNecessary());
@@ -116,9 +101,6 @@ final class DetailRecordSlugUpgradeWizardTest extends AbstractBackendTestCase
     #[Test]
     public function staysOfferedAfterARunForSlugsEmptiedLater(): void
     {
-        $this->markTestSkipped('Its records are places from 12.4 on, when the place becomes a detail record kind.');
-
-        // @phpstan-ignore deadCode.unreachable
         $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Upgrades/DetailRecordsWithoutSlugs.csv');
         $upgradeWizards = $this->get(UpgradeWizardsService::class);
 

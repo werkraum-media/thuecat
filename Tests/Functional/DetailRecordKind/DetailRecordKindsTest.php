@@ -36,7 +36,7 @@ final class DetailRecordKindsTest extends AbstractFunctionalTestCase
     {
         $subject = $this->get(DetailRecordKinds::class);
 
-        $this->assertSame(['attraction', 'trail', 'example'], array_map(static fn ($kind): string => $kind->identifier, $subject->all()));
+        $this->assertSame(['place', 'trail', 'example'], array_map(static fn ($kind): string => $kind->identifier, $subject->all()));
         $this->assertSame('tx_thuecattestdetailkind_example', $subject->get('example')->table);
     }
 }

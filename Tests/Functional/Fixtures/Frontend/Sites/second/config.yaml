@@ -1,6 +1,6 @@
 base: 'http://second.localhost/'
 imports:
-  - { resource: 'EXT:thuecat/Configuration/Routes/TouristAttractionShow.yaml' }
+  - { resource: 'EXT:thuecat/Configuration/Routes/PlaceShow.yaml' }
 languages:
   -
     title: Deutsch

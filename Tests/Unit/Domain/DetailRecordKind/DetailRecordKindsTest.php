@@ -26,7 +26,7 @@ use RuntimeException;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use WerkraumMedia\ThueCat\Domain\DetailRecordKind\DetailRecordKind;
 use WerkraumMedia\ThueCat\Domain\DetailRecordKind\DetailRecordKinds;
-use WerkraumMedia\ThueCat\Domain\DetailRecordKind\TouristAttractionKind;
+use WerkraumMedia\ThueCat\Domain\DetailRecordKind\PlaceKind;
 use WerkraumMedia\ThueCat\Domain\DetailRecordKind\TrailKind;
 
 final class DetailRecordKindsTest extends TestCase
@@ -34,15 +34,15 @@ final class DetailRecordKindsTest extends TestCase
     #[Test]
     public function returnsBuiltInKinds(): void
     {
-        $subject = new DetailRecordKinds([new TouristAttractionKind(), new TrailKind()]);
+        $subject = new DetailRecordKinds([new PlaceKind(), new TrailKind()]);
 
         $this->assertEquals([
             new DetailRecordKind(
-                'attraction',
-                'tx_thuecat_tourist_attraction',
+                'place',
+                'tx_thuecat_place',
                 'ThueCat',
-                'TouristAttractionShow',
-                'attraction',
+                'PlaceShow',
+                'place',
                 'thuecat.pois.pid_show',
             ),
             new DetailRecordKind(
@@ -59,7 +59,7 @@ final class DetailRecordKindsTest extends TestCase
     #[Test]
     public function resolvesKindByIdentifier(): void
     {
-        $subject = new DetailRecordKinds([new TouristAttractionKind(), new TrailKind()]);
+        $subject = new DetailRecordKinds([new PlaceKind(), new TrailKind()]);
 
         $this->assertSame('tx_thuecat_trail', $subject->get('trail')->table);
     }
@@ -67,15 +67,15 @@ final class DetailRecordKindsTest extends TestCase
     #[Test]
     public function resolvesKindByTable(): void
     {
-        $subject = new DetailRecordKinds([new TouristAttractionKind(), new TrailKind()]);
+        $subject = new DetailRecordKinds([new PlaceKind(), new TrailKind()]);
 
-        $this->assertSame('attraction', $subject->forTable('tx_thuecat_tourist_attraction')?->identifier);
+        $this->assertSame('place', $subject->forTable('tx_thuecat_place')?->identifier);
     }
 
     #[Test]
     public function returnsNoKindForTableWithoutDetailPage(): void
     {
-        $subject = new DetailRecordKinds([new TouristAttractionKind(), new TrailKind()]);
+        $subject = new DetailRecordKinds([new PlaceKind(), new TrailKind()]);
 
         $this->assertNull($subject->forTable('tx_thuecat_town'));
     }
@@ -83,7 +83,7 @@ final class DetailRecordKindsTest extends TestCase
     #[Test]
     public function throwsForUnknownIdentifier(): void
     {
-        $subject = new DetailRecordKinds([new TouristAttractionKind(), new TrailKind()]);
+        $subject = new DetailRecordKinds([new PlaceKind(), new TrailKind()]);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionCode(1791786566);
@@ -94,16 +94,16 @@ final class DetailRecordKindsTest extends TestCase
     #[Test]
     public function resolvesShowPageFromSiteSettings(): void
     {
-        $subject = new DetailRecordKinds([new TouristAttractionKind(), new TrailKind()]);
+        $subject = new DetailRecordKinds([new PlaceKind(), new TrailKind()]);
         $site = new Site('example', 1, ['settings' => ['thuecat' => ['pois' => ['pid_show' => 71]]]]);
 
-        $this->assertSame(71, $subject->showPageUid($subject->get('attraction'), $site));
+        $this->assertSame(71, $subject->showPageUid($subject->get('place'), $site));
     }
 
     #[Test]
     public function resolvesShowPageToZeroWhenSiteNamesNone(): void
     {
-        $subject = new DetailRecordKinds([new TouristAttractionKind(), new TrailKind()]);
+        $subject = new DetailRecordKinds([new PlaceKind(), new TrailKind()]);
         $site = new Site('example', 1, ['settings' => ['thuecat' => ['pois' => ['pid_show' => 71]]]]);
 
         $this->assertSame(0, $subject->showPageUid($subject->get('trail'), $site));

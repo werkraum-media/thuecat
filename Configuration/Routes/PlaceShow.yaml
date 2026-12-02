@@ -1,0 +1,16 @@
+routeEnhancers:
+  ThueCatPlaceShow:
+    type: Extbase
+    limitToPages:
+      - 'page["tx_thuecat_page_role"] == "thuecat_placeshow"'
+    extension: ThueCat
+    plugin: PlaceShow
+    routes:
+      - routePath: '/{place}'
+        _controller: 'Place::show'
+    defaultController: 'Place::show'
+    aspects:
+      place:
+        type: PersistedAliasMapper
+        tableName: tx_thuecat_place
+        routeFieldName: slug

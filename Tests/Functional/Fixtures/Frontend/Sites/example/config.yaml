@@ -1,7 +1,7 @@
 base: /
 imports:
-  - { resource: 'EXT:thuecat/Configuration/Routes/TouristAttractionShow.yaml' }
-  - { resource: 'EXT:thuecat/Configuration/Routes/TouristAttractionList.yaml' }
+  - { resource: 'EXT:thuecat/Configuration/Routes/PlaceShow.yaml' }
+  - { resource: 'EXT:thuecat/Configuration/Routes/PlaceList.yaml' }
   - { resource: 'EXT:thuecat/Configuration/Routes/TrailShow.yaml' }
 languages:
   -

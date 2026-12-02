@@ -11,13 +11,13 @@ defined('TYPO3') || die();
     ExtensionManagementUtility::addTcaSelectItem(
         'pages',
         'tx_thuecat_page_role',
-        new SelectItem(type: 'select', label: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:pages.tx_thuecat_page_role.touristattractionlist', value: 'thuecat_touristattractionlist')
+        new SelectItem(type: 'select', label: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:pages.tx_thuecat_page_role.placelist', value: 'thuecat_placelist')
     );
 
     ExtensionManagementUtility::addTcaSelectItem(
         'pages',
         'tx_thuecat_page_role',
-        new SelectItem(type: 'select', label: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:pages.tx_thuecat_page_role.touristattractionshow', value: 'thuecat_touristattractionshow')
+        new SelectItem(type: 'select', label: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:pages.tx_thuecat_page_role.placeshow', value: 'thuecat_placeshow')
     );
 
     ExtensionManagementUtility::addTcaSelectItem(

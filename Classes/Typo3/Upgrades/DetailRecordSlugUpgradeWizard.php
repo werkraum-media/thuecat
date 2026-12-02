@@ -69,7 +69,7 @@ final readonly class DetailRecordSlugUpgradeWizard implements UpgradeWizardInter
 
     public function getDescription(): string
     {
-        return 'Generates the URL segment of every tourist attraction, trail, other detail record, town and category that has none yet, from its title. Existing URL segments are kept.';
+        return 'Generates the URL segment of every place, trail, other detail record, town and category that has none yet, from its title. Existing URL segments are kept.';
     }
 
     public function executeUpdate(): bool

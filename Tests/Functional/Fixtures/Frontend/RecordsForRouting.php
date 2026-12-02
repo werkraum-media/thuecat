@@ -12,7 +12,7 @@ $selectedListFlexform = (static fn (string $selectedRecords, string $showPage = 
                 <field index="settings.selectedRecords">
                     <value index="vDEF">' . $selectedRecords . '</value>
                 </field>
-                <field index="settings.page.pid.thuecat_attraction_show">
+                <field index="settings.page.pid.thuecat_place_show">
                     <value index="vDEF">' . $showPage . '</value>
                 </field>
             </language>
@@ -39,7 +39,7 @@ return [
             'doktype' => PageRepository::DOKTYPE_DEFAULT,
             'slug' => '/show',
             'sorting' => '256',
-            'tx_thuecat_page_role' => 'thuecat_touristattractionshow',
+            'tx_thuecat_page_role' => 'thuecat_placeshow',
         ],
         [
             'uid' => '110',
@@ -50,7 +50,7 @@ return [
             'sorting' => '256',
             'sys_language_uid' => '1',
             'l10n_parent' => '10',
-            'tx_thuecat_page_role' => 'thuecat_touristattractionshow',
+            'tx_thuecat_page_role' => 'thuecat_placeshow',
         ],
         [
             'uid' => '11',
@@ -84,7 +84,7 @@ return [
             'doktype' => PageRepository::DOKTYPE_DEFAULT,
             'slug' => '/list',
             'sorting' => '1024',
-            'tx_thuecat_page_role' => 'thuecat_touristattractionlist',
+            'tx_thuecat_page_role' => 'thuecat_placelist',
         ],
         [
             'uid' => '140',
@@ -95,7 +95,7 @@ return [
             'sorting' => '1024',
             'sys_language_uid' => '1',
             'l10n_parent' => '40',
-            'tx_thuecat_page_role' => 'thuecat_touristattractionlist',
+            'tx_thuecat_page_role' => 'thuecat_placelist',
         ],
         // Shows a page without role: links to it keep the query-string form.
         [
@@ -135,7 +135,7 @@ return [
         [
             'uid' => '10',
             'pid' => '10',
-            'CType' => 'werkraummedia_thuecatattractionshow',
+            'CType' => 'werkraummedia_thuecatplaceshow',
             'colPos' => '0',
             'sorting' => '256',
             'sys_language_uid' => '0',
@@ -143,7 +143,7 @@ return [
         [
             'uid' => '110',
             'pid' => '10',
-            'CType' => 'werkraummedia_thuecatattractionshow',
+            'CType' => 'werkraummedia_thuecatplaceshow',
             'colPos' => '0',
             'sorting' => '256',
             'sys_language_uid' => '1',
@@ -160,7 +160,7 @@ return [
         [
             'uid' => '40',
             'pid' => '40',
-            'CType' => 'werkraummedia_thuecatattractionlist',
+            'CType' => 'werkraummedia_thuecatplacelist',
             'colPos' => '0',
             'sorting' => '256',
             'sys_language_uid' => '0',
@@ -168,7 +168,7 @@ return [
         [
             'uid' => '140',
             'pid' => '40',
-            'CType' => 'werkraummedia_thuecatattractionlist',
+            'CType' => 'werkraummedia_thuecatplacelist',
             'colPos' => '0',
             'sorting' => '256',
             'sys_language_uid' => '1',
@@ -186,7 +186,7 @@ return [
         [
             'uid' => '51',
             'pid' => '51',
-            'CType' => 'werkraummedia_thuecatattractionlistselected',
+            'CType' => 'werkraummedia_thuecatplacelistselected',
             'colPos' => '0',
             'sorting' => '256',
             'sys_language_uid' => '0',
@@ -195,14 +195,14 @@ return [
         [
             'uid' => '50',
             'pid' => '50',
-            'CType' => 'werkraummedia_thuecatattractionshow',
+            'CType' => 'werkraummedia_thuecatplaceshow',
             'colPos' => '0',
             'sorting' => '256',
             'sys_language_uid' => '0',
         ],
     ],
     // Three default-language records at two per page: the list has two pages.
-    'tx_thuecat_tourist_attraction' => [
+    'tx_thuecat_place' => [
         [
             'uid' => '21',
             'pid' => '11',
@@ -211,7 +211,6 @@ return [
             'description' => '',
             'town' => '0',
             'url' => '',
-            'offers' => '',
             'sys_language_uid' => '0',
         ],
         [
@@ -222,9 +221,8 @@ return [
             'description' => '',
             'town' => '0',
             'url' => '',
-            'offers' => '',
             'sys_language_uid' => '1',
-            'l18n_parent' => '21',
+            'l10n_parent' => '21',
         ],
         [
             'uid' => '23',
@@ -234,7 +232,6 @@ return [
             'description' => '',
             'town' => '0',
             'url' => '',
-            'offers' => '',
             'sys_language_uid' => '0',
         ],
         [
@@ -245,7 +242,6 @@ return [
             'description' => '',
             'town' => '0',
             'url' => '',
-            'offers' => '',
             'sys_language_uid' => '0',
         ],
         // Stored in the second site: its slug is foreign to the first site.
@@ -257,7 +253,6 @@ return [
             'description' => '',
             'town' => '0',
             'url' => '',
-            'offers' => '',
             'sys_language_uid' => '0',
         ],
     ],

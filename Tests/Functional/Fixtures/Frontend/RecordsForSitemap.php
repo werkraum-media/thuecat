@@ -23,7 +23,7 @@ return [
             'doktype' => PageRepository::DOKTYPE_DEFAULT,
             'slug' => '/show',
             'sorting' => '256',
-            'tx_thuecat_page_role' => 'thuecat_touristattractionshow',
+            'tx_thuecat_page_role' => 'thuecat_placeshow',
         ],
         [
             'uid' => '110',
@@ -34,7 +34,7 @@ return [
             'sorting' => '256',
             'sys_language_uid' => '1',
             'l10n_parent' => '10',
-            'tx_thuecat_page_role' => 'thuecat_touristattractionshow',
+            'tx_thuecat_page_role' => 'thuecat_placeshow',
         ],
         [
             'uid' => '11',
@@ -82,7 +82,7 @@ return [
         [
             'uid' => '10',
             'pid' => '10',
-            'CType' => 'werkraummedia_thuecatattractionshow',
+            'CType' => 'werkraummedia_thuecatplaceshow',
             'colPos' => '0',
             'sorting' => '256',
             'sys_language_uid' => '0',
@@ -90,14 +90,14 @@ return [
         [
             'uid' => '110',
             'pid' => '10',
-            'CType' => 'werkraummedia_thuecatattractionshow',
+            'CType' => 'werkraummedia_thuecatplaceshow',
             'colPos' => '0',
             'sorting' => '256',
             'sys_language_uid' => '1',
             'l18n_parent' => '10',
         ],
     ],
-    'tx_thuecat_tourist_attraction' => [
+    'tx_thuecat_place' => [
         [
             'uid' => '21',
             'pid' => '11',
@@ -106,7 +106,6 @@ return [
             'description' => '',
             'town' => '0',
             'url' => '',
-            'offers' => '',
             'sys_language_uid' => '0',
         ],
         [
@@ -117,9 +116,8 @@ return [
             'description' => '',
             'town' => '0',
             'url' => '',
-            'offers' => '',
             'sys_language_uid' => '1',
-            'l18n_parent' => '21',
+            'l10n_parent' => '21',
         ],
         [
             'uid' => '23',
@@ -129,7 +127,6 @@ return [
             'description' => '',
             'town' => '0',
             'url' => '',
-            'offers' => '',
             'sys_language_uid' => '0',
         ],
         [
@@ -140,7 +137,6 @@ return [
             'description' => '',
             'town' => '0',
             'url' => '',
-            'offers' => '',
             'sys_language_uid' => '0',
             'disable' => '1',
         ],
@@ -152,7 +148,6 @@ return [
             'description' => '',
             'town' => '0',
             'url' => '',
-            'offers' => '',
             'sys_language_uid' => '0',
         ],
     ],

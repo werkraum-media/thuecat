@@ -1,14 +1,14 @@
 routeEnhancers:
-  ThueCatTouristAttractionList:
+  ThueCatPlaceList:
     type: ThueCatFilter
     limitToPages:
-      - 'page["tx_thuecat_page_role"] == "thuecat_touristattractionlist"'
+      - 'page["tx_thuecat_page_role"] == "thuecat_placelist"'
     extension: ThueCat
-    plugin: TouristAttractionList
+    plugin: PlaceList
     routes:
       - routePath: '/{currentPage}'
-        _controller: 'TouristAttraction::list'
-    defaultController: 'TouristAttraction::list'
+        _controller: 'Place::filteredList'
+    defaultController: 'Place::filteredList'
     defaults:
       currentPage: '1'
     # One segment each; without it a filter value would swallow the segments after it.

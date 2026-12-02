@@ -48,7 +48,7 @@ final class PageRoleHintTest extends AbstractBackendTestCase
         $header = $this->pageModuleHeader(10);
 
         $this->assertStringContainsString('callout-warning', $header);
-        $this->assertStringContainsString('Tourist attraction detail', $header);
+        $this->assertStringContainsString('Place detail', $header);
     }
 
     #[Test]
@@ -57,7 +57,7 @@ final class PageRoleHintTest extends AbstractBackendTestCase
         $header = $this->pageModuleHeader(20);
 
         $this->assertStringContainsString('callout-info', $header);
-        $this->assertStringContainsString('Tourist attraction detail', $header);
+        $this->assertStringContainsString('Place detail', $header);
         $this->assertStringNotContainsString('callout-warning', $header);
     }
 
@@ -68,7 +68,7 @@ final class PageRoleHintTest extends AbstractBackendTestCase
 
         $this->assertStringContainsString('callout-warning', $header);
         $this->assertStringContainsString('Trail detail', $header);
-        $this->assertStringContainsString('Tourist attraction detail', $header);
+        $this->assertStringContainsString('Place detail', $header);
     }
 
     #[Test]

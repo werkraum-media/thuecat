@@ -20,16 +20,16 @@ declare(strict_types=1);
 
 namespace WerkraumMedia\ThueCat\Domain\DetailRecordKind;
 
-final class TouristAttractionKind implements DetailRecordKindProvider
+final class PlaceKind implements DetailRecordKindProvider
 {
     public function getKind(): DetailRecordKind
     {
         return new DetailRecordKind(
-            'attraction',
-            'tx_thuecat_tourist_attraction',
+            'place',
+            'tx_thuecat_place',
             'ThueCat',
-            'TouristAttractionShow',
-            'attraction',
+            'PlaceShow',
+            'place',
             'thuecat.pois.pid_show',
         );
     }

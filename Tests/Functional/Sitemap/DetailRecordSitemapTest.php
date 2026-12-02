@@ -31,7 +31,7 @@ final class DetailRecordSitemapTest extends AbstractFrontendTestCase
 {
     protected function getDataSetFileName(): string
     {
-        $this->markTestSkipped('The place becomes a detail record kind with a sitemap in 12.4.');
+        return 'RecordsForSitemap.php';
     }
 
     protected function getRenderingTypoScript(): string
@@ -40,9 +40,9 @@ final class DetailRecordSitemapTest extends AbstractFrontendTestCase
     }
 
     #[Test]
-    public function listsAttractionsOfCurrentSiteOnly(): void
+    public function listsPlacesOfCurrentSiteOnly(): void
     {
-        $sitemap = $this->executeFrontendSubRequestAndReturnBody($this->sitemapRequest('attraction'));
+        $sitemap = $this->executeFrontendSubRequestAndReturnBody($this->sitemapRequest('place'));
 
         $this->assertStringContainsString('<loc>/show/gemeindebrunnen-weimar</loc>', $sitemap);
         $this->assertStringContainsString('<loc>/show/goethehaus-weimar</loc>', $sitemap);
@@ -52,7 +52,7 @@ final class DetailRecordSitemapTest extends AbstractFrontendTestCase
     #[Test]
     public function listsTranslationsUnderTheLanguageBase(): void
     {
-        $sitemap = $this->executeFrontendSubRequestAndReturnBody($this->sitemapRequest('attraction', 1));
+        $sitemap = $this->executeFrontendSubRequestAndReturnBody($this->sitemapRequest('place', 1));
 
         $this->assertStringContainsString('<loc>/en/show/community-fountain-weimar</loc>', $sitemap);
         $this->assertStringNotContainsString('goethehaus-weimar', $sitemap);
@@ -60,9 +60,9 @@ final class DetailRecordSitemapTest extends AbstractFrontendTestCase
     }
 
     #[Test]
-    public function excludesHiddenAttractions(): void
+    public function excludesHiddenPlaces(): void
     {
-        $sitemap = $this->executeFrontendSubRequestAndReturnBody($this->sitemapRequest('attraction'));
+        $sitemap = $this->executeFrontendSubRequestAndReturnBody($this->sitemapRequest('place'));
 
         $this->assertStringContainsString('<loc>/show/gemeindebrunnen-weimar</loc>', $sitemap);
         $this->assertStringNotContainsString('herderkirche-weimar', $sitemap);
@@ -77,9 +77,9 @@ final class DetailRecordSitemapTest extends AbstractFrontendTestCase
     }
 
     #[Test]
-    public function translatedLocationRendersTranslatedAttraction(): void
+    public function translatedLocationRendersTranslatedPlace(): void
     {
-        $sitemap = $this->executeFrontendSubRequestAndReturnBody($this->sitemapRequest('attraction', 1));
+        $sitemap = $this->executeFrontendSubRequestAndReturnBody($this->sitemapRequest('place', 1));
         $this->assertSame(1, preg_match('#<loc>(/en/show/[^<]+)</loc>#', $sitemap, $matches));
 
         $result = $this->executeFrontendSubRequest(new InternalRequest('http://localhost' . $matches[1]));

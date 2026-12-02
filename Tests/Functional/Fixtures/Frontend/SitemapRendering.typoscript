@@ -2,9 +2,9 @@
 @import 'EXT:seo/Configuration/TypoScript/XmlSitemap/setup.typoscript'
 
 plugin.tx_seo.config.xmlSitemap.sitemaps {
-    attraction {
+    place {
         provider = WerkraumMedia\ThueCat\Frontend\Sitemap\DetailRecordSitemapDataProvider
-        config.kind = attraction
+        config.kind = place
     }
     trail {
         provider = WerkraumMedia\ThueCat\Frontend\Sitemap\DetailRecordSitemapDataProvider

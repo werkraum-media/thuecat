@@ -29,7 +29,7 @@ final class FilterRoutingTest extends AbstractFrontendTestCase
 {
     protected function getDataSetFileName(): string
     {
-        $this->markTestSkipped('The place becomes a detail record kind with routes in 12.4.');
+        return 'RecordsForFilterRouting.php';
     }
 
     protected function getRenderingTypoScript(): string
@@ -43,7 +43,7 @@ final class FilterRoutingTest extends AbstractFrontendTestCase
         $body = $this->filteredListBody(10, ['towns' => ['1']]);
 
         $this->assertStringContainsString('href="/liste/ort/erfurt/2"', $body);
-        $this->assertStringNotContainsString('tx_thuecat_touristattractionlist', $body);
+        $this->assertStringNotContainsString('tx_thuecat_placelist', $body);
     }
 
     #[Test]
@@ -63,7 +63,7 @@ final class FilterRoutingTest extends AbstractFrontendTestCase
         $this->assertStringContainsString('href="/liste/ort/erfurt+weimar/2"', $body);
     }
 
-    // Four attractions in Erfurt, one in Weimar, one per page.
+    // Four places in Erfurt, one in Weimar, one per page.
     #[Test]
     public function multipleTownSegmentWithPageRendersResultsOfAllTowns(): void
     {
@@ -170,7 +170,7 @@ final class FilterRoutingTest extends AbstractFrontendTestCase
         $request = $this->pageRequest(10)
             ->withMethod('POST')
             ->withBody(new StreamFactory()->createStream(http_build_query([
-                'tx_thuecat_touristattractionlist' => ['demand' => ['searchword' => 'Domberg Erfurt', 'towns' => ['1']]],
+                'tx_thuecat_placelist' => ['demand' => ['searchword' => 'Domberg Erfurt', 'towns' => ['1']]],
             ])))
         ;
 
@@ -195,7 +195,7 @@ final class FilterRoutingTest extends AbstractFrontendTestCase
         $body = $this->routedBody('/liste/ort/erfurt?q=Erfurt');
 
         $this->assertStringContainsString('href="/liste/ort/erfurt/2?q=Erfurt"', $body);
-        $this->assertStringNotContainsString('tx_thuecat_touristattractionlist', $body);
+        $this->assertStringNotContainsString('tx_thuecat_placelist', $body);
     }
 
     /**
@@ -206,7 +206,7 @@ final class FilterRoutingTest extends AbstractFrontendTestCase
     protected function filteredListBody(int $pageId, array $demand, int $languageId = 0): string
     {
         $request = $this->pageRequest($pageId, $languageId)
-            ->withQueryParams(['tx_thuecat_touristattractionlist' => ['demand' => $demand]])
+            ->withQueryParams(['tx_thuecat_placelist' => ['demand' => $demand]])
         ;
 
         return $this->executeFrontendSubRequestAndReturnBody($request);

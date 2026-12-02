@@ -28,7 +28,7 @@ final class DetailRoutingTest extends AbstractFrontendTestCase
 {
     protected function getDataSetFileName(): string
     {
-        $this->markTestSkipped('The place becomes a detail record kind with routes in 12.4.');
+        return 'RecordsForRouting.php';
     }
 
     protected function getRenderingTypoScript(): string
@@ -37,7 +37,7 @@ final class DetailRoutingTest extends AbstractFrontendTestCase
     }
 
     #[Test]
-    public function listLinksToAttractionBySlugPath(): void
+    public function listLinksToPlaceBySlugPath(): void
     {
         $body = $this->executeFrontendSubRequestAndReturnBody($this->pageRequest(40));
 
@@ -45,7 +45,7 @@ final class DetailRoutingTest extends AbstractFrontendTestCase
     }
 
     #[Test]
-    public function listLinksToTranslatedAttractionBySlugPath(): void
+    public function listLinksToTranslatedPlaceBySlugPath(): void
     {
         $body = $this->executeFrontendSubRequestAndReturnBody($this->pageRequest(40, 1));
 
@@ -61,7 +61,7 @@ final class DetailRoutingTest extends AbstractFrontendTestCase
     }
 
     #[Test]
-    public function slugPathRendersAttraction(): void
+    public function slugPathRendersPlace(): void
     {
         $request = new InternalRequest('http://localhost/show/gemeindebrunnen-weimar');
 
@@ -72,7 +72,7 @@ final class DetailRoutingTest extends AbstractFrontendTestCase
     }
 
     #[Test]
-    public function translatedSlugPathRendersTranslatedAttraction(): void
+    public function translatedSlugPathRendersTranslatedPlace(): void
     {
         $request = new InternalRequest('http://localhost/en/show/community-fountain-weimar');
 
@@ -135,7 +135,7 @@ final class DetailRoutingTest extends AbstractFrontendTestCase
     {
         $body = $this->executeFrontendSubRequestAndReturnBody($this->pageRequest(51));
 
-        $this->assertStringContainsString('href="/show-without-role?tx_thuecat_placeshow%5Baction%5D=show&amp;tx_thuecat_placeshow%5Battraction%5D=24&amp;', $body);
+        $this->assertStringContainsString('href="/show-without-role?tx_thuecat_placeshow%5Baction%5D=show&amp;tx_thuecat_placeshow%5Bcontroller%5D=Place&amp;tx_thuecat_placeshow%5Bplace%5D=24&amp;', $body);
     }
 
     #[Test]

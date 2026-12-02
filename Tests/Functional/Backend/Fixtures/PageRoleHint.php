@@ -9,9 +9,9 @@ use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 // Stub CTypes, mapped as a content element package would.
 $pageRoles = '
 tx_thuecat.pageRoles {
-    werkraummedia_thuecatattractionlist = thuecat_touristattractionlist
-    werkraummedia_thuecatattractionlistfiltered = thuecat_touristattractionlist
-    werkraummedia_thuecatattractionshow = thuecat_touristattractionshow
+    werkraummedia_thuecatplacelist = thuecat_placelist
+    werkraummedia_thuecatplacelistattractions = thuecat_placelist
+    werkraummedia_thuecatplaceshow = thuecat_placeshow
     werkraummedia_thuecattrailshow = thuecat_trailshow
 }
 ';
@@ -40,7 +40,7 @@ return [
             'title' => 'Show page with role',
             'doktype' => PageRepository::DOKTYPE_DEFAULT,
             'slug' => '/with-role',
-            'tx_thuecat_page_role' => 'thuecat_touristattractionshow',
+            'tx_thuecat_page_role' => 'thuecat_placeshow',
         ],
         [
             'uid' => '30',
@@ -69,19 +69,19 @@ return [
         [
             'uid' => '1',
             'pid' => '10',
-            'CType' => 'werkraummedia_thuecatattractionshow',
+            'CType' => 'werkraummedia_thuecatplaceshow',
             'header' => 'Show without role',
         ],
         [
             'uid' => '2',
             'pid' => '20',
-            'CType' => 'werkraummedia_thuecatattractionshow',
+            'CType' => 'werkraummedia_thuecatplaceshow',
             'header' => 'Show with role',
         ],
         [
             'uid' => '3',
             'pid' => '30',
-            'CType' => 'werkraummedia_thuecatattractionshow',
+            'CType' => 'werkraummedia_thuecatplaceshow',
             'header' => 'Show with wrong role',
         ],
         [
@@ -93,7 +93,7 @@ return [
         [
             'uid' => '5',
             'pid' => '50',
-            'CType' => 'werkraummedia_thuecatattractionlistselected',
+            'CType' => 'werkraummedia_thuecatplacelistselected',
             'header' => 'Selected list',
         ],
     ],

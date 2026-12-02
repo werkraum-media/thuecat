@@ -27,7 +27,7 @@ namespace WerkraumMedia\ThueCat\Domain\DetailRecordKind;
 final readonly class DetailRecordKind
 {
     /**
-     * @param string $identifier      stable key used in TypoScript and link formats, e.g. `attraction`
+     * @param string $identifier      stable key used in TypoScript and link formats, e.g. `place`
      * @param string $showPageSetting site settings key, e.g. `thuecat.pois.pid_show`
      */
     public function __construct(

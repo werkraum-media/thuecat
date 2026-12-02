@@ -17,7 +17,7 @@ $lockedTownFlexform = '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
     </data>
 </T3FlexForms>';
 
-$attraction = (static fn (int $uid, string $title, int $town, int $languageId = 0, int $l18nParent = 0, string $flag = 'false'): array => [
+$place = (static fn (int $uid, string $title, int $town, int $languageId = 0, int $l10nParent = 0, string $flag = 'false'): array => [
     'uid' => (string)$uid,
     'pid' => '11',
     'pets_allowed' => $flag,
@@ -27,16 +27,15 @@ $attraction = (static fn (int $uid, string $title, int $town, int $languageId = 
     'description' => '',
     'town' => (string)$town,
     'url' => '',
-    'offers' => '',
     'categories' => '1',
     'sys_language_uid' => (string)$languageId,
-    'l18n_parent' => (string)$l18nParent,
+    'l10n_parent' => (string)$l10nParent,
 ]);
 
-$category = (static fn (int $uid, int $attraction): array => [
+$category = (static fn (int $uid, int $place): array => [
     'uid_local' => (string)$uid,
-    'uid_foreign' => (string)$attraction,
-    'tablenames' => 'tx_thuecat_tourist_attraction',
+    'uid_foreign' => (string)$place,
+    'tablenames' => 'tx_thuecat_place',
     'fieldname' => 'categories',
     'sorting_foreign' => '1',
 ]);
@@ -60,7 +59,7 @@ return [
             'doktype' => PageRepository::DOKTYPE_DEFAULT,
             'slug' => '/liste',
             'sorting' => '256',
-            'tx_thuecat_page_role' => 'thuecat_touristattractionlist',
+            'tx_thuecat_page_role' => 'thuecat_placelist',
         ],
         [
             'uid' => '110',
@@ -71,7 +70,7 @@ return [
             'sorting' => '256',
             'sys_language_uid' => '1',
             'l10n_parent' => '10',
-            'tx_thuecat_page_role' => 'thuecat_touristattractionlist',
+            'tx_thuecat_page_role' => 'thuecat_placelist',
         ],
         [
             'uid' => '11',
@@ -96,14 +95,14 @@ return [
             'doktype' => PageRepository::DOKTYPE_DEFAULT,
             'slug' => '/erfurt-liste',
             'sorting' => '768',
-            'tx_thuecat_page_role' => 'thuecat_touristattractionlist',
+            'tx_thuecat_page_role' => 'thuecat_placelist',
         ],
     ],
     'tt_content' => [
         [
             'uid' => '10',
             'pid' => '10',
-            'CType' => 'werkraummedia_thuecatattractionlist',
+            'CType' => 'werkraummedia_thuecatplacelist',
             'colPos' => '0',
             'sorting' => '256',
             'sys_language_uid' => '0',
@@ -112,7 +111,7 @@ return [
         [
             'uid' => '110',
             'pid' => '10',
-            'CType' => 'werkraummedia_thuecatattractionlist',
+            'CType' => 'werkraummedia_thuecatplacelist',
             'colPos' => '0',
             'sorting' => '256',
             'sys_language_uid' => '1',
@@ -122,7 +121,7 @@ return [
         [
             'uid' => '12',
             'pid' => '12',
-            'CType' => 'werkraummedia_thuecatattractionlist',
+            'CType' => 'werkraummedia_thuecatplacelist',
             'colPos' => '0',
             'sorting' => '256',
             'sys_language_uid' => '0',
@@ -144,14 +143,14 @@ return [
             'slug' => 'weimar',
         ],
     ],
-    'tx_thuecat_tourist_attraction' => [
-        $attraction(1, 'Stadtmuseum Erfurt', 1, flag: 'true'),
-        $attraction(2, 'Domberg Erfurt', 1, flag: 'true'),
-        $attraction(102, 'Erfurt Cathedral', 1, 1, 2, 'true'),
-        $attraction(3, 'Goethehaus Weimar', 2),
-        $attraction(4, 'Predigerkirche Erfurt', 1, flag: 'true'),
-        $attraction(104, 'Preachers Church Erfurt', 1, 1, 4, 'true'),
-        $attraction(5, 'Angermuseum Erfurt', 1),
+    'tx_thuecat_place' => [
+        $place(1, 'Stadtmuseum Erfurt', 1, flag: 'true'),
+        $place(2, 'Domberg Erfurt', 1, flag: 'true'),
+        $place(102, 'Erfurt Cathedral', 1, 1, 2, 'true'),
+        $place(3, 'Goethehaus Weimar', 2),
+        $place(4, 'Predigerkirche Erfurt', 1, flag: 'true'),
+        $place(104, 'Preachers Church Erfurt', 1, 1, 4, 'true'),
+        $place(5, 'Angermuseum Erfurt', 1),
     ],
     'sys_category' => [
         [
