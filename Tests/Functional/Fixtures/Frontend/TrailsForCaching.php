@@ -85,15 +85,4 @@ return [
             'description' => 'Beschreibung des Lutherwegs',
         ],
     ],
-    'tx_thuecat_tourist_attraction' => [
-        [
-            'uid' => '10',
-            'pid' => '11',
-            'title' => 'Stadtmuseum Erfurt',
-            'description' => 'Beschreibung des Stadtmuseums',
-            'town' => '0',
-            'url' => '',
-            'offers' => '',
-        ],
-    ],
 ];

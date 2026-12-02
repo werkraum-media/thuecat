@@ -29,19 +29,14 @@
 ,"uid","pid","sys_language_uid","parentid","parenttable","location_type","title"
 ,1,10,0,21,"tx_thuecat_trail","start","Start"
 ,2,10,0,21,"tx_thuecat_trail","end","Ziel"
-"tx_thuecat_parking_facility"
-,"uid","pid","sys_language_uid","l18n_parent","title","remote_id"
-,31,10,0,0,"Removed parking facility","https://thuecat.org/resources/test-parking-removed"
-"tx_thuecat_tourist_attraction"
-,"uid","pid","sys_language_uid","l18n_parent","title","remote_id","address_inline","opening_hours_inline"
-,41,10,0,0,"Removed attraction","https://thuecat.org/resources/test-attraction-removed",1,1
-,42,10,0,0,"Removed attraction also stored as place","https://thuecat.org/resources/test-place-removed-twice",0,0
 "tx_thuecat_place"
-,"uid","pid","sys_language_uid","l10n_parent","title","remote_id"
-,51,10,0,0,"Removed place also stored as attraction","https://thuecat.org/resources/test-place-removed-twice"
+,"uid","pid","sys_language_uid","l10n_parent","title","remote_id","address_inline","opening_hours_inline"
+,31,10,0,0,"Removed parking facility","https://thuecat.org/resources/test-parking-removed",0,0
+,41,10,0,0,"Removed attraction","https://thuecat.org/resources/test-attraction-removed",1,1
+,51,10,0,0,"Removed place","https://thuecat.org/resources/test-place-removed-twice",0,0
 "tx_thuecat_address"
 ,"uid","pid","sys_language_uid","parentid","parenttable","street"
-,1,10,0,41,"tx_thuecat_tourist_attraction","Teststraße 1"
+,1,10,0,41,"tx_thuecat_place","Teststraße 1"
 "tx_thuecat_opening_hours"
 ,"uid","pid","parentid","parenttable","specification_type","opens"
-,1,10,41,"tx_thuecat_tourist_attraction","regular","09:00"
+,1,10,41,"tx_thuecat_place","regular","09:00"

@@ -41,29 +41,25 @@ final class RootOverviewTest extends AbstractBackendTestCase
         $this->assertEquals([
             'example' => [
                 new PageRoots(10, 'Folder A', [
-                    'tx_thuecat_tourist_attraction' => 2,
-                    'tx_thuecat_place' => 1,
+                    'tx_thuecat_place' => 3,
                     'tx_thuecat_trail' => 1,
                     'tx_events_domain_model_event' => 1,
                 ]),
                 new PageRoots(11, 'Folder B', [
-                    'tx_thuecat_tourist_attraction' => 1,
-                    'tx_thuecat_place' => 1,
+                    'tx_thuecat_place' => 2,
                     'tx_thuecat_trail' => 0,
                     'tx_events_domain_model_event' => 1,
                 ]),
             ],
             'first_site' => [
                 new PageRoots(4010, 'Folder C', [
-                    'tx_thuecat_tourist_attraction' => 1,
-                    'tx_thuecat_place' => 0,
+                    'tx_thuecat_place' => 1,
                     'tx_thuecat_trail' => 1,
                     'tx_events_domain_model_event' => 0,
                 ]),
             ],
             '' => [
                 new PageRoots(9010, 'Folder D', [
-                    'tx_thuecat_tourist_attraction' => 0,
                     'tx_thuecat_place' => 0,
                     'tx_thuecat_trail' => 0,
                     'tx_events_domain_model_event' => 1,
@@ -80,8 +76,7 @@ final class RootOverviewTest extends AbstractBackendTestCase
         $this->assertEquals([
             'example' => [
                 new PageRoots(10, 'Folder A', [
-                    'tx_thuecat_tourist_attraction' => 2,
-                    'tx_thuecat_place' => 1,
+                    'tx_thuecat_place' => 3,
                     'tx_thuecat_trail' => 1,
                     'tx_events_domain_model_event' => 1,
                 ]),

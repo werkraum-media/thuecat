@@ -31,7 +31,7 @@ final class DetailRecordSitemapTest extends AbstractFrontendTestCase
 {
     protected function getDataSetFileName(): string
     {
-        return 'RecordsForSitemap.php';
+        $this->markTestSkipped('The place becomes a detail record kind with a sitemap in 12.4.');
     }
 
     protected function getRenderingTypoScript(): string

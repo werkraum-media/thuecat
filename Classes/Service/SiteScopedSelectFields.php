@@ -45,9 +45,6 @@ class SiteScopedSelectFields
     protected const SCOPED_TABLES = [
         'tx_thuecat_town',
         'tx_thuecat_organisation',
-        'tx_thuecat_tourist_attraction',
-        'tx_thuecat_tourist_information',
-        'tx_thuecat_parking_facility',
         'tx_thuecat_trail',
         'tx_thuecat_place',
         'tx_thuecat_vocabulary_term',

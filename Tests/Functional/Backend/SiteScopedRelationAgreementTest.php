@@ -104,17 +104,17 @@ final class SiteScopedRelationAgreementTest extends AbstractBackendTestCase
     }
 
     /**
-     * The town uids a rendered attraction form offers.
+     * The town uids a rendered place form offers.
      *
      * @return list<int>
      */
-    private function dropdownOffers(int $attractionUid): array
+    private function dropdownOffers(int $placeUid): array
     {
         $result = GeneralUtility::makeInstance(FormDataCompiler::class)->compile(
             [
                 'request' => $GLOBALS['TYPO3_REQUEST'],
-                'tableName' => 'tx_thuecat_tourist_attraction',
-                'vanillaUid' => $attractionUid,
+                'tableName' => 'tx_thuecat_place',
+                'vanillaUid' => $placeUid,
                 'command' => 'edit',
             ],
             GeneralUtility::makeInstance(TcaDatabaseRecord::class)
@@ -150,14 +150,14 @@ final class SiteScopedRelationAgreementTest extends AbstractBackendTestCase
      *
      * @return list<int>
      */
-    private function wizardOffers(int $attractionUid, int $pid): array
+    private function wizardOffers(int $placeUid, int $pid): array
     {
         $request = $this->backendRequest()
             ->withParsedBody([
                 'value' => 'Shared',
-                'tableName' => 'tx_thuecat_tourist_attraction',
+                'tableName' => 'tx_thuecat_place',
                 'fieldName' => 'town',
-                'uid' => $attractionUid,
+                'uid' => $placeUid,
                 'pid' => $pid,
             ])
         ;

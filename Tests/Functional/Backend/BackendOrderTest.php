@@ -71,7 +71,7 @@ final class BackendOrderTest extends AbstractBackendTestCase
 
     public static function tables(): iterable
     {
-        yield 'attraction' => ['tx_thuecat_tourist_attraction', 'test:attraction'];
+        yield 'place' => ['tx_thuecat_place', 'test:place'];
         yield 'trail' => ['tx_thuecat_trail', 'test:trail'];
     }
 }

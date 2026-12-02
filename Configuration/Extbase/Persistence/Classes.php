@@ -39,8 +39,6 @@ use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLogEntry\VocabularyStale;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLogEntry\VocabularyUnavailable;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\MeetingRoom;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\Organisation;
-use WerkraumMedia\ThueCat\Domain\Model\Backend\ParkingFacility;
-use WerkraumMedia\ThueCat\Domain\Model\Backend\TouristInformation;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\Town;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\Trail;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\Address as FrontendAddress;
@@ -66,14 +64,8 @@ return [
     Town::class => [
         'tableName' => 'tx_thuecat_town',
     ],
-    TouristInformation::class => [
-        'tableName' => 'tx_thuecat_tourist_information',
-    ],
     MeetingRoom::class => [
         'tableName' => 'tx_thuecat_meeting_room',
-    ],
-    ParkingFacility::class => [
-        'tableName' => 'tx_thuecat_parking_facility',
     ],
     Trail::class => [
         'tableName' => 'tx_thuecat_trail',

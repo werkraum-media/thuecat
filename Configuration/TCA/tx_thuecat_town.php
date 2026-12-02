@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use WerkraumMedia\ThueCat\Typo3\FormEngine\ReverseRelationElement;
-
 defined('TYPO3') || die();
 
 return (static function (string $extensionKey, string $tableName): array {
@@ -115,21 +113,10 @@ return (static function (string $extensionKey, string $tableName): array {
                     'readOnly' => true,
                 ],
             ],
-            'tourist_information' => [
-                'label' => $languagePath . '.tourist_information',
-                'config' => [
-                    'type' => 'none',
-                    'renderType' => ReverseRelationElement::RENDER_TYPE,
-                    'reverseRelation' => [
-                        'table' => 'tx_thuecat_tourist_information',
-                        'field' => 'town',
-                    ],
-                ],
-            ],
         ],
         'types' => [
             '0' => [
-                'showitem' => 'title, slug, description, remote_id, address_inline, tourist_information, managed_by'
+                'showitem' => 'title, slug, description, remote_id, address_inline, managed_by'
                 . ',--div--;' . $languagePath . '.tab.events'
                 . ',hosts_events'
                 . ',--div--;LLL:EXT:core/Resources/Private/Language/locallang_general.xlf:LGL.language'

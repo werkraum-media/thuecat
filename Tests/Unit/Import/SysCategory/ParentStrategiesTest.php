@@ -37,11 +37,17 @@ final class ParentStrategiesTest extends TestCase
     }
 
     #[Test]
+    public function placesCategoriesUnderWhatAVisitorCameToSee(): void
+    {
+        $this->assertSame('preferredRoot:schema:TouristAttraction|schema:Place', $this->strategies()->forTable('tx_thuecat_place')->name());
+    }
+
+    #[Test]
     public function givesPlacesAndEventsDifferentStrategies(): void
     {
         $strategies = $this->strategies();
 
-        $this->assertNotSame($strategies->forTable('tx_thuecat_tourist_attraction')->name(), $strategies->forTable('tx_events_domain_model_event')->name(), 'What a parent should be depends on what the record is.');
+        $this->assertNotSame($strategies->forTable('tx_thuecat_place')->name(), $strategies->forTable('tx_events_domain_model_event')->name(), 'What a parent should be depends on what the record is.');
     }
 
     #[Test]
@@ -49,7 +55,7 @@ final class ParentStrategiesTest extends TestCase
     {
         $strategies = $this->strategies();
 
-        $this->assertSame($strategies->forTable('tx_thuecat_tourist_attraction'), $strategies->forTable('tx_thuecat_tourist_attraction'));
+        $this->assertSame($strategies->forTable('tx_thuecat_place'), $strategies->forTable('tx_thuecat_place'));
     }
 
     #[Test]

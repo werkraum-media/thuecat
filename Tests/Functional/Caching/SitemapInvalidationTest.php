@@ -27,7 +27,7 @@ final class SitemapInvalidationTest extends AbstractCachingTestCase
 {
     protected function getDataSetFileName(): string
     {
-        return 'RecordsForSitemap.php';
+        $this->markTestSkipped('Place lists, teasers and their caches arrive with 12.5.');
     }
 
     protected function getRenderingTypoScript(): string

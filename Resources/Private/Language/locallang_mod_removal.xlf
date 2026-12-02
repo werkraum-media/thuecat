@@ -7,7 +7,7 @@
                 <source>Remove imported data</source>
             </trans-unit>
             <trans-unit id="mlang_labels_tablabel" resname="mlang_labels_tablabel">
-                <source>Removes imported POIs, places, trails and events with what only they use</source>
+                <source>Removes imported places, trails and events with what only they use</source>
             </trans-unit>
             <trans-unit id="mlang_labels_tabdescr" resname="mlang_labels_tabdescr">
                 <source>Removes the imported roots of one kind from a folder, a site or the instance, or reverts one import within a site. Relations and files nothing else uses go with them.</source>
@@ -19,7 +19,7 @@
                 <source>Nothing to remove</source>
             </trans-unit>
             <trans-unit id="empty.text" resname="empty.text">
-                <source>No page holds POIs, places, trails or events.</source>
+                <source>No page holds places, trails or events.</source>
             </trans-unit>
             <trans-unit id="site.outside" resname="site.outside">
                 <source>Pages outside any site</source>
@@ -61,7 +61,7 @@
                 <source>%s of the whole instance</source>
             </trans-unit>
             <trans-unit id="confirm.scope.origin" resname="confirm.scope.origin">
-                <source>Every POI, place, trail and event of import %1$s [%2$d] in site %3$s</source>
+                <source>Every place, trail and event of import %1$s [%2$d] in site %3$s</source>
             </trans-unit>
             <trans-unit id="confirm.roots" resname="confirm.roots">
                 <source>This removes %d roots</source>
@@ -103,7 +103,7 @@
                 <source>Selection</source>
             </trans-unit>
             <trans-unit id="job.scope.origin" resname="job.scope.origin">
-                <source>Every POI, place, trail and event of import [%1$d] in site %2$s</source>
+                <source>Every place, trail and event of import [%1$d] in site %2$s</source>
             </trans-unit>
             <trans-unit id="job.status" resname="job.status">
                 <source>Status</source>

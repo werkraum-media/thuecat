@@ -29,8 +29,6 @@ final class RelationTables
     public const array ALL = [
         'tx_thuecat_organisation',
         'tx_thuecat_town',
-        'tx_thuecat_tourist_information',
-        'tx_thuecat_parking_facility',
         'tx_thuecat_meeting_room',
         'tx_events_domain_model_organizer',
         'tx_events_domain_model_location',

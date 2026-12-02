@@ -64,22 +64,22 @@ return [
             'remote_id' => 'https://thuecat.org/resources/second-town',
         ],
     ],
-    'tx_thuecat_tourist_attraction' => [
+    'tx_thuecat_place' => [
         [
             'uid' => '4900',
             'pid' => '4010',
             'sys_language_uid' => '0',
-            'l18n_parent' => '0',
-            'title' => 'First site attraction',
-            'remote_id' => 'https://thuecat.org/resources/first-attraction',
+            'l10n_parent' => '0',
+            'title' => 'First site place',
+            'remote_id' => 'https://thuecat.org/resources/first-place',
         ],
         [
             'uid' => '5900',
             'pid' => '5010',
             'sys_language_uid' => '0',
-            'l18n_parent' => '0',
-            'title' => 'Second site attraction',
-            'remote_id' => 'https://thuecat.org/resources/second-attraction',
+            'l10n_parent' => '0',
+            'title' => 'Second site place',
+            'remote_id' => 'https://thuecat.org/resources/second-place',
         ],
     ],
 ];

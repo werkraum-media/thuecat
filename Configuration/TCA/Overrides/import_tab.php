@@ -73,14 +73,11 @@ defined('TYPO3') || die();
 
     $remoteIdentity = ['import_identity' => ['remote_id']];
     $importPalettesByTable = [
-        'tx_thuecat_tourist_attraction' => $remoteIdentity,
         'tx_thuecat_trail' => $remoteIdentity,
         'tx_thuecat_organisation' => $remoteIdentity,
         'tx_thuecat_town' => $remoteIdentity,
-        'tx_thuecat_tourist_information' => $remoteIdentity,
         'tx_thuecat_place' => $remoteIdentity,
         'tx_thuecat_meeting_room' => $remoteIdentity,
-        'tx_thuecat_parking_facility' => $remoteIdentity,
         'tx_events_domain_model_event' => [
             'import_identity' => ['global_id', 'remote_id'],
             'import_source' => [

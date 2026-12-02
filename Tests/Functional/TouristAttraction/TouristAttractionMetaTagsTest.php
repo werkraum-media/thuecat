@@ -27,7 +27,7 @@ final class TouristAttractionMetaTagsTest extends AbstractFrontendTestCase
 {
     protected function getDataSetFileName(): string
     {
-        return 'TouristAttractionsForShow.php';
+        $this->markTestSkipped('The place frontend replaces the attraction frontend in 12.2 and 12.3.');
     }
 
     #[Test]

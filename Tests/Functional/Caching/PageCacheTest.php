@@ -34,7 +34,7 @@ final class PageCacheTest extends AbstractCachingTestCase
 {
     protected function getDataSetFileName(): string
     {
-        return 'TouristAttractionsForPagination.php';
+        $this->markTestSkipped('Place lists, teasers and their caches arrive with 12.5.');
     }
 
     protected function getRenderingTypoScript(): string

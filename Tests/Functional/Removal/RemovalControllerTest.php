@@ -90,7 +90,7 @@ final class RemovalControllerTest extends AbstractRemovalTestCase
         $this->assertStringContainsString('Erfurt', $html);
         $this->assertStringContainsString('Weimar', $html);
         $this->assertStringNotContainsString('Folder without roots', $html);
-        $this->assertSame(8, substr_count($html, 'selection%5Bscope%5D=site'), 'Two sites with four kinds each');
+        $this->assertSame(6, substr_count($html, 'selection%5Bscope%5D=site'), 'Two sites with three kinds each');
     }
 
     #[Test]
@@ -98,7 +98,7 @@ final class RemovalControllerTest extends AbstractRemovalTestCase
     {
         $html = (string)$this->get(RemovalController::class)->indexAction($this->request)->getBody();
 
-        $this->assertStringContainsString('No page holds POIs, places, trails or events.', $html);
+        $this->assertStringContainsString('No page holds places, trails or events.', $html);
     }
 
     #[Test]
@@ -115,7 +115,7 @@ final class RemovalControllerTest extends AbstractRemovalTestCase
             $html
         );
         $this->assertMatchesRegularExpression(
-            '#<tr data-job="1">' . self::ROW . 'Tourist Attraction of folder Folder A \[10\]' . self::ROW . 'admin'
+            '#<tr data-job="1">' . self::ROW . 'Place of folder Folder A \[10\]' . self::ROW . 'admin'
             . self::ROW . '>12<' . self::ROW . '>0<' . self::ROW . '>3<' . self::ROW . '>20<' . self::ROW . '>0<#s',
             $html
         );
@@ -213,9 +213,9 @@ final class RemovalControllerTest extends AbstractRemovalTestCase
      */
     public static function confirmations(): iterable
     {
-        yield 'attractions of a folder' => [
-            ['table' => 'tx_thuecat_tourist_attraction', 'scope' => 'folder', 'page' => 10],
-            '2 roots',
+        yield 'places of a folder' => [
+            ['table' => 'tx_thuecat_place', 'scope' => 'folder', 'page' => 10],
+            '3 roots',
         ];
         yield 'events of a site' => [
             ['table' => 'tx_events_domain_model_event', 'scope' => 'site', 'page' => 1],
@@ -254,16 +254,16 @@ final class RemovalControllerTest extends AbstractRemovalTestCase
      */
     public static function starts(): iterable
     {
-        yield 'attractions of a folder, with files and index update' => [
+        yield 'places of a folder, with files and index update' => [
             [
-                'selection' => ['table' => 'tx_thuecat_tourist_attraction', 'scope' => 'folder', 'page' => 10],
+                'selection' => ['table' => 'tx_thuecat_place', 'scope' => 'folder', 'page' => 10],
                 'removeFiles' => '1',
                 'updateReferenceIndex' => '1',
             ],
             [
                 'status' => 'queued',
                 'backend_user' => 1,
-                'root_table' => 'tx_thuecat_tourist_attraction',
+                'root_table' => 'tx_thuecat_place',
                 'scope' => 'folder',
                 'scope_page' => 10,
                 'origin_configuration_uid' => 0,
@@ -314,7 +314,7 @@ final class RemovalControllerTest extends AbstractRemovalTestCase
         $jobUid = $jobs[0]['uid'];
         $this->assertIsNumeric($jobUid);
         $this->assertEquals([new RemovalStarted((int)$jobUid)], $this->queuedMessages());
-        $this->assertSame(5, $this->countRows('tx_thuecat_tourist_attraction'));
+        $this->assertSame(7, $this->countRows('tx_thuecat_place'));
     }
 
     /**

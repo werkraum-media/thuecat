@@ -41,7 +41,7 @@ final class SiteScopedSelectFieldsTest extends TestCase
             'town' => $this->selectColumn('tx_thuecat_town'),
         ]);
 
-        $this->assertSame(['town' => 'tx_thuecat_town'], $this->subject->matchingColumns('tx_thuecat_tourist_attraction', $tableConfiguration));
+        $this->assertSame(['town' => 'tx_thuecat_town'], $this->subject->matchingColumns('tx_thuecat_place', $tableConfiguration));
     }
 
     #[Test]
@@ -60,10 +60,10 @@ final class SiteScopedSelectFieldsTest extends TestCase
     {
         // Inline resolves through a pipeline foreign_table_where does not reach.
         $tableConfiguration = $this->tableConfiguration([
-            'tourist_information' => [
+            'meeting_rooms' => [
                 'config' => [
                     'type' => 'inline',
-                    'foreign_table' => 'tx_thuecat_tourist_information',
+                    'foreign_table' => 'tx_thuecat_meeting_room',
                 ],
             ],
         ]);
@@ -84,7 +84,7 @@ final class SiteScopedSelectFieldsTest extends TestCase
             ],
         ]);
 
-        $this->assertSame([], $this->subject->matchingColumns('tx_thuecat_tourist_attraction', $tableConfiguration));
+        $this->assertSame([], $this->subject->matchingColumns('tx_thuecat_place', $tableConfiguration));
     }
 
     #[Test]
@@ -121,27 +121,27 @@ final class SiteScopedSelectFieldsTest extends TestCase
     {
         $tableConfiguration = $this->tableConfiguration(
             [
-                'l18n_parent' => $this->selectColumn('tx_thuecat_tourist_attraction'),
+                'l10n_parent' => $this->selectColumn('tx_thuecat_place'),
                 'town' => $this->selectColumn('tx_thuecat_town'),
                 'managed_by' => $this->selectColumn('tx_thuecat_organisation'),
                 'contained_in_organisation' => $this->selectColumn('tx_thuecat_organisation'),
-                'contained_in_attraction' => $this->selectColumn('tx_thuecat_tourist_attraction'),
-                'contained_in_tourist_information' => $this->selectColumn('tx_thuecat_tourist_information'),
-                'contained_in_parking_facility' => $this->selectColumn('tx_thuecat_parking_facility'),
+                'contained_in_place' => $this->selectColumn('tx_thuecat_place'),
                 'contained_in_trail' => $this->selectColumn('tx_thuecat_trail'),
+                'meeting_rooms' => $this->selectColumn('tx_thuecat_meeting_room'),
+                'terms' => $this->selectColumn('tx_thuecat_vocabulary_term'),
             ],
-            'l18n_parent'
+            'l10n_parent'
         );
 
         $this->assertSame([
             'town' => 'tx_thuecat_town',
             'managed_by' => 'tx_thuecat_organisation',
             'contained_in_organisation' => 'tx_thuecat_organisation',
-            'contained_in_attraction' => 'tx_thuecat_tourist_attraction',
-            'contained_in_tourist_information' => 'tx_thuecat_tourist_information',
-            'contained_in_parking_facility' => 'tx_thuecat_parking_facility',
+            'contained_in_place' => 'tx_thuecat_place',
             'contained_in_trail' => 'tx_thuecat_trail',
-        ], $this->subject->matchingColumns('tx_thuecat_tourist_attraction', $tableConfiguration));
+            'meeting_rooms' => 'tx_thuecat_meeting_room',
+            'terms' => 'tx_thuecat_vocabulary_term',
+        ], $this->subject->matchingColumns('tx_thuecat_place', $tableConfiguration));
     }
 
     #[Test]

@@ -36,7 +36,7 @@ use WerkraumMedia\ThueCat\Import\ImportLogger;
 class ParentStrategies
 {
     protected const PREFERRED_ROOTS = [
-        'tx_thuecat_tourist_attraction' => ['schema:TouristAttraction', 'schema:Place'],
+        'tx_thuecat_place' => ['schema:TouristAttraction', 'schema:Place'],
         'tx_events_domain_model_event' => ['schema:Event'],
     ];
 

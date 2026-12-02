@@ -47,7 +47,6 @@ return [
             'disable' => '0',
             'remote_id' => 'https://thuecat.org/resources/043064193523-jcyt',
             'managed_by' => '1',
-            'tourist_information' => '0',
             'title' => 'Erfurt',
         ],
     ],

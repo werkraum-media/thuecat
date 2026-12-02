@@ -96,28 +96,6 @@ return (static function (string $extensionKey, string $tableName): array {
                     ],
                 ],
             ],
-            'manages_tourist_information' => [
-                'label' => $languagePath . '.manages_tourist_information',
-                'config' => [
-                    'type' => 'none',
-                    'renderType' => ReverseRelationElement::RENDER_TYPE,
-                    'reverseRelation' => [
-                        'table' => 'tx_thuecat_tourist_information',
-                        'field' => 'managed_by',
-                    ],
-                ],
-            ],
-            'manages_tourist_attraction' => [
-                'label' => $languagePath . '.manages_tourist_attraction',
-                'config' => [
-                    'type' => 'none',
-                    'renderType' => ReverseRelationElement::RENDER_TYPE,
-                    'reverseRelation' => [
-                        'table' => 'tx_thuecat_tourist_attraction',
-                        'field' => 'managed_by',
-                    ],
-                ],
-            ],
             'tstamp' => [
                 'label' => $languagePath . '.tstamp',
                 'config' => [
@@ -132,7 +110,7 @@ return (static function (string $extensionKey, string $tableName): array {
             '0' => [
                 'showitem' => 'title, description, remote_id, address_inline, tstamp'
                 . ',--div--;' . $languagePath . '.div.manages'
-                . ',manages_towns, manages_tourist_information, manages_tourist_attraction'
+                . ',manages_towns'
                 . ',--div--;' . $languagePath . '.tab.events'
                 . ',manages_event'
                 . ',--div--;LLL:EXT:core/Resources/Private/Language/locallang_general.xlf:LGL.language'

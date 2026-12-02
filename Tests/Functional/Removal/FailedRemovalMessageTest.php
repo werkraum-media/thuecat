@@ -41,7 +41,7 @@ final class FailedRemovalMessageTest extends AbstractRemovalTestCase
         parent::setUp();
 
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Editor.csv');
-        $this->job = $this->queueJob(Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Folder, 10), 2);
+        $this->job = $this->queueJob(Selection::ofKind('tx_thuecat_place', Scope::Folder, 10), 2);
     }
 
     /**
@@ -50,7 +50,7 @@ final class FailedRemovalMessageTest extends AbstractRemovalTestCase
     public static function removalMessages(): iterable
     {
         yield 'the start' => [static fn (int $job): object => new RemovalStarted($job)];
-        yield 'a root' => [static fn (int $job): object => new RemoveRoot($job, 'tx_thuecat_tourist_attraction', 1)];
+        yield 'a root' => [static fn (int $job): object => new RemoveRoot($job, 'tx_thuecat_place', 11)];
         yield 'the finish' => [static fn (int $job): object => new RemovalFinished($job)];
     }
 
@@ -61,8 +61,8 @@ final class FailedRemovalMessageTest extends AbstractRemovalTestCase
     {
         yield 'the start' => [static fn (int $job): object => new RemovalStarted($job), 'Start failed'];
         yield 'a root' => [
-            static fn (int $job): object => new RemoveRoot($job, 'tx_thuecat_tourist_attraction', 1),
-            'Root tx_thuecat_tourist_attraction:1 failed',
+            static fn (int $job): object => new RemoveRoot($job, 'tx_thuecat_place', 11),
+            'Root tx_thuecat_place:11 failed',
         ];
         yield 'the finish' => [static fn (int $job): object => new RemovalFinished($job), 'Finish failed'];
     }
@@ -84,7 +84,7 @@ final class FailedRemovalMessageTest extends AbstractRemovalTestCase
     #[Test]
     public function aFailedMessageIsLoggedInTheSystemLogAsAnErrorOfTheJobsUser(): void
     {
-        $this->failMessage(new RemoveRoot($this->job, 'tx_thuecat_tourist_attraction', 1));
+        $this->failMessage(new RemoveRoot($this->job, 'tx_thuecat_place', 11));
 
         $errors = $this->systemLogErrors(2);
         $this->assertCount(1, $errors);
@@ -115,11 +115,11 @@ final class FailedRemovalMessageTest extends AbstractRemovalTestCase
         $otherJob = $this->queueJob(Selection::ofKind('tx_thuecat_trail', Scope::Instance));
         $this->get(MessageBusInterface::class)->dispatch(new RemoveRoot($otherJob, 'tx_thuecat_trail', 1));
 
-        $this->failMessage(new RemoveRoot($this->job, 'tx_thuecat_tourist_attraction', 1));
+        $this->failMessage(new RemoveRoot($this->job, 'tx_thuecat_place', 11));
 
         $this->assertEquals([
             new RemoveRoot($otherJob, 'tx_thuecat_trail', 1),
-            new RemoveRoot($this->job, 'tx_thuecat_tourist_attraction', 1),
+            new RemoveRoot($this->job, 'tx_thuecat_place', 11),
         ], $this->queuedMessages());
     }
 
@@ -136,27 +136,27 @@ final class FailedRemovalMessageTest extends AbstractRemovalTestCase
         ]);
         $undecodable = $connection->lastInsertId();
 
-        $this->failMessage(new RemoveRoot($this->job, 'tx_thuecat_tourist_attraction', 1));
+        $this->failMessage(new RemoveRoot($this->job, 'tx_thuecat_place', 11));
 
         $connection->delete('sys_messenger_messages', ['id' => $undecodable]);
-        $this->assertEquals([new RemoveRoot($this->job, 'tx_thuecat_tourist_attraction', 1)], $this->queuedMessages());
+        $this->assertEquals([new RemoveRoot($this->job, 'tx_thuecat_place', 11)], $this->queuedMessages());
     }
 
     #[Test]
     public function aFailedMessageIsNotQueuedAgainWhenItsJobsSuccessorWaits(): void
     {
-        $this->get(MessageBusInterface::class)->dispatch(new RemoveRoot($this->job, 'tx_thuecat_tourist_attraction', 2));
+        $this->get(MessageBusInterface::class)->dispatch(new RemoveRoot($this->job, 'tx_thuecat_place', 12));
 
-        $this->failMessage(new RemoveRoot($this->job, 'tx_thuecat_tourist_attraction', 1));
+        $this->failMessage(new RemoveRoot($this->job, 'tx_thuecat_place', 11));
 
-        $this->assertEquals([new RemoveRoot($this->job, 'tx_thuecat_tourist_attraction', 2)], $this->queuedMessages());
+        $this->assertEquals([new RemoveRoot($this->job, 'tx_thuecat_place', 12)], $this->queuedMessages());
         $this->assertSame(1, $this->jobRow($this->job)['errors']);
     }
 
     #[Test]
     public function failuresOfAnUnknownJobAreIgnored(): void
     {
-        $this->announceFailure(new RemoveRoot($this->job + 1, 'tx_thuecat_tourist_attraction', 1));
+        $this->announceFailure(new RemoveRoot($this->job + 1, 'tx_thuecat_place', 11));
 
         $this->assertSame([], $this->queuedMessages());
         $this->assertSame([], $this->systemLogErrors(1));

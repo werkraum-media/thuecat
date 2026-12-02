@@ -61,7 +61,6 @@ final class PlaceImportTest extends AbstractImportTestCase
         $this->assertSame('99084', $addresses[0]['zip']);
 
         $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_organisation', self::RESOURCES . 'place-store'));
-        $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_tourist_attraction', self::RESOURCES . 'place-store'));
     }
 
     /**
@@ -84,9 +83,7 @@ final class PlaceImportTest extends AbstractImportTestCase
         $this->importJob($configuration);
 
         $this->assertGreaterThan(0, $this->fetchUidByRemoteId('tx_thuecat_place', self::RESOURCES . $resource));
-        foreach (['tx_thuecat_tourist_attraction', 'tx_thuecat_parking_facility', 'tx_thuecat_tourist_information', 'tx_thuecat_organisation'] as $table) {
-            $this->assertSame(0, $this->fetchUidByRemoteId($table, self::RESOURCES . $resource), $table);
-        }
+        $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_organisation', self::RESOURCES . $resource));
     }
 
     /**

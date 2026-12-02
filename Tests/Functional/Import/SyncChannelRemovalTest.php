@@ -107,9 +107,9 @@ final class SyncChannelRemovalTest extends AbstractSyncChannelImportTestCase
         $this->importJob(1);
 
         $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_trail', 'https://thuecat.org/resources/test-trail-removed'));
-        $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_parking_facility', 'https://thuecat.org/resources/test-parking-removed'));
-        $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_tourist_attraction', 'https://thuecat.org/resources/test-place-removed-twice'));
+        $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_place', 'https://thuecat.org/resources/test-parking-removed'));
         $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_place', 'https://thuecat.org/resources/test-place-removed-twice'));
+        $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_place', 'https://thuecat.org/resources/test-attraction-removed'));
         $this->assertSame(22, $this->fetchUidByRemoteId('tx_thuecat_trail', 'https://thuecat.org/resources/test-trail-removed-other-site'));
         $this->assertSame(0, $this->countRows('tx_thuecat_trail_way_type'));
         $this->assertSame(0, $this->countRows('tx_thuecat_trail_location'));
@@ -127,7 +127,7 @@ final class SyncChannelRemovalTest extends AbstractSyncChannelImportTestCase
         $this->handleDeleteRoot($job, $this->jobItems($job)[0]['uid']);
 
         $this->assertSame(0, $this->fetchUidByRemoteId('tx_thuecat_trail', 'https://thuecat.org/resources/test-trail-removed'));
-        $this->assertSame(31, $this->fetchUidByRemoteId('tx_thuecat_parking_facility', 'https://thuecat.org/resources/test-parking-removed'));
+        $this->assertSame(31, $this->fetchUidByRemoteId('tx_thuecat_place', 'https://thuecat.org/resources/test-parking-removed'));
     }
 
     #[Test]

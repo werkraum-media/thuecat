@@ -44,10 +44,10 @@ final class RemovalChainTest extends AbstractRemovalTestCase
     #[Test]
     public function theStartSetsTheJobRunningAndQueuesTheFirstRoot(): void
     {
-        $job = $this->startJob(Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Folder, 10));
+        $job = $this->startJob(Selection::ofKind('tx_thuecat_place', Scope::Folder, 10));
 
         $this->assertSame('running', $this->jobRow($job)['status']);
-        $this->assertEquals([new RemoveRoot($job, 'tx_thuecat_tourist_attraction', 1)], $this->queuedMessages());
+        $this->assertEquals([new RemoveRoot($job, 'tx_thuecat_place', 2)], $this->queuedMessages());
     }
 
     #[Test]
@@ -61,10 +61,10 @@ final class RemovalChainTest extends AbstractRemovalTestCase
     #[Test]
     public function aRootQueuesTheNextRootAndIsRemoved(): void
     {
-        $job = $this->removeRoot('tx_thuecat_tourist_attraction', 1);
+        $job = $this->removeRoot('tx_thuecat_place', 11);
 
-        $this->assertEquals([new RemoveRoot($job, 'tx_thuecat_tourist_attraction', 2)], $this->queuedMessages());
-        $this->assertTrue($this->isDeleted('tx_thuecat_tourist_attraction', 1));
+        $this->assertEquals([new RemoveRoot($job, 'tx_thuecat_place', 12)], $this->queuedMessages());
+        $this->assertTrue($this->isDeleted('tx_thuecat_place', 11));
         $this->assertEquals(1, $this->jobRow($job)['removed_roots']);
         $this->assertEquals(0, $this->jobRow($job)['skipped_roots']);
     }
@@ -72,7 +72,7 @@ final class RemovalChainTest extends AbstractRemovalTestCase
     #[Test]
     public function theLastRootQueuesTheFinish(): void
     {
-        $job = $this->removeRoot('tx_thuecat_tourist_attraction', 2);
+        $job = $this->removeRoot('tx_thuecat_place', 12);
 
         $this->assertEquals([new RemovalFinished($job)], $this->queuedMessages());
     }
@@ -80,9 +80,9 @@ final class RemovalChainTest extends AbstractRemovalTestCase
     #[Test]
     public function aRootAlreadyGoneIsSkippedAndTheChainGoesOn(): void
     {
-        $job = $this->queueJob(Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Site, 1));
+        $job = $this->queueJob(Selection::ofKind('tx_thuecat_place', Scope::Site, 1));
 
-        $this->get(RemoveRootHandler::class)(new RemoveRoot($job, 'tx_thuecat_tourist_attraction', 6));
+        $this->get(RemoveRootHandler::class)(new RemoveRoot($job, 'tx_thuecat_place', 16));
 
         $this->assertEquals([new RemovalFinished($job)], $this->queuedMessages());
         $this->assertEquals(0, $this->jobRow($job)['removed_roots']);
@@ -92,40 +92,40 @@ final class RemovalChainTest extends AbstractRemovalTestCase
     #[Test]
     public function aFailingRootHasAlreadyQueuedTheNextRoot(): void
     {
-        $job = $this->queueJob(Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Folder, 10));
+        $job = $this->queueJob(Selection::ofKind('tx_thuecat_place', Scope::Folder, 10));
         // @phpstan-ignore method.notFound (functional test container is the Symfony Container, which has set())
         $this->getContainer()->set(RootRemoval::class, new RootRemovalThrowingStub());
 
         $thrown = null;
         try {
-            $this->get(RemoveRootHandler::class)(new RemoveRoot($job, 'tx_thuecat_tourist_attraction', 1));
+            $this->get(RemoveRootHandler::class)(new RemoveRoot($job, 'tx_thuecat_place', 11));
         } catch (RuntimeException $exception) {
             $thrown = $exception;
         }
 
         $this->assertSame(1795085211, $thrown?->getCode());
 
-        $this->assertEquals([new RemoveRoot($job, 'tx_thuecat_tourist_attraction', 2)], $this->queuedMessages());
+        $this->assertEquals([new RemoveRoot($job, 'tx_thuecat_place', 12)], $this->queuedMessages());
     }
 
     #[Test]
     public function aRootIsRemovedWithTheRightsOfTheUserWhoStartedTheJob(): void
     {
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Editor.csv');
-        $job = $this->queueJob(Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Site, 1), 2);
+        $job = $this->queueJob(Selection::ofKind('tx_thuecat_place', Scope::Site, 1), 2);
 
-        $this->get(RemoveRootHandler::class)(new RemoveRoot($job, 'tx_thuecat_tourist_attraction', 1));
-        $this->get(RemoveRootHandler::class)(new RemoveRoot($job, 'tx_thuecat_tourist_attraction', 4));
+        $this->get(RemoveRootHandler::class)(new RemoveRoot($job, 'tx_thuecat_place', 11));
+        $this->get(RemoveRootHandler::class)(new RemoveRoot($job, 'tx_thuecat_place', 14));
 
-        $this->assertTrue($this->isDeleted('tx_thuecat_tourist_attraction', 1));
-        $this->assertFalse($this->isDeleted('tx_thuecat_tourist_attraction', 4));
+        $this->assertTrue($this->isDeleted('tx_thuecat_place', 11));
+        $this->assertFalse($this->isDeleted('tx_thuecat_place', 14));
         $this->assertEquals(1, $this->jobRow($job)['removed_roots']);
         $this->assertEquals(1, $this->jobRow($job)['errors']);
         $errorLog = $this->jobRow($job)['error_log'];
         $this->assertIsString($errorLog);
-        $this->assertStringStartsWith('tx_thuecat_tourist_attraction:4 ', $errorLog);
+        $this->assertStringStartsWith('tx_thuecat_place:14 ', $errorLog);
         $this->assertEquals(
-            [new RemoveRoot($job, 'tx_thuecat_tourist_attraction', 2), new RemovalFinished($job)],
+            [new RemoveRoot($job, 'tx_thuecat_place', 12), new RemovalFinished($job)],
             $this->queuedMessages()
         );
     }
@@ -134,9 +134,9 @@ final class RemovalChainTest extends AbstractRemovalTestCase
     public function aRefusedRootLeavesOnlyDataHandlersEntryInTheSystemLog(): void
     {
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Editor.csv');
-        $job = $this->queueJob(Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Folder, 11), 2);
+        $job = $this->queueJob(Selection::ofKind('tx_thuecat_place', Scope::Folder, 11), 2);
 
-        $this->get(RemoveRootHandler::class)(new RemoveRoot($job, 'tx_thuecat_tourist_attraction', 4));
+        $this->get(RemoveRootHandler::class)(new RemoveRoot($job, 'tx_thuecat_place', 14));
 
         $errors = $this->systemLogErrors(2);
         $this->assertCount(1, $errors);
@@ -146,7 +146,7 @@ final class RemovalChainTest extends AbstractRemovalTestCase
     #[Test]
     public function theFinishSetsTheJobDone(): void
     {
-        $job = $this->queueJob(Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Folder, 10));
+        $job = $this->queueJob(Selection::ofKind('tx_thuecat_place', Scope::Folder, 10));
 
         $this->get(RemovalFinishedHandler::class)(new RemovalFinished($job));
 
@@ -169,7 +169,7 @@ final class RemovalChainTest extends AbstractRemovalTestCase
     public function theFinishOfAKindRemovalKeepsEveryLastSuccessfulRun(): void
     {
         $this->importCSVDataSet(__DIR__ . '/Fixtures/ImportConfigurations.csv');
-        $job = $this->queueJob(Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Folder, 10));
+        $job = $this->queueJob(Selection::ofKind('tx_thuecat_place', Scope::Folder, 10));
 
         $this->get(RemovalFinishedHandler::class)(new RemovalFinished($job));
 
@@ -180,10 +180,10 @@ final class RemovalChainTest extends AbstractRemovalTestCase
     public function messagesOfAnUnknownJobDoNothing(): void
     {
         $this->get(RemovalStartedHandler::class)(new RemovalStarted(999));
-        $this->get(RemoveRootHandler::class)(new RemoveRoot(999, 'tx_thuecat_tourist_attraction', 1));
+        $this->get(RemoveRootHandler::class)(new RemoveRoot(999, 'tx_thuecat_place', 11));
         $this->get(RemovalFinishedHandler::class)(new RemovalFinished(999));
 
         $this->assertSame([], $this->queuedMessages());
-        $this->assertFalse($this->isDeleted('tx_thuecat_tourist_attraction', 1));
+        $this->assertFalse($this->isDeleted('tx_thuecat_place', 11));
     }
 }

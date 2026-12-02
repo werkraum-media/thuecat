@@ -56,7 +56,7 @@ final class KeywordFieldScopingTest extends AbstractBackendTestCase
      */
     private function startingPointsFor(string $field): string
     {
-        $this->importPHPDataSet(__DIR__ . '/../Fixtures/Frontend/TouristAttractionsForFilter.php');
+        $this->importCSVDataSet(__DIR__ . '/Fixtures/KeywordFieldScoping.csv');
 
         $GLOBALS['TYPO3_REQUEST'] = new ServerRequest()->withAttribute(
             'applicationType',
@@ -66,7 +66,7 @@ final class KeywordFieldScopingTest extends AbstractBackendTestCase
         $result = GeneralUtility::makeInstance(FormDataCompiler::class)->compile(
             [
                 'request' => $GLOBALS['TYPO3_REQUEST'],
-                'tableName' => 'tx_thuecat_tourist_attraction',
+                'tableName' => 'tx_thuecat_place',
                 'vanillaUid' => 1,
                 'command' => 'edit',
             ],

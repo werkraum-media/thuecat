@@ -37,7 +37,7 @@ final class OriginChoicesItemsProcessorTest extends AbstractFunctionalTestCase
     public static function tables(): iterable
     {
         yield 'a table with origins' => [
-            'tx_thuecat_tourist_attraction',
+            'tx_thuecat_place',
             [['Existing', 'existing'], ['Erfurt POIs', 'Erfurt POIs'], ['Weimar POIs', 'Weimar POIs']],
         ];
         yield 'a table without origin column' => ['sys_category', [['Existing', 'existing']]];

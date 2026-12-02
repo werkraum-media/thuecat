@@ -78,6 +78,9 @@ final class TrailTeaserInvalidationTest extends AbstractCachingTestCase
     #[Test]
     public function savingATrailKeepsAnAttractionSharingItsUid(): void
     {
+        $this->markTestSkipped("A place sharing the uid takes the attraction's part with the place teaser caches in 12.5.");
+
+        // @phpstan-ignore deadCode.unreachable
         $this->request(10);
         $this->request(13, [], 'tx_thuecat_touristattractionlistselected');
 

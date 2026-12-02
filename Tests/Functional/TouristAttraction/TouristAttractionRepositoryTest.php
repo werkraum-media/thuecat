@@ -39,6 +39,8 @@ final class TouristAttractionRepositoryTest extends AbstractFunctionalTestCase
         $this->get(ConfigurationManagerInterface::class)->setRequest(
             new ServerRequest()->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_BE)
         );
+
+        $this->markTestSkipped('The place frontend replaces the attraction frontend in 12.2 and 12.3.');
     }
 
     #[Test]

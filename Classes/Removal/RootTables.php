@@ -27,7 +27,6 @@ namespace WerkraumMedia\ThueCat\Removal;
 final class RootTables
 {
     public const array ALL = [
-        'tx_thuecat_tourist_attraction',
         'tx_thuecat_place',
         'tx_thuecat_trail',
         'tx_events_domain_model_event',

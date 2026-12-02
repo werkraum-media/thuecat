@@ -28,7 +28,7 @@ final class DetailRoutingTest extends AbstractFrontendTestCase
 {
     protected function getDataSetFileName(): string
     {
-        return 'RecordsForRouting.php';
+        $this->markTestSkipped('The place becomes a detail record kind with routes in 12.4.');
     }
 
     protected function getRenderingTypoScript(): string

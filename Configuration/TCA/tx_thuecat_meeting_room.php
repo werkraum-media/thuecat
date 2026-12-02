@@ -8,8 +8,8 @@ return (static function (string $extensionKey, string $tableName): array {
     $languagePath = 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:' . $tableName;
     $booleanItems = [
         ['label' => '', 'value' => ''],
-        ['label' => 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_tourist_attraction.boolean.true', 'value' => 'true'],
-        ['label' => 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_tourist_attraction.boolean.false', 'value' => 'false'],
+        ['label' => 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_place.boolean.true', 'value' => 'true'],
+        ['label' => 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_place.boolean.false', 'value' => 'false'],
     ];
     $integer = static fn (string $field): array => [
         'label' => $languagePath . '.' . $field,
@@ -127,7 +127,7 @@ return (static function (string $extensionKey, string $tableName): array {
                     'default' => '0',
                     'items' => [
                         [
-                            'label' => 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_tourist_attraction.managed_by.unkown',
+                            'label' => $languagePath . '.managed_by.unkown',
                             'value' => 0,
                         ],
                     ],
@@ -181,7 +181,7 @@ return (static function (string $extensionKey, string $tableName): array {
                 'showitem' => '--palette--;;language, disable, title, description, main_image, media_files, floor_plan,
                 floor_size, room_height, capacity_banquet, capacity_classroom, capacity_theatre, capacity_standing,
                 facilities, number_of_rooms, amenity_features, bookable, url, tour_booking_page, remote_id, tstamp,
-                --div--;LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_tourist_attraction.tab.relations,
+                --div--;LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_place.tab.relations,
                 managed_by, contained_rooms,
                 --div--;core.form.tabs:categories, categories, keywords',
             ],

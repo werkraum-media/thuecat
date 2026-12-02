@@ -57,8 +57,8 @@ final class ReferenceIndexUpdateTest extends AbstractRemovalTestCase
     #[Test]
     public function aJobUpdatingTheIndexKeepsAnOrganisationOnlyTheMissingEntryProtects(): void
     {
-        $job = $this->startJob(Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Folder, 10), true);
-        $this->get(RemoveRootHandler::class)(new RemoveRoot($job, 'tx_thuecat_tourist_attraction', 100));
+        $job = $this->startJob(Selection::ofKind('tx_thuecat_place', Scope::Folder, 10), true);
+        $this->get(RemoveRootHandler::class)(new RemoveRoot($job, 'tx_thuecat_place', 100));
 
         $this->assertFalse($this->isDeleted('tx_thuecat_organisation', 101));
     }
@@ -66,7 +66,7 @@ final class ReferenceIndexUpdateTest extends AbstractRemovalTestCase
     #[Test]
     public function aJobSkippingTheUpdateLeavesTheIndexAlone(): void
     {
-        $this->startJob(Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Folder, 10));
+        $this->startJob(Selection::ofKind('tx_thuecat_place', Scope::Folder, 10));
 
         $this->assertFalse($this->referenceExists('tx_thuecat_trail', 100, 'tx_thuecat_organisation', 101));
     }
@@ -75,7 +75,7 @@ final class ReferenceIndexUpdateTest extends AbstractRemovalTestCase
     public function anUpdateLessThan24HoursOldIsNotRepeated(): void
     {
         $this->get(Registry::class)->set('core', 'sys_refindex_lastUpdate', self::NOW - 86399);
-        $this->startJob(Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Folder, 10), true);
+        $this->startJob(Selection::ofKind('tx_thuecat_place', Scope::Folder, 10), true);
 
         $this->assertFalse($this->referenceExists('tx_thuecat_trail', 100, 'tx_thuecat_organisation', 101));
     }
@@ -84,7 +84,7 @@ final class ReferenceIndexUpdateTest extends AbstractRemovalTestCase
     public function anUpdate24HoursOldIsRepeated(): void
     {
         $this->get(Registry::class)->set('core', 'sys_refindex_lastUpdate', self::NOW - 86400);
-        $this->startJob(Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Folder, 10), true);
+        $this->startJob(Selection::ofKind('tx_thuecat_place', Scope::Folder, 10), true);
 
         $this->assertTrue($this->referenceExists('tx_thuecat_trail', 100, 'tx_thuecat_organisation', 101));
     }

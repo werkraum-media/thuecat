@@ -37,14 +37,11 @@ final class ImportTabTest extends AbstractFunctionalTestCase
     public static function tables(): iterable
     {
         foreach ([
-            'tx_thuecat_tourist_attraction',
             'tx_thuecat_trail',
             'tx_thuecat_organisation',
             'tx_thuecat_town',
-            'tx_thuecat_tourist_information',
             'tx_thuecat_place',
             'tx_thuecat_meeting_room',
-            'tx_thuecat_parking_facility',
             'tx_events_domain_model_organizer',
         ] as $table) {
             yield $table => [$table, ['import_identity' => ['remote_id'], ...self::ORIGIN_PALETTE]];

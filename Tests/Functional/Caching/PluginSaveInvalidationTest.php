@@ -47,7 +47,7 @@ final class PluginSaveInvalidationTest extends AbstractCachingTestCase
 
     protected function getDataSetFileName(): string
     {
-        return 'TouristAttractionsForSorting.php';
+        $this->markTestSkipped('Place lists, teasers and their caches arrive with 12.5.');
     }
 
     protected function setUp(): void

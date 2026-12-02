@@ -117,9 +117,9 @@ deptrac:
     - name: Legacy
       collectors:
         - type: classNameRegex
-          value: '#^WerkraumMedia\\ThueCat\\Domain\\Model\\Backend\\(MeetingRoom|Organisation|ParkingFacility|TouristInformation|Town|Trail)$#'
+          value: '#^WerkraumMedia\\ThueCat\\Domain\\Model\\Backend\\(MeetingRoom|Organisation|Town|Trail)$#'
         - type: classNameRegex
-          value: '#^WerkraumMedia\\ThueCat\\Domain\\Repository\\Backend\\(Organisation|ParkingFacility|Town)Repository$#'
+          value: '#^WerkraumMedia\\ThueCat\\Domain\\Repository\\Backend\\(Organisation|Town)Repository$#'
 
   ruleset:
     ImportCommand: [ImportEngine, ImportModel, ImportRepository, Service]

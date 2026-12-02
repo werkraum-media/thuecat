@@ -42,25 +42,29 @@ final class RemovalSelectionTest extends AbstractFunctionalTestCase
      */
     public static function selections(): iterable
     {
-        yield 'attractions of a folder, translation and deleted row left out, missing remote ID included' => [
-            Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Folder, 10),
-            [['tx_thuecat_tourist_attraction', 1], ['tx_thuecat_tourist_attraction', 2]],
+        yield 'places of a folder, translation and deleted row left out, missing remote ID included' => [
+            Selection::ofKind('tx_thuecat_place', Scope::Folder, 10),
+            [['tx_thuecat_place', 2], ['tx_thuecat_place', 11], ['tx_thuecat_place', 12]],
         ];
-        yield 'attractions of a site, other site left out' => [
-            Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Site, 1),
+        yield 'places of a site, other site left out' => [
+            Selection::ofKind('tx_thuecat_place', Scope::Site, 1),
             [
-                ['tx_thuecat_tourist_attraction', 1],
-                ['tx_thuecat_tourist_attraction', 2],
-                ['tx_thuecat_tourist_attraction', 4],
+                ['tx_thuecat_place', 1],
+                ['tx_thuecat_place', 2],
+                ['tx_thuecat_place', 11],
+                ['tx_thuecat_place', 12],
+                ['tx_thuecat_place', 14],
             ],
         ];
-        yield 'attractions of the instance' => [
-            Selection::ofKind('tx_thuecat_tourist_attraction', Scope::Instance),
+        yield 'places of the instance' => [
+            Selection::ofKind('tx_thuecat_place', Scope::Instance),
             [
-                ['tx_thuecat_tourist_attraction', 1],
-                ['tx_thuecat_tourist_attraction', 2],
-                ['tx_thuecat_tourist_attraction', 4],
-                ['tx_thuecat_tourist_attraction', 5],
+                ['tx_thuecat_place', 1],
+                ['tx_thuecat_place', 2],
+                ['tx_thuecat_place', 11],
+                ['tx_thuecat_place', 12],
+                ['tx_thuecat_place', 14],
+                ['tx_thuecat_place', 15],
             ],
         ];
         yield 'trails of a folder' => [
@@ -73,7 +77,7 @@ final class RemovalSelectionTest extends AbstractFunctionalTestCase
         ];
         yield 'origin 32 in a site, across root tables, other site and translations left out' => [
             Selection::ofOrigin(1, 32),
-            [['tx_thuecat_tourist_attraction', 1], ['tx_thuecat_place', 1], ['tx_events_domain_model_event', 1]],
+            [['tx_thuecat_place', 1], ['tx_thuecat_place', 11], ['tx_events_domain_model_event', 1]],
         ];
         yield 'origin 7 in a site' => [
             Selection::ofOrigin(1, 7),

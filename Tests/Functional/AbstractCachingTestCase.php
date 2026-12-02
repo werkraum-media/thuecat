@@ -56,7 +56,7 @@ abstract class AbstractCachingTestCase extends AbstractFrontendTestCase
     /** A subclass needing a particular page tree names its own fixture. */
     protected function getDataSetFileName(): string
     {
-        return 'TouristAttractionsForList.php';
+        return 'TrailsForCaching.php';
     }
 
     /**

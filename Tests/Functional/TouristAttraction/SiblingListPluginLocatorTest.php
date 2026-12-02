@@ -33,7 +33,7 @@ final class SiblingListPluginLocatorTest extends AbstractFrontendTestCase
 {
     protected function getDataSetFileName(): string
     {
-        return 'TouristAttractionsForResolver.php';
+        $this->markTestSkipped('The place frontend replaces the attraction frontend in 12.2 and 12.3.');
     }
 
     protected function getRenderingTypoScript(): string

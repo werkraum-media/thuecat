@@ -39,10 +39,7 @@ final class RecordTables
 {
     public const array STANDALONE = [
         EventEntity::TABLE,
-        'tx_thuecat_tourist_attraction',
         PlaceEntity::TABLE,
-        'tx_thuecat_tourist_information',
-        'tx_thuecat_parking_facility',
         TownEntity::TABLE,
         OrganisationEntity::TABLE,
         MeetingRoomEntity::TABLE,

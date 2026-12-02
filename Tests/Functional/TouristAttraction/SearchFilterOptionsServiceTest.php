@@ -38,7 +38,7 @@ final class SearchFilterOptionsServiceTest extends AbstractFrontendTestCase
 {
     protected function getDataSetFileName(): string
     {
-        return 'TouristAttractionsForFilter.php';
+        $this->markTestSkipped('The place frontend replaces the attraction frontend in 12.2 and 12.3.');
     }
 
     #[Test]

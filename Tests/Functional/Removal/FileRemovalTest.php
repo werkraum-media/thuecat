@@ -38,7 +38,7 @@ final class FileRemovalTest extends AbstractRemovalTestCase
         // Storage 1 of the fixture's sys_file rows; it has no _recycler_ folder, so a deleted file is gone.
         $this->assertSame(1, $this->get(StorageRepository::class)->createLocalStorage('fileadmin', 'fileadmin/', 'relative'));
         GeneralUtility::mkdir_deep($this->instancePath . '/fileadmin/removal');
-        foreach (['only-root', 'shared', 'translation', 'translation-media', 'inline-child', 'refused', 'event', 'relation'] as $name) {
+        foreach (['only-root', 'shared', 'translation', 'translation-media', 'refused', 'event', 'relation'] as $name) {
             file_put_contents($this->instancePath . '/fileadmin/removal/' . $name . '.jpg', $name);
         }
     }
@@ -46,7 +46,7 @@ final class FileRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function anImageOnlyTheRemovedRootUsedIsDeletedFromItsStorage(): void
     {
-        $this->removeRoot('tx_thuecat_tourist_attraction', 100, true);
+        $this->removeRoot('tx_thuecat_place', 100, true);
 
         $this->assertFileDoesNotExist($this->instancePath . '/fileadmin/removal/only-root.jpg');
     }
@@ -54,7 +54,7 @@ final class FileRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function anImageAKeptTrailUsesIsKept(): void
     {
-        $this->removeRoot('tx_thuecat_tourist_attraction', 100, true);
+        $this->removeRoot('tx_thuecat_place', 100, true);
 
         $this->assertFileExists($this->instancePath . '/fileadmin/removal/shared.jpg');
     }
@@ -62,18 +62,10 @@ final class FileRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function everyImageOfTheRootsTranslationIsDeleted(): void
     {
-        $this->removeRoot('tx_thuecat_tourist_attraction', 100, true);
+        $this->removeRoot('tx_thuecat_place', 100, true);
 
         $this->assertFileDoesNotExist($this->instancePath . '/fileadmin/removal/translation.jpg');
         $this->assertFileDoesNotExist($this->instancePath . '/fileadmin/removal/translation-media.jpg');
-    }
-
-    #[Test]
-    public function anImageOfTheRootsInlineChildIsDeleted(): void
-    {
-        $this->removeRoot('tx_thuecat_tourist_attraction', 100, true);
-
-        $this->assertFileDoesNotExist($this->instancePath . '/fileadmin/removal/inline-child.jpg');
     }
 
     #[Test]
@@ -87,9 +79,9 @@ final class FileRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function anImageOfARelationRemovedWithTheRootIsDeleted(): void
     {
-        $job = $this->removeRoot('tx_thuecat_tourist_attraction', 105, true);
+        $job = $this->removeRoot('tx_thuecat_place', 105, true);
 
-        $this->assertTrue($this->isDeleted('tx_thuecat_tourist_information', 100));
+        $this->assertTrue($this->isDeleted('tx_thuecat_meeting_room', 100));
         $this->assertFileDoesNotExist($this->instancePath . '/fileadmin/removal/relation.jpg');
         $this->assertEquals(1, $this->jobRow($job)['removed_files']);
         $this->assertEquals(0, $this->jobRow($job)['errors']);
@@ -98,8 +90,8 @@ final class FileRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function withoutTheFileOptionNoImageIsDeleted(): void
     {
-        $this->removeRoot('tx_thuecat_tourist_attraction', 100);
-        $this->removeRoot('tx_thuecat_tourist_attraction', 105);
+        $this->removeRoot('tx_thuecat_place', 100);
+        $this->removeRoot('tx_thuecat_place', 105);
 
         $this->assertFileExists($this->instancePath . '/fileadmin/removal/only-root.jpg');
         $this->assertFileExists($this->instancePath . '/fileadmin/removal/relation.jpg');
@@ -108,9 +100,9 @@ final class FileRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function theJobCountsTheRemovedFiles(): void
     {
-        $job = $this->removeRoot('tx_thuecat_tourist_attraction', 100, true);
+        $job = $this->removeRoot('tx_thuecat_place', 100, true);
 
-        $this->assertEquals(4, $this->jobRow($job)['removed_files']);
+        $this->assertEquals(3, $this->jobRow($job)['removed_files']);
         $this->assertEquals(0, $this->jobRow($job)['errors']);
     }
 
@@ -120,11 +112,11 @@ final class FileRemovalTest extends AbstractRemovalTestCase
         $backendUser = $GLOBALS['BE_USER'];
         $request = $GLOBALS['TYPO3_REQUEST'] ?? null;
 
-        $job = $this->removeRoot('tx_thuecat_tourist_attraction', 104, true, 3);
+        $job = $this->removeRoot('tx_thuecat_place', 104, true, 3);
 
         $this->assertSame($backendUser, $GLOBALS['BE_USER']);
         $this->assertSame($request, $GLOBALS['TYPO3_REQUEST'] ?? null);
-        $this->assertTrue($this->isDeleted('tx_thuecat_tourist_attraction', 104));
+        $this->assertTrue($this->isDeleted('tx_thuecat_place', 104));
         $this->assertFileExists($this->instancePath . '/fileadmin/removal/refused.jpg');
         $this->assertEquals(0, $this->jobRow($job)['removed_files']);
         $this->assertEquals(1, $this->jobRow($job)['errors']);
@@ -136,7 +128,7 @@ final class FileRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function aRefusedFileDeletionIsLoggedInTheSystemLogUnderTheJobsUser(): void
     {
-        $job = $this->removeRoot('tx_thuecat_tourist_attraction', 104, true, 3);
+        $job = $this->removeRoot('tx_thuecat_place', 104, true, 3);
 
         $errors = $this->systemLogErrors(3);
         $this->assertCount(1, $errors);

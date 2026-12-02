@@ -35,7 +35,7 @@ final class RelationRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function anOrganisationOnlyTheRemovedRootUsedIsDeleted(): void
     {
-        $this->removeRoot('tx_thuecat_tourist_attraction', 100);
+        $this->removeRoot('tx_thuecat_place', 100);
 
         $this->assertTrue($this->isDeleted('tx_thuecat_organisation', 100));
     }
@@ -43,7 +43,7 @@ final class RelationRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function anOrganisationAKeptTrailUsesIsKept(): void
     {
-        $this->removeRoot('tx_thuecat_tourist_attraction', 100);
+        $this->removeRoot('tx_thuecat_place', 100);
 
         $this->assertFalse($this->isDeleted('tx_thuecat_organisation', 101));
     }
@@ -51,7 +51,7 @@ final class RelationRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function aTownLinkedFromAContentElementIsKept(): void
     {
-        $this->removeRoot('tx_thuecat_tourist_attraction', 101);
+        $this->removeRoot('tx_thuecat_place', 101);
 
         $this->assertFalse($this->isDeleted('tx_thuecat_town', 101));
     }
@@ -59,7 +59,7 @@ final class RelationRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function aReferencedPlaceIsKept(): void
     {
-        $this->removeRoot('tx_thuecat_tourist_attraction', 100);
+        $this->removeRoot('tx_thuecat_place', 100);
 
         $this->assertFalse($this->isDeleted('tx_thuecat_place', 2));
     }
@@ -67,7 +67,7 @@ final class RelationRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function aCategoryIsKept(): void
     {
-        $this->removeRoot('tx_thuecat_tourist_attraction', 100);
+        $this->removeRoot('tx_thuecat_place', 100);
 
         $this->assertFalse($this->isDeleted('sys_category', 100));
     }
@@ -75,7 +75,7 @@ final class RelationRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function anUnreferencedOrganisationInTheSameFolderIsKept(): void
     {
-        $this->removeRoot('tx_thuecat_tourist_attraction', 100);
+        $this->removeRoot('tx_thuecat_place', 100);
 
         $this->assertFalse($this->isDeleted('tx_thuecat_organisation', 103));
     }
@@ -83,7 +83,7 @@ final class RelationRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function aRelationReachedThroughADeletedRelationIsDeletedWhenUnused(): void
     {
-        $this->removeRoot('tx_thuecat_tourist_attraction', 100);
+        $this->removeRoot('tx_thuecat_place', 100);
 
         $this->assertTrue($this->isDeleted('tx_thuecat_town', 100));
         $this->assertTrue($this->isDeleted('tx_thuecat_organisation', 102));
@@ -92,7 +92,7 @@ final class RelationRemovalTest extends AbstractRemovalTestCase
     #[Test]
     public function aRelationsOwnTranslationDoesNotKeepIt(): void
     {
-        $this->removeRoot('tx_thuecat_tourist_attraction', 102);
+        $this->removeRoot('tx_thuecat_place', 102);
 
         $this->assertTrue($this->isDeleted('tx_thuecat_organisation', 105));
     }
@@ -111,20 +111,20 @@ final class RelationRemovalTest extends AbstractRemovalTestCase
     {
         $this->importCSVDataSet(__DIR__ . '/Fixtures/Editor.csv');
 
-        $job = $this->removeRoot('tx_thuecat_tourist_attraction', 102, false, 2);
+        $job = $this->removeRoot('tx_thuecat_place', 102, false, 2);
 
-        $this->assertTrue($this->isDeleted('tx_thuecat_tourist_attraction', 102));
+        $this->assertTrue($this->isDeleted('tx_thuecat_place', 102));
         $this->assertFalse($this->isDeleted('tx_thuecat_organisation', 105));
         $this->assertEquals(0, $this->jobRow($job)['removed_relations']);
         $errorLog = $this->jobRow($job)['error_log'];
         $this->assertIsString($errorLog);
-        $this->assertMatchesRegularExpression('/^tx_thuecat_tourist_attraction:102 tx_thuecat_organisation:105 \S/', $errorLog);
+        $this->assertMatchesRegularExpression('/^tx_thuecat_place:102 tx_thuecat_organisation:105 \S/', $errorLog);
     }
 
     #[Test]
     public function theJobCountsTheRemovedRelations(): void
     {
-        $job = $this->removeRoot('tx_thuecat_tourist_attraction', 100);
+        $job = $this->removeRoot('tx_thuecat_place', 100);
 
         $this->assertEquals(3, $this->jobRow($job)['removed_relations']);
         $this->assertEquals(0, $this->jobRow($job)['errors']);

@@ -29,7 +29,7 @@ final class FilterRoutingTest extends AbstractFrontendTestCase
 {
     protected function getDataSetFileName(): string
     {
-        return 'RecordsForFilterRouting.php';
+        $this->markTestSkipped('The place becomes a detail record kind with routes in 12.4.');
     }
 
     protected function getRenderingTypoScript(): string

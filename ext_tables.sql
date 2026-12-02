@@ -6,36 +6,6 @@ CREATE TABLE tx_thuecat_import_log_entry (
 );
 
 
-CREATE TABLE tx_thuecat_tourist_attraction (
-    type varchar(255) DEFAULT 'attraction' NOT NULL,
-    meeting_facilities text,
-    gastro text,
-    serves_cuisine text,
-    entrance text,
-    guided_tour text,
-    monument text,
-    ensemble text,
-    exhibition_objects text,
-    sports_equipment text,
-    amenity_features text,
-    url text,
-    slogan text,
-    start_of_construction text,
-    sanitation text,
-    other_service text,
-    museum_service text,
-    architectural_style text,
-    traffic_infrastructure text,
-    payment_accepted text,
-    digital_offer text,
-    photography text,
-    pets_allowed text,
-    is_accessible_for_free text,
-    public_access text,
-    available_languages text,
-    distance_to_public_transport text,
-);
-
 -- Room equipment lists exceed the varchar(255) TCA derives for an input column (413 characters observed).
 CREATE TABLE tx_thuecat_meeting_room (
     url text,
@@ -43,24 +13,10 @@ CREATE TABLE tx_thuecat_meeting_room (
     amenity_features text,
 );
 
--- manages_* / tourist_information: reverse views of type none, which core gives no column. Kept with
--- the definition their former inline fields had, as the form reads every shown field from the row.
+-- manages_towns: a reverse view of type none, which core gives no column. Kept with the definition its
+-- former inline field had, as the form reads every shown field from the row.
 CREATE TABLE tx_thuecat_organisation (
     manages_towns int(10) unsigned DEFAULT '0' NOT NULL,
-    manages_tourist_information int(10) unsigned DEFAULT '0' NOT NULL,
-    manages_tourist_attraction int(10) unsigned DEFAULT '0' NOT NULL,
-);
-
-CREATE TABLE tx_thuecat_town (
-    tourist_information int(10) unsigned DEFAULT '0' NOT NULL,
-);
-
-CREATE TABLE tx_thuecat_parking_facility (
-    sanitation text,
-    other_service text,
-    traffic_infrastructure text,
-    payment_accepted text,
-    distance_to_public_transport text,
 );
 
 CREATE TABLE tx_thuecat_place (

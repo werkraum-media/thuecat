@@ -45,7 +45,7 @@ final class CategoryAnchorResolverTest extends AbstractImportConfigurationTestCa
             'importThuecatKeywordsStoragePid' => '330',
         ]);
 
-        $pair = $this->resolvePair('tx_thuecat_tourist_attraction', AnchorKind::Keyword);
+        $pair = $this->resolvePair('tx_thuecat_place', AnchorKind::Keyword);
 
         $this->assertSame(110, $pair->parent);
         $this->assertSame(330, $pair->storagePid);
@@ -63,7 +63,7 @@ final class CategoryAnchorResolverTest extends AbstractImportConfigurationTestCa
             'import' => ['thuecat' => ['keywords' => ['parent' => 910, 'storagePid' => 930]]],
         ], 'other_anchors', 900);
 
-        $pair = $this->resolvePair('tx_thuecat_tourist_attraction', AnchorKind::Keyword, 910);
+        $pair = $this->resolvePair('tx_thuecat_place', AnchorKind::Keyword, 910);
 
         $this->assertSame(910, $pair->parent);
         $this->assertSame(930, $pair->storagePid);
@@ -96,7 +96,7 @@ final class CategoryAnchorResolverTest extends AbstractImportConfigurationTestCa
             ],
         ], 'anchors', 300);
 
-        $pair = $this->resolvePair('tx_thuecat_tourist_attraction', AnchorKind::Category);
+        $pair = $this->resolvePair('tx_thuecat_place', AnchorKind::Category);
 
         $this->assertSame(100, $pair->parent);
         $this->assertSame(320, $pair->storagePid);
@@ -151,7 +151,7 @@ final class CategoryAnchorResolverTest extends AbstractImportConfigurationTestCa
             ],
         ], 'anchors', 300);
 
-        $pair = $this->resolvePair('tx_thuecat_tourist_information', AnchorKind::Keyword);
+        $pair = $this->resolvePair('tx_thuecat_organisation', AnchorKind::Keyword);
 
         $this->assertSame(110, $pair->parent);
         $this->assertSame('thuecat', $pair->scope?->value);

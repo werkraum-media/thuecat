@@ -29,7 +29,7 @@ final class TouristAttractionSearchListTest extends AbstractFrontendTestCase
 {
     protected function getDataSetFileName(): string
     {
-        return 'TouristAttractionsForSearchList.php';
+        $this->markTestSkipped('The place frontend replaces the attraction frontend in 12.2 and 12.3.');
     }
 
     protected function getRenderingTypoScript(): string
