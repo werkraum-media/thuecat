@@ -22,6 +22,7 @@ namespace WerkraumMedia\ThueCat\Tests\Functional\Import;
 
 use PHPUnit\Framework\Attributes\Test;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLog;
+use WerkraumMedia\ThueCat\Domain\Repository\Backend\ImportLogReports;
 use WerkraumMedia\ThueCat\Domain\Repository\Backend\ImportLogRepository;
 use WerkraumMedia\ThueCat\Tests\Functional\AbstractImportTestCase;
 
@@ -114,7 +115,7 @@ final class TableMismatchGuardTest extends AbstractImportTestCase
         $this->assertInstanceOf(ImportLog::class, $log);
         $this->assertSame(
             [self::HOTEL . ': Known as tx_thuecat_organisation 7, written as tx_thuecat_place ' . $hotelUid . '.'],
-            $log->getGroupedWarnings()['recordReclassification'] ?? []
+            $this->get(ImportLogReports::class)->forLog((int)$log->getUid())->groupedWarnings['recordReclassification'] ?? []
         );
     }
 }

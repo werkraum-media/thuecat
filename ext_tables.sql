@@ -1,6 +1,8 @@
 CREATE TABLE tx_thuecat_import_log_entry (
     type varchar(255) DEFAULT 'savingEntity' NOT NULL,
     severity varchar(16) DEFAULT 'info' NOT NULL,
+
+    KEY import_log (import_log, severity),
 );
 
 

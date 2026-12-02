@@ -22,6 +22,7 @@ namespace WerkraumMedia\ThueCat\Tests\Functional\Backend;
 
 use PHPUnit\Framework\Attributes\Test;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLog;
+use WerkraumMedia\ThueCat\Domain\Repository\Backend\ImportLogReports;
 use WerkraumMedia\ThueCat\Domain\Repository\Backend\ImportLogRepository;
 use WerkraumMedia\ThueCat\Tests\Functional\AbstractImportTestCase;
 
@@ -36,7 +37,7 @@ final class EffectiveSettingsInModuleTest extends AbstractImportTestCase
 
         $this->importJob(1);
 
-        $settings = $this->latestLog()->getEffectiveSettings();
+        $settings = $this->get(ImportLogReports::class)->forLog((int)$this->latestLog()->getUid())->effectiveSettings;
 
         $this->assertSame(11, $settings['storagePid'] ?? null);
         $this->assertArrayNotHasKey('importTarget', $settings);
@@ -50,7 +51,7 @@ final class EffectiveSettingsInModuleTest extends AbstractImportTestCase
     {
         $this->importPHPDataSet(__DIR__ . '/Fixtures/LogWithoutSummary.php');
 
-        $this->assertSame([], $this->latestLog()->getEffectiveSettings());
+        $this->assertSame([], $this->get(ImportLogReports::class)->forLog((int)$this->latestLog()->getUid())->effectiveSettings);
     }
 
     private function latestLog(): ImportLog

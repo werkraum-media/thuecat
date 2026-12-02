@@ -42,9 +42,9 @@ use TYPO3\CMS\Core\View\ViewFactoryData;
 use TYPO3\CMS\Core\View\ViewFactoryInterface;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportConfigurationOverviewRow;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportJobOverviewRow;
-use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLog;
+use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLogReport;
 use WerkraumMedia\ThueCat\Domain\Repository\Backend\ImportConfigurationOverview;
-use WerkraumMedia\ThueCat\Domain\Repository\Backend\ImportLogRepository;
+use WerkraumMedia\ThueCat\Domain\Repository\Backend\ImportLogReports;
 use WerkraumMedia\ThueCat\Import\Job\ImportJob;
 use WerkraumMedia\ThueCat\Import\Job\ImportJobs;
 
@@ -81,7 +81,7 @@ class ImportController
         protected readonly ImportConfigurationOverview $configurationOverview,
         protected readonly SiteFinder $siteFinder,
         protected readonly LanguageServiceFactory $languageServiceFactory,
-        protected readonly ImportLogRepository $importLogRepository,
+        protected readonly ImportLogReports $importLogReports,
         protected readonly UriBuilder $uriBuilder,
         protected readonly ImportJobs $importJobs,
         protected readonly FlashMessageService $flashMessageService,
@@ -308,21 +308,21 @@ class ImportController
     /**
      * @param list<string> $openFolds
      *
-     * @return array{row: ImportJobOverviewRow, trigger: string, user: string, hasLog: bool, log: ImportLog|null, logOpen: bool, progress: int, estimate: string}
+     * @return array{row: ImportJobOverviewRow, trigger: string, user: string, hasLog: bool, log: ImportLogReport|null, logOpen: bool, progress: int, estimate: string}
      */
     protected function listedJob(ImportJobOverviewRow $job, bool $hasLog, bool $jobsOpen, array $openFolds): array
     {
         $user = $job->backendUser > 0 ? BackendUtility::getRecord('be_users', $job->backendUser)['username'] ?? '' : '';
         $logOpen = in_array('log-' . $job->uid, $openFolds, true);
         // A log holds an entry per record, so only the one the user can see is loaded.
-        $log = $hasLog && $logOpen && $jobsOpen ? $this->importLogRepository->findByUid($job->importLog) : null;
+        $log = $hasLog && $logOpen && $jobsOpen ? $this->importLogReports->forLog($job->importLog) : null;
 
         return [
             'row' => $job,
             'trigger' => $this->getLanguageService()->sL(self::LABELS . 'job.trigger.' . $job->trigger),
             'user' => is_string($user) ? $user : '',
             'hasLog' => $hasLog,
-            'log' => $log instanceof ImportLog ? $log : null,
+            'log' => $log,
             'logOpen' => $logOpen,
             'progress' => $job->totalItems > 0 ? intdiv(100 * $job->finishedItems, $job->totalItems) : 0,
             'estimate' => $job->estimate === null ? '' : $this->estimate($job->estimate),

@@ -27,6 +27,7 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Schema\TcaSchemaFactory;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLog;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLogEntry\StorageFolderEmpty;
+use WerkraumMedia\ThueCat\Domain\Repository\Backend\ImportLogReports;
 use WerkraumMedia\ThueCat\Domain\Repository\Backend\ImportLogRepository;
 use WerkraumMedia\ThueCat\Import\SyncChannel\SyncWindow;
 use WerkraumMedia\ThueCat\Tests\Functional\AbstractSyncChannelImportTestCase;
@@ -135,7 +136,7 @@ final class SyncChannelEmptyFolderTest extends AbstractSyncChannelImportTestCase
         }
 
         $this->assertCount(1, $found);
-        $this->assertSame(['Storage folder 50 holds no record after the import.'], $log->getGroupedWarnings()['storageFolderEmpty'] ?? []);
+        $this->assertSame(['Storage folder 50 holds no record after the import.'], $this->get(ImportLogReports::class)->forLog((int)$log->getUid())->groupedWarnings['storageFolderEmpty'] ?? []);
     }
 
     /**

@@ -40,24 +40,4 @@ class EffectiveSettings extends ImportLogEntry
     {
         return '';
     }
-
-    /**
-     * @return array<string, string|int>
-     */
-    public function getSettings(): array
-    {
-        $decoded = json_decode($this->context, true);
-        if (!is_array($decoded)) {
-            return [];
-        }
-
-        $settings = [];
-        foreach ($decoded as $name => $value) {
-            if (is_string($value) || is_int($value)) {
-                $settings[(string)$name] = $value;
-            }
-        }
-
-        return $settings;
-    }
 }

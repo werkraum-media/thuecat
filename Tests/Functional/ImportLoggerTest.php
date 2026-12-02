@@ -24,6 +24,7 @@ use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLog;
+use WerkraumMedia\ThueCat\Domain\Repository\Backend\ImportLogReports;
 use WerkraumMedia\ThueCat\Domain\Repository\Backend\ImportLogRepository;
 use WerkraumMedia\ThueCat\Import\ImportLogger;
 
@@ -93,8 +94,7 @@ final class ImportLoggerTest extends AbstractImportTestCase
         $log = $this->get(ImportLogRepository::class)->findAll()->getFirst();
         $this->assertInstanceOf(ImportLog::class, $log);
 
-        $this->assertTrue($log->hasErrors());
-        $errors = $log->getListOfErrors();
+        $errors = $this->get(ImportLogReports::class)->forLog((int)$log->getUid())->listOfErrors;
         $this->assertNotSame([], $errors);
         $this->assertStringContainsString('DataHandler refused the row', implode("\n", $errors));
         $this->assertStringContainsString('upstream returned 500', implode("\n", $errors));

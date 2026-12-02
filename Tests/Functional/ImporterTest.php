@@ -23,8 +23,6 @@ namespace WerkraumMedia\ThueCat\Tests\Functional;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Schema\TcaSchemaFactory;
-use WerkraumMedia\ThueCat\Domain\Model\Backend\ImportLog;
-use WerkraumMedia\ThueCat\Domain\Repository\Backend\ImportLogRepository;
 use WerkraumMedia\ThueCat\Import\EventPlaceMatcher;
 use WerkraumMedia\ThueCat\Import\FetchFailureVerdict;
 use WerkraumMedia\ThueCat\Import\Importer\FetchData;
@@ -586,7 +584,6 @@ final class ImporterTest extends AbstractImportTestCase
         $this->importJob(1);
 
         $this->assertSame([], $this->getLogEntriesOfType('referenceUnrelatable'), 'The POI relates now, and the unmodelled reference never produced a record.');
-        $this->assertCount(0, $this->fetchImportLog()->getUnrelatableReferences());
 
         // The park imported as a place and landed on contained_in_place.
         $parkUid = $this->fetchUidByRemoteId(
@@ -597,15 +594,6 @@ final class ImporterTest extends AbstractImportTestCase
         $this->assertSame((string)$parkUid, $this->fetchContainedInAttractionOf('https://thuecat.org/resources/attraction-contained-in-a-poi'));
 
         $this->assertSame([], $this->getLogEntriesOfType('mappingError'));
-    }
-
-    private function fetchImportLog(): ImportLog
-    {
-        $logs = $this->get(ImportLogRepository::class)->findAll();
-        $log = $logs->getFirst();
-        $this->assertInstanceOf(ImportLog::class, $log);
-
-        return $log;
     }
 
     private function fetchContainedInAttractionOf(string $remoteId): string
