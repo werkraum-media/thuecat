@@ -65,11 +65,15 @@ Each record is deleted through the DataHandler, so its translations, inline chil
 opening hours, dates and so on) and file references go with it. Deleted records stay in the database
 as soft-deleted rows until a cleanup task removes them, see :ref:`maintenance-cleanup-tasks`.
 
-Organisations, towns, tourist information, parking facilities, meeting rooms, event organizers and
-event locations the removed record referenced are deleted too when no other record references them
-any longer. A relation still used by another record, or linked from a content element's text, is
-kept. Categories and keywords are never deleted, and neither is a POI, place, trail or event that a
-removed record merely referenced.
+Organisations, towns, meeting rooms, event organizers and event locations the removed record
+referenced are deleted too when no other record references them any longer. A relation still used by
+another record, or linked from a content element's text, is kept. Categories and keywords are never
+deleted, and neither is a place, trail or event that a removed record merely referenced.
+
+Vocabulary terms (payment methods, amenities and the like) are deleted only when a job removes the
+last place of their storage folder, and then only the terms no other record references. While a
+folder holds places, its terms stay, even those no place relates any more, so the next import can
+relate them again.
 
 .. _removal-module-reference-index:
 

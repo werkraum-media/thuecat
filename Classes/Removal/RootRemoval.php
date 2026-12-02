@@ -47,6 +47,7 @@ class RootRemoval
         protected readonly FileUsage $fileUsage,
         protected readonly FileRemoval $fileRemoval,
         protected readonly JobBackendUser $jobBackendUser,
+        protected readonly FolderTerms $folderTerms,
     ) {
     }
 
@@ -59,6 +60,7 @@ class RootRemoval
         $backendUser = $this->jobBackendUser->of($job->backendUser);
         $candidates = $this->relationUsage->candidatesOf($root->table, $root->uid);
         $fileCandidates = $job->removeFiles ? $this->fileUsage->candidatesOf($root->table, $root->uid) : [];
+        $folder = $this->folderTerms->folderOf($root);
 
         // Translations, inline children and file references follow the root.
         $errors = $this->delete($root->table, $root->uid, $backendUser);
@@ -66,7 +68,7 @@ class RootRemoval
             return new RootOutcome(false, false, $errors);
         }
 
-        $relations = $this->removeUnused($candidates, $backendUser, $job->removeFiles);
+        $relations = $this->removeUnused([...$candidates, ...$this->folderTerms->candidatesOf($folder)], $backendUser, $job->removeFiles);
         $files = $this->removeUnusedFiles(
             array_keys(array_flip([...$fileCandidates, ...$relations->fileCandidates])),
             $backendUser,
