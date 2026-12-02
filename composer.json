@@ -93,7 +93,7 @@
         ]
     },
     "extra": {
-        "branch-alias": {"dev-main": "7.x-dev"},
+        "branch-alias": {"dev-main": "8.x-dev"},
         "typo3/cms": {
             "cms-package-dir": "{$vendor-dir}/typo3/cms",
             "extension-key": "thuecat",
