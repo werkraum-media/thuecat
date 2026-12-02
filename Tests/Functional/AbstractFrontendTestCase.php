@@ -76,7 +76,7 @@ abstract class AbstractFrontendTestCase extends AbstractFunctionalTestCase
     {
         return new InternalRequest()
             ->withPageId($pageId)
-            ->withQueryParams(['tx_thuecat_touristattractionlist' => ['demand' => $demand]])
+            ->withQueryParams(['tx_thuecat_placelist' => ['demand' => $demand]])
         ;
     }
 
@@ -86,8 +86,8 @@ abstract class AbstractFrontendTestCase extends AbstractFunctionalTestCase
      * The record argument is cacheable, so a request without a cHash 404s; a
      * real list link carries one, and this computes it the same way core does.
      *
-     * @param string $plugin   plugin namespace, e.g. `tx_thuecat_touristattractionshow`
-     * @param string $argument the action's record argument, e.g. `attraction`
+     * @param string $plugin   plugin namespace, e.g. `tx_thuecat_placeshow`
+     * @param string $argument the action's record argument, e.g. `place`
      */
     protected function detailRequest(
         string $plugin,
@@ -110,9 +110,9 @@ abstract class AbstractFrontendTestCase extends AbstractFunctionalTestCase
         ;
     }
 
-    protected function attractionShowRequest(string $attractionUid, int $pageId = 10, int $languageId = 0): InternalRequest
+    protected function placeShowRequest(string $placeUid, int $pageId = 10, int $languageId = 0): InternalRequest
     {
-        return $this->detailRequest('tx_thuecat_touristattractionshow', 'attraction', $attractionUid, $pageId, $languageId);
+        return $this->detailRequest('tx_thuecat_placeshow', 'place', $placeUid, $pageId, $languageId);
     }
 
     /**

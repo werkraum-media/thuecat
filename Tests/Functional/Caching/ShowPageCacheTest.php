@@ -34,7 +34,7 @@ use WerkraumMedia\ThueCat\Tests\Functional\AbstractCachingTestCase;
  */
 final class ShowPageCacheTest extends AbstractCachingTestCase
 {
-    private const string TABLE = 'tx_thuecat_tourist_attraction';
+    private const string TABLE = 'tx_thuecat_place';
 
     protected function getDataSetFileName(): string
     {
@@ -77,7 +77,7 @@ final class ShowPageCacheTest extends AbstractCachingTestCase
         // Via detailRequest: the record argument is cacheable, so a request
         // without a valid cHash never reaches the controller.
         $this->executeFrontendSubRequest(
-            $this->attractionShowRequest('23', 11)
+            $this->placeShowRequest('23', 11)
         );
 
         $this->assertNotSame([], $this->cacheIdentifiersTaggedWith('pages', self::TABLE . '_23'), 'A record shown via the query parameter must tag the page.');

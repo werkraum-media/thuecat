@@ -1,0 +1,106 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the TYPO3 CMS extension "thuecat".
+ *
+ * Copyright (C) werkraum-media <https://werkraum-media.de/>
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the Free
+ * Software Foundation; either version 2 of the License, or (at your option)
+ * any later version.
+ *
+ * For the full license text, see the LICENSE file distributed with this
+ * extension.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+namespace WerkraumMedia\ThueCat\Tests\Functional\Place;
+
+use PHPUnit\Framework\Attributes\Test;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\FilterOption;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\FilterScope;
+use WerkraumMedia\ThueCat\Service\FilterField\OptionProvider\CommaColumnOptionProvider;
+use WerkraumMedia\ThueCat\Service\FilterField\TownFilterField;
+use WerkraumMedia\ThueCat\Tests\Functional\AbstractFrontendTestCase;
+
+final class PlaceSeveralTownsTest extends AbstractFrontendTestCase
+{
+    protected function getDataSetFileName(): string
+    {
+        return 'PlacesInSeveralTowns.php';
+    }
+
+    /**
+     * @param array<string, mixed> $search
+     */
+    private function requestWithSearch(array $search): string
+    {
+        $request = $this->listDemandRequest(10, $search);
+
+        return $this->executeFrontendSubRequestAndReturnBody($request);
+    }
+
+    #[Test]
+    public function attractionInTwoTownsMatchesAFilterOnEither(): void
+    {
+        $erfurt = $this->requestWithSearch(['towns' => ['1']]);
+        $this->assertStringContainsString('Flughafen Erfurt-Weimar', $erfurt);
+        $this->assertStringContainsString('Stadtmuseum Erfurt', $erfurt);
+        $this->assertStringNotContainsString('Goethehaus Weimar', $erfurt);
+
+        $weimar = $this->requestWithSearch(['towns' => ['2']]);
+        $this->assertStringContainsString('Flughafen Erfurt-Weimar', $weimar);
+        $this->assertStringContainsString('Goethehaus Weimar', $weimar);
+        $this->assertStringNotContainsString('Stadtmuseum Erfurt', $weimar);
+    }
+
+    #[Test]
+    public function attractionInTwoSelectedTownsAppearsOnce(): void
+    {
+        $body = $this->requestWithSearch(['towns' => ['1', '2']]);
+
+        $this->assertSame(1, substr_count($body, 'Flughafen Erfurt-Weimar'), 'Matching two selected towns must not duplicate the record.');
+    }
+
+    #[Test]
+    public function filteringOnATownNoRecordCarriesReturnsNothing(): void
+    {
+        $body = $this->requestWithSearch(['towns' => ['3']]);
+
+        $this->assertStringNotContainsString('Flughafen Erfurt-Weimar', $body);
+        $this->assertStringNotContainsString('Stadtmuseum Erfurt', $body);
+        $this->assertStringNotContainsString('Goethehaus Weimar', $body);
+    }
+
+    #[Test]
+    public function filteringOnATownThatDoesNotExistReturnsNothingRatherThanEverything(): void
+    {
+        $body = $this->requestWithSearch(['towns' => ['999']]);
+
+        $this->assertStringNotContainsString('Flughafen Erfurt-Weimar', $body);
+        $this->assertStringNotContainsString('Stadtmuseum Erfurt', $body);
+        $this->assertStringNotContainsString('Goethehaus Weimar', $body);
+    }
+
+    #[Test]
+    public function townFacetUnionsEveryTownItsAttractionsCarrySortedByTitle(): void
+    {
+        $options = $this->get(CommaColumnOptionProvider::class)->provide(
+            new TownFilterField(),
+            new FilterScope('tx_thuecat_place', [11], null, [], [1, 10, 11])
+        );
+
+        $titles = array_map(
+            static fn (FilterOption $town): string => $town->getTitle(),
+            $options->getOptions()
+        );
+
+        // Erfurt and Weimar each carried by two records, listed once; Jena is
+        // stored but carried by none; the town-less record adds nothing.
+        $this->assertSame(['Erfurt', 'Weimar'], $titles);
+    }
+}

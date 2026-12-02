@@ -2,7 +2,7 @@
 
 plugin.tx_thuecat.settings {
     page.pid {
-        thuecat_attraction_show = 10
+        thuecat_place_show = 10
         thuecat_trail_show = 30
     }
     itemsPerPage = 2

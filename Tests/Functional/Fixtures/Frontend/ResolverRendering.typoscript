@@ -2,5 +2,5 @@
 
 # Fallback target when no list shares the search form's page. Deliberately not
 # the shared file's page 10: these tests assert the fallback is used.
-plugin.tx_thuecat.settings.page.pid.thuecat_attraction_search = 40
+plugin.tx_thuecat.settings.page.pid.thuecat_place_search = 40
 plugin.tx_thuecat.settings.itemsPerPage = 10

@@ -1,0 +1,13 @@
+<html
+        xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+        data-namespace-typo3-fluid="true"
+>
+<h2><f:link.action action="show" arguments="{place: place}" pageUid="{settings.page.pid.thuecat_place_show}">{place.title}</f:link.action></h2>
+<p>{place.description}</p>
+<f:if condition="{place.firstAddress}">
+    <f:render partial="Address/Summary" arguments="{address: place.firstAddress}" />
+</f:if>
+<f:if condition="{place.meetingVenue}">
+    <f:render partial="TouristAttraction/MeetingVenueListItem" arguments="{venue: place}" />
+</f:if>
+</html>

@@ -7,39 +7,33 @@ plugin.tx_thuecat {
         partialRootPaths.10 = EXT:thuecat/Resources/Private/Partials/
     }
     settings {
-        page.pid.thuecat_attraction_search = 10
+        page.pid.thuecat_place_search = 10
     }
 }
 
-tt_content.werkraummedia_thuecatattractionlist = EXTBASEPLUGIN
-tt_content.werkraummedia_thuecatattractionlist {
-    extensionName = ThueCat
-    pluginName = TouristAttractionList
-}
-
 # Content-blocks CEs render as plain EXTBASEPLUGIN in tests.
-tt_content.werkraummedia_thuecatattractionlistfiltered = EXTBASEPLUGIN
-tt_content.werkraummedia_thuecatattractionlistfiltered {
+tt_content.werkraummedia_thuecatplacelist = EXTBASEPLUGIN
+tt_content.werkraummedia_thuecatplacelist {
     extensionName = ThueCat
-    pluginName = TouristAttractionList
+    pluginName = PlaceList
 }
 
-tt_content.werkraummedia_thuecatattractionsearch = EXTBASEPLUGIN
-tt_content.werkraummedia_thuecatattractionsearch {
+tt_content.werkraummedia_thuecatplacesearch = EXTBASEPLUGIN
+tt_content.werkraummedia_thuecatplacesearch {
     extensionName = ThueCat
-    pluginName = TouristAttractionSearch
+    pluginName = PlaceSearch
 }
 
-tt_content.werkraummedia_thuecatattractionlistselected = EXTBASEPLUGIN
-tt_content.werkraummedia_thuecatattractionlistselected {
+tt_content.werkraummedia_thuecatplacelistselected = EXTBASEPLUGIN
+tt_content.werkraummedia_thuecatplacelistselected {
     extensionName = ThueCat
-    pluginName = TouristAttractionListSelected
+    pluginName = PlaceListSelected
 }
 
-tt_content.werkraummedia_thuecatattractionshow = EXTBASEPLUGIN
-tt_content.werkraummedia_thuecatattractionshow {
+tt_content.werkraummedia_thuecatplaceshow = EXTBASEPLUGIN
+tt_content.werkraummedia_thuecatplaceshow {
     extensionName = ThueCat
-    pluginName = TouristAttractionShow
+    pluginName = PlaceShow
 }
 
 tt_content.werkraummedia_thuecattraillistselected = EXTBASEPLUGIN

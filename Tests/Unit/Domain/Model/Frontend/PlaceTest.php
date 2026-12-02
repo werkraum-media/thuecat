@@ -110,14 +110,14 @@ final class PlaceTest extends TestCase
 
         $this->assertSame(
             [PlaceFacet::Gastronomy, PlaceFacet::Lodging, PlaceFacet::MeetingVenue],
-            $subject->getFacets()
+            $subject->getFacetMembers()
         );
     }
 
     #[Test]
     public function returnsNoFacetForAPlainPlace(): void
     {
-        $this->assertSame([], new Place()->getFacets());
+        $this->assertSame([], new Place()->getFacetMembers());
     }
 
     #[Test]

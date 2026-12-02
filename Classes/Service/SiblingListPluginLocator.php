@@ -51,8 +51,12 @@ class SiblingListPluginLocator
      * @var string[]
      */
     protected array $listContentTypes = [
-        'werkraummedia_thuecatattractionlist',
-        'werkraummedia_thuecatattractionlistfiltered',
+        'werkraummedia_thuecatplacelist',
+        'werkraummedia_thuecatplacelistattractions',
+        'werkraummedia_thuecatplacelistgastronomy',
+        'werkraummedia_thuecatplacelistlodging',
+        'werkraummedia_thuecatplacelistshopping',
+        'werkraummedia_thuecatplacelistmeetingvenues',
     ];
 
     public function __construct(

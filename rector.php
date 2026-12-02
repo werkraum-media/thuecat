@@ -60,7 +60,7 @@ return RectorConfig::configure()
         AddSeeTestAnnotationRector::class,
         // The frontend application rebuilds the date aspect from EXEC_TIME on every request.
         DateTimeAspectInsteadOfGlobalsExecTimeRector::class => [
-            __DIR__ . '/Tests/Functional/TouristAttraction/TouristAttractionShowTest.php',
+            __DIR__ . '/Tests/Functional/Place/PlaceShowTest.php',
         ],
         // Infers mixed[][] from the one nested assignment; the DataHandler field array holds scalars too.
         AddParamArrayDocblockFromAssignsParamToParamReferenceRector::class => [

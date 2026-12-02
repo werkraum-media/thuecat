@@ -7,7 +7,7 @@ use TYPO3\CMS\Backend\Form\FormDataProvider\TcaCategory;
 use TYPO3\CMS\Backend\Form\FormDataProvider\TcaSelectTreeItems;
 use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
-use WerkraumMedia\ThueCat\Controller\TouristAttractionController;
+use WerkraumMedia\ThueCat\Controller\PlaceController;
 use WerkraumMedia\ThueCat\Controller\TrailController;
 use WerkraumMedia\ThueCat\Frontend\Cache\FrontendCacheRegistration;
 use WerkraumMedia\ThueCat\Import\ImportCacheRegistration;
@@ -35,26 +35,26 @@ FrontendCacheRegistration::register();
     // Non-cacheable: the plugin's own caches serve the rendered result.
     ExtensionUtility::registerControllerActions(
         'ThueCat',
-        'TouristAttractionList',
-        [TouristAttractionController::class => ['list']],
-        [TouristAttractionController::class => ['list']]
+        'PlaceList',
+        [PlaceController::class => ['filteredList']],
+        [PlaceController::class => ['filteredList']]
     );
     ExtensionUtility::registerControllerActions(
         'ThueCat',
-        'TouristAttractionShow',
-        [TouristAttractionController::class => ['show']],
+        'PlaceShow',
+        [PlaceController::class => ['show']],
         []
     );
     ExtensionUtility::registerControllerActions(
         'ThueCat',
-        'TouristAttractionSearch',
-        [TouristAttractionController::class => ['searchForm']],
-        [TouristAttractionController::class => ['searchForm']]
+        'PlaceSearch',
+        [PlaceController::class => ['searchForm']],
+        [PlaceController::class => ['searchForm']]
     );
     ExtensionUtility::registerControllerActions(
         'ThueCat',
-        'TouristAttractionListSelected',
-        [TouristAttractionController::class => ['selectedList']],
+        'PlaceListSelected',
+        [PlaceController::class => ['selectedList']],
         []
     );
     ExtensionUtility::registerControllerActions(
@@ -73,10 +73,10 @@ FrontendCacheRegistration::register();
     // Both actions are USER_INT, so these never reach a cache identifier.
     // Excluding them waives only the cHash validation, which would otherwise 404
     // every filter and pagination URL; Extbase maps them into a typed demand and
-    // listAction re-forces locked filters.
-    $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_thuecat_touristattractionlist[demand]';
-    $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_thuecat_touristattractionlist[currentPage]';
-    $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_thuecat_touristattractionsearch[demand]';
+    // filteredListAction re-forces locked filters.
+    $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_thuecat_placelist[demand]';
+    $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_thuecat_placelist[currentPage]';
+    $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_thuecat_placesearch[demand]';
     // The search word of both actions, outside the plugin namespace so list URLs stay readable.
     $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = 'q';
 

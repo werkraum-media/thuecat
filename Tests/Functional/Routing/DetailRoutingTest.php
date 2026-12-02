@@ -122,7 +122,7 @@ final class DetailRoutingTest extends AbstractFrontendTestCase
     #[Test]
     public function formerQueryStringUrlKeepsRendering(): void
     {
-        $request = $this->attractionShowRequest('21');
+        $request = $this->placeShowRequest('21');
 
         $result = $this->executeFrontendSubRequest($request);
 
@@ -135,13 +135,13 @@ final class DetailRoutingTest extends AbstractFrontendTestCase
     {
         $body = $this->executeFrontendSubRequestAndReturnBody($this->pageRequest(51));
 
-        $this->assertStringContainsString('href="/show-without-role?tx_thuecat_touristattractionshow%5Baction%5D=show&amp;tx_thuecat_touristattractionshow%5Battraction%5D=24&amp;', $body);
+        $this->assertStringContainsString('href="/show-without-role?tx_thuecat_placeshow%5Baction%5D=show&amp;tx_thuecat_placeshow%5Battraction%5D=24&amp;', $body);
     }
 
     #[Test]
     public function queryStringLinkToShowPageWithoutRoleResolves(): void
     {
-        $request = $this->attractionShowRequest('24', 50);
+        $request = $this->placeShowRequest('24', 50);
 
         $result = $this->executeFrontendSubRequest($request);
 

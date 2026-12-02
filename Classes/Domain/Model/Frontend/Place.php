@@ -810,9 +810,11 @@ class Place extends Base
     }
 
     /**
+     * Not `getFacets()`: Extbase types the `facets` property by its getter, and an array getter leaves the bitmask 0.
+     *
      * @return list<PlaceFacet>
      */
-    public function getFacets(): array
+    public function getFacetMembers(): array
     {
         return array_values(array_filter(
             PlaceFacet::cases(),

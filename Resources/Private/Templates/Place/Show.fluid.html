@@ -1,0 +1,151 @@
+<html
+        xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+        data-namespace-typo3-fluid="true"
+>
+<f:if condition="{place}">
+    <f:then>
+        <f:if condition="{place.mainImage} || {place.mediaFiles -> f:count()} || {place.editorialImages -> f:count()}">
+            <section data-attraction="images">
+                <f:if condition="{place.mainImage}">
+                    <f:render partial="Media/Figure" arguments="{image: place.mainImage}" />
+                </f:if>
+                <f:if condition="{place.mediaFiles}">
+                    <section class="gallery">
+                        <f:for each="{place.mediaFiles}" as="image">
+                            <f:render partial="Media/Figure" arguments="{image: image}" />
+                        </f:for>
+                    </section>
+                </f:if>
+                <f:if condition="{place.editorialImages}">
+                    <section class="editorial">
+                        <f:for each="{place.editorialImages}" as="image">
+                            <f:render partial="Media/Figure" arguments="{image: image}" />
+                        </f:for>
+                    </section>
+                </f:if>
+            </section>
+        </f:if>
+        <h2>{place.title}</h2>
+        <p>{place.description}</p>
+
+        <f:render partial="TouristAttraction/VisitInfo" arguments="{attraction: place}" />
+        <f:render partial="TouristAttraction/Location" arguments="{attraction: place}" />
+        <f:render partial="TouristAttraction/Offers" arguments="{offers: place.offers}" />
+        <f:render partial="TouristAttraction/Accessibility" arguments="{spec: place.accessibilitySpecification}" />
+        <f:render partial="TouristAttraction/Classification" arguments="{attraction: place}" />
+
+        <section data-openinghours-format="perDayTable">
+            <h3>Demo: per-day-table format</h3>
+            <f:render partial="OpeningHours/PerDayTable" arguments="{openingHours: place.perDayTable, heading: 'LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.openingHours'}" />
+            <f:render partial="OpeningHours/PerDayTable" arguments="{openingHours: place.specialPerDayTable, heading: 'LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.specialOpeningHours'}" />
+        </section>
+
+        <section data-openinghours-format="mergedByWeekday">
+            <h3>Demo: merged-by-weekday format</h3>
+            <f:render partial="OpeningHours/MergedByWeekday" arguments="{openingHours: place.mergedByWeekday, heading: 'LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.openingHours'}" />
+            <f:render partial="OpeningHours/MergedByWeekday" arguments="{openingHours: place.specialMergedByWeekday, heading: 'LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.specialOpeningHours'}" />
+        </section>
+
+        <section data-openinghours-format="mergedByWeekdayRanges">
+            <h3>Demo: merged-by-weekday format with collapsed ranges</h3>
+            <f:render partial="OpeningHours/MergedByWeekdayRanges" arguments="{openingHours: place.mergedByWeekday, heading: 'LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.openingHours'}" />
+            <f:render partial="OpeningHours/MergedByWeekdayRanges" arguments="{openingHours: place.specialMergedByWeekday, heading: 'LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.specialOpeningHours'}" />
+        </section>
+
+        <f:if condition="{place.addressInline}">
+            <section data-relation="address">
+                <f:for each="{place.addressInline}" as="address">
+                    <f:render partial="Address/Full" arguments="{address: address}" />
+                </f:for>
+            </section>
+        </f:if>
+
+        <f:if condition="{place.towns}">
+            <section data-relation="towns">
+                <f:for each="{place.towns}" as="town">
+                    <f:render partial="TouristAttraction/Town" arguments="{town: town}" />
+                </f:for>
+            </section>
+        </f:if>
+
+        <f:if condition="{place.managedBy}">
+            <section data-relation="managedBy">
+                <f:render partial="TouristAttraction/Organisation" arguments="{organisation: place.managedBy}" />
+            </section>
+        </f:if>
+
+        <f:if condition="{place.containedInOrganisation}">
+            <section data-relation="containedInOrganisation">
+                <f:for each="{place.containedInOrganisation}" as="organisation">
+                    <f:render partial="TouristAttraction/Organisation" arguments="{organisation: organisation}" />
+                </f:for>
+            </section>
+        </f:if>
+
+        <f:if condition="{place.containedInPlaces}">
+            <section data-relation="containedInPlace">
+                <f:for each="{place.containedInPlaces}" as="place">
+                    <f:render partial="TouristAttraction/ContainingPlace" arguments="{place: place}" />
+                </f:for>
+            </section>
+        </f:if>
+
+        <f:if condition="{place.containedInTrail -> f:count()}">
+            <section data-relation="containedInTrail">
+                <h3><f:translate key="content.containedInTrail" extensionName="thuecat" /></h3>
+                <f:for each="{place.containedInTrail}" as="trail">
+                    <span class="trail">{trail.title -> f:format.htmlspecialchars()}</span>
+                </f:for>
+            </section>
+        </f:if>
+
+        <f:if condition="{place.parkingFacilitiesNearBy -> f:count()}">
+            <section data-relation="parkingFacilityNearBy">
+                <h3><f:translate key="content.parkingFacilitiesNearBy" extensionName="thuecat" /></h3>
+                <f:for each="{place.parkingFacilitiesNearBySortedByAlphabet}" as="parkingFacility">
+                    <f:render partial="TouristAttraction/ParkingFacility" arguments="{parkingFacility: parkingFacility}" />
+                </f:for>
+            </section>
+        </f:if>
+
+        <f:if condition="{place.hostsEvents}">
+            <section data-relation="hostsEvents">
+                <h3><f:translate key="content.hostsEvents" extensionName="thuecat" /></h3>
+                <ul>
+                    <f:for each="{place.hostsEvents}" as="event">
+                        <li class="event">
+                            <span class="title">{event.title -> f:format.htmlspecialchars()}</span>
+                            <f:for each="{event.dates}" as="date" iteration="dateIteration">
+                                <f:if condition="{dateIteration.isFirst}">
+                                    <time datetime="{date.start -> f:format.date(format: 'c')}">
+                                        <f:format.date format="d.m.Y">{date.start}</f:format.date>
+                                    </time>
+                                </f:if>
+                            </f:for>
+                        </li>
+                    </f:for>
+                </ul>
+            </section>
+        </f:if>
+
+        <f:if condition="{place.recordType} == 'meeting_venue'">
+            <f:render partial="TouristAttraction/MeetingVenue" arguments="{venue: place}" />
+            <f:render partial="TouristAttraction/MeetingRoomTable" arguments="{rooms: place.meetingRoomTable}" />
+            <f:render partial="TouristAttraction/Venue/MeetingRoomDetails" arguments="{rooms: place.meetingRoomTable}" />
+            <f:render partial="TouristAttraction/Venue/Lodging" arguments="{venue: place}" />
+            <f:render partial="TouristAttraction/Venue/Gastronomy" arguments="{venue: place}" />
+            <f:render partial="TouristAttraction/Venue/Visit" arguments="{venue: place}" />
+            <f:render partial="TouristAttraction/Venue/Building" arguments="{venue: place}" />
+            <f:render partial="TouristAttraction/Venue/Links" arguments="{venue: place}" />
+            <f:render partial="TouristAttraction/Venue/Texts" arguments="{venue: place}" />
+            <f:render partial="TouristAttraction/Venue/Relations" arguments="{venue: place}" />
+            <f:render partial="TouristAttraction/Venue/Media" arguments="{venue: place}" />
+            <f:render partial="TouristAttraction/Venue/ParkingFacilities" arguments="{venue: place}" />
+        </f:if>
+
+        <a href="javascript:history.back()"><f:translate key="content.backToList" extensionName="thuecat" /></a>
+    </f:then>
+    <f:else>
+        <p><f:translate key="content.show.empty" extensionName="thuecat" /></p>
+    </f:else>
+</f:if>

@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the TYPO3 CMS extension "thuecat".
+ *
+ * Copyright (C) werkraum-media <https://werkraum-media.de/>
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the Free
+ * Software Foundation; either version 2 of the License, or (at your option)
+ * any later version.
+ *
+ * For the full license text, see the LICENSE file distributed with this
+ * extension.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+namespace WerkraumMedia\ThueCat\Tests\Functional\Place;
+
+use PHPUnit\Framework\Attributes\Test;
+use WerkraumMedia\ThueCat\Tests\Functional\AbstractFrontendTestCase;
+
+final class PlaceMetaTagsTest extends AbstractFrontendTestCase
+{
+    protected function getDataSetFileName(): string
+    {
+        $this->markTestSkipped('The place show stub and its fixture arrive with 12.5.');
+    }
+
+    #[Test]
+    public function emitsKeywordsMetaTagFromRelatedCategories(): void
+    {
+        $body = $this->executeFrontendSubRequestAndReturnBody($this->placeShowRequest('21'));
+
+        $this->assertMatchesRegularExpression('#<meta[^>]+name="keywords"[^>]+content="romantisch, barrierefrei"#', $body);
+    }
+
+    #[Test]
+    public function emitsNoKeywordsMetaTagWithoutRelations(): void
+    {
+        $body = $this->executeFrontendSubRequestAndReturnBody($this->placeShowRequest('20'));
+
+        $this->assertDoesNotMatchRegularExpression('#<meta[^>]+name="keywords"#', $body);
+    }
+
+    #[Test]
+    public function keywordsMetaTagUsesTranslatedTitles(): void
+    {
+        $request = $this->placeShowRequest('21', 10, 1);
+
+        $body = $this->executeFrontendSubRequestAndReturnBody($request);
+
+        $this->assertMatchesRegularExpression('#<meta[^>]+name="keywords"[^>]+content="romantic, accessible"#', $body);
+    }
+}
