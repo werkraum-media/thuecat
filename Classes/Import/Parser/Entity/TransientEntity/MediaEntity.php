@@ -35,6 +35,8 @@ namespace WerkraumMedia\ThueCat\Import\Parser\Entity\TransientEntity;
 //     $resolvedAuthor argument.
 class MediaEntity extends AbstractTransientEntity
 {
+    protected const int TITLE_BYTES = 255;
+
     protected bool $mainImage = false;
 
     protected string $type = 'image';
@@ -91,13 +93,18 @@ class MediaEntity extends AbstractTransientEntity
         return $this->mainImage;
     }
 
+    /** The FAL title columns are tinytext, which counts bytes; ThueCat sometimes sends a caption as the name. */
     public function getOriginalFileName(): string
     {
-        return $this->title;
+        return mb_strcut($this->title, 0, self::TITLE_BYTES, 'UTF-8');
     }
 
     public function getDescription(): string
     {
+        if ($this->description === '' && strlen($this->title) > self::TITLE_BYTES) {
+            return $this->title;
+        }
+
         return $this->description;
     }
 

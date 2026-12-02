@@ -37,7 +37,7 @@ return (static function (string $tableName): array {
             'title' => [
                 'label' => $languagePath . '.title',
                 'config' => [
-                    'type' => 'input',
+                    'type' => 'text',
                     'searchable' => false,
                 ],
             ],

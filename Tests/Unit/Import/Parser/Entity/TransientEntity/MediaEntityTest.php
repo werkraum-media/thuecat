@@ -76,6 +76,49 @@ final class MediaEntityTest extends TestCase
         $this->assertSame('', $this->urlOf(['schema:name' => $this->localised('Ohne URL')]));
     }
 
+    // sys_file_reference.title and sys_file_metadata.title are tinytext: 255 bytes, not characters.
+    #[Test]
+    public function cutsATitleLongerThanItsColumnOnAWholeCharacter(): void
+    {
+        $entity = new MediaEntity();
+        $entity->configure(['schema:name' => $this->localised(str_repeat('a', 254) . 'ä und mehr')], 'image', 'de');
+
+        $this->assertSame(str_repeat('a', 254), $entity->getOriginalFileName());
+    }
+
+    #[Test]
+    public function keepsTheFullCutTitleAsDescriptionWhenThereIsNone(): void
+    {
+        $title = str_repeat('Am Waldrand bei Craula ', 13);
+        $entity = new MediaEntity();
+        $entity->configure(['schema:name' => $this->localised($title)], 'image', 'de');
+
+        $this->assertSame($title, $entity->getDescription());
+    }
+
+    #[Test]
+    public function keepsItsOwnDescriptionWhenTheTitleIsCut(): void
+    {
+        $entity = new MediaEntity();
+        $entity->configure([
+            'schema:name' => $this->localised(str_repeat('Am Waldrand bei Craula ', 13)),
+            'schema:description' => $this->localised('Blick auf den Nationalpark'),
+        ], 'image', 'de');
+
+        $this->assertSame('Blick auf den Nationalpark', $entity->getDescription());
+    }
+
+    #[Test]
+    public function keepsATitleThatFitsItsColumn(): void
+    {
+        $title = str_repeat('a', 255);
+        $entity = new MediaEntity();
+        $entity->configure(['schema:name' => $this->localised($title)], 'image', 'de');
+
+        $this->assertSame($title, $entity->getOriginalFileName());
+        $this->assertSame('', $entity->getDescription());
+    }
+
     /**
      * @param array<string, mixed> $node
      */

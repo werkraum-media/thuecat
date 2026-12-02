@@ -177,7 +177,7 @@ final class PlaceTcaTest extends AbstractFunctionalTestCase
         ],
         'tx_thuecat_offer' => [
             'remote_id' => self::INPUT,
-            'title' => self::INPUT,
+            'title' => self::TEXT,
             'description' => self::TEXT,
             'offer_type' => self::INPUT,
             'availability' => self::INPUT,
@@ -186,7 +186,7 @@ final class PlaceTcaTest extends AbstractFunctionalTestCase
         ],
         'tx_thuecat_price_specification' => [
             'remote_id' => self::INPUT,
-            'title' => self::INPUT,
+            'title' => self::TEXT,
             'description' => self::TEXT,
             'price' => self::DECIMAL,
             'currency' => self::INPUT,
@@ -197,7 +197,7 @@ final class PlaceTcaTest extends AbstractFunctionalTestCase
         ],
         'tx_thuecat_parking' => [
             'remote_id' => self::INPUT,
-            'title' => self::INPUT,
+            'title' => self::TEXT,
             'description' => self::TEXT,
             'entry_height' => self::DECIMAL,
             'opening_hours_inline' => self::CHILD_OF_ANY + [
