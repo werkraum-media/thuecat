@@ -1,0 +1,45 @@
+"tx_thuecat_place"
+,"uid","pid","sys_language_uid","l10n_parent","remote_id","title","address_inline","opening_hours_inline","special_opening_hours_inline","public_transport_distances_inline","offers_inline","parking_inline","parking_spaces_inline","accommodation_units_inline","charging_points_inline","certifications_inline","additional_descriptions_inline","facts_inline"
+,1,10,0,0,"test:place","Ort",1,1,1,2,1,1,1,1,1,1,1,2
+"tx_thuecat_address"
+,"uid","pid","sys_language_uid","parentid","parenttable","remote_id","street"
+,1,10,0,1,"tx_thuecat_place","test:place#address-0","Domplatz 1"
+"tx_thuecat_opening_hours"
+,"uid","pid","parentid","parenttable","remote_id","specification_type"
+,1,10,1,"tx_thuecat_place","test:place#opening-hours-0","regular"
+,2,10,1,"tx_thuecat_place","test:place#special-opening-hours-0","special"
+,3,10,1,"tx_thuecat_parking","test:place#parking-0#opening-hours-0","regular"
+"tx_thuecat_public_transport_distance"
+,"uid","pid","sys_language_uid","parentid","parenttable","remote_id","means_of_transport","distance","sorting"
+,1,10,0,1,"tx_thuecat_place","test:place#distance-0","thuecat:CityBus",240,1
+,2,10,0,1,"tx_thuecat_place","test:place#distance-1","thuecat:Train",1200,2
+"tx_thuecat_offer"
+,"uid","pid","sys_language_uid","parentid","parenttable","remote_id","title","price_specifications_inline"
+,1,10,0,1,"tx_thuecat_place","test:place#offer-0","Eintritt",2
+"tx_thuecat_price_specification"
+,"uid","pid","sys_language_uid","parentid","parenttable","remote_id","title","price","sorting"
+,1,10,0,1,"tx_thuecat_offer","test:place#offer-0#price-0","Erwachsene",8.5,1
+,2,10,0,1,"tx_thuecat_offer","test:place#offer-0#price-1","Kinder",4,2
+"tx_thuecat_parking"
+,"uid","pid","sys_language_uid","parentid","parenttable","remote_id","title","opening_hours_inline","parking_spaces_inline"
+,1,10,0,1,"tx_thuecat_place","test:place#parking-0","Parkhaus am Dom",1,1
+"tx_thuecat_parking_space"
+,"uid","pid","sys_language_uid","parentid","parenttable","remote_id","spaces"
+,1,10,0,1,"tx_thuecat_place","test:place#parking-space-0",40
+,2,10,0,1,"tx_thuecat_parking","test:place#parking-0#parking-space-0",12
+"tx_thuecat_accommodation_unit"
+,"uid","pid","sys_language_uid","parentid","parenttable","remote_id","title"
+,1,10,0,1,"tx_thuecat_place","test:place#accommodation-unit-0","Doppelzimmer"
+"tx_thuecat_charging_point"
+,"uid","pid","sys_language_uid","parentid","parenttable","remote_id","plug_type"
+,1,10,0,1,"tx_thuecat_place","test:place#charging-point-0","Typ 2"
+"tx_thuecat_certification"
+,"uid","pid","sys_language_uid","parentid","parenttable","remote_id","title"
+,1,10,0,1,"tx_thuecat_place","test:place#certification-0","Reisen für Alle"
+"tx_thuecat_additional_description"
+,"uid","pid","sys_language_uid","parentid","parenttable","remote_id","description_type","text"
+,1,10,0,1,"tx_thuecat_place","test:place#additional-description-0","tourism:SustainabilityText","Nachhaltig"
+"tx_thuecat_place_fact"
+,"uid","pid","sys_language_uid","parentid","parenttable","remote_id","property","value","sorting"
+,1,10,0,1,"tx_thuecat_place","test:place#fact-0","thuecat:startOfConstruction","1890",1
+,2,10,0,1,"tx_thuecat_place","test:place#fact-1","schema:slogan","Ein Erlebnis",2

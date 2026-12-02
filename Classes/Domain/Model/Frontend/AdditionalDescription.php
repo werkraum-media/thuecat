@@ -18,21 +18,30 @@ declare(strict_types=1);
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-namespace WerkraumMedia\ThueCat\Tests\Unit\Domain\Model\Frontend\Dto;
+namespace WerkraumMedia\ThueCat\Domain\Model\Frontend;
 
-use PHPUnit\Framework\Attributes\Test;
-use PHPUnit\Framework\TestCase;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\TouristAttractionDemand;
+use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
-final class TouristAttractionDemandTest extends TestCase
+class AdditionalDescription extends AbstractEntity
 {
-    #[Test]
-    public function queryParametersNeverCarryTheSortOrder(): void
-    {
-        $demand = new TouristAttractionDemand();
-        $demand->setSortBy('sorting');
-        $demand->setTowns([1]);
+    protected string $remoteId = '';
 
-        $this->assertSame(['towns' => '1'], $demand->getQueryParameters());
+    protected string $descriptionType = '';
+
+    protected string $text = '';
+
+    public function getRemoteId(): string
+    {
+        return $this->remoteId;
+    }
+
+    public function getDescriptionType(): string
+    {
+        return $this->descriptionType;
+    }
+
+    public function getText(): string
+    {
+        return $this->text;
     }
 }

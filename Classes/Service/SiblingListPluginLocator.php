@@ -24,7 +24,7 @@ use TYPO3\CMS\Core\Configuration\FlexForm\FlexFormTools;
 use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\TouristAttractionDemandFactory;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\PlaceDemandFactory;
 
 /**
  * Detection mechanism for the Search plugin
@@ -57,7 +57,7 @@ class SiblingListPluginLocator
 
     public function __construct(
         protected readonly FlexFormTools $flexFormTools,
-        protected readonly TouristAttractionDemandFactory $demandFactory,
+        protected readonly PlaceDemandFactory $demandFactory,
         protected readonly PageRepository $pageRepository,
     ) {
     }

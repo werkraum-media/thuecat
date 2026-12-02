@@ -23,8 +23,8 @@ namespace WerkraumMedia\ThueCat\Tests\Unit\Frontend\Cache;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Cache\Frontend\FrontendInterface;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\TouristAttractionDemand;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\TouristAttractionDemandFactory;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\PlaceDemand;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\PlaceDemandFactory;
 use WerkraumMedia\ThueCat\Frontend\Cache\CacheIdentifierFactory;
 
 /**
@@ -42,9 +42,9 @@ final class CacheIdentifierFactoryTest extends TestCase
         $this->subject = new CacheIdentifierFactory();
     }
 
-    private function demand(): TouristAttractionDemand
+    private function demand(): PlaceDemand
     {
-        return new TouristAttractionDemand();
+        return new PlaceDemand();
     }
 
     #[Test]
@@ -83,7 +83,7 @@ final class CacheIdentifierFactoryTest extends TestCase
     #[Test]
     public function listsLimitedToDifferentOriginsDoNotShareAnIdentifier(): void
     {
-        $demandFactory = new TouristAttractionDemandFactory();
+        $demandFactory = new PlaceDemandFactory();
         $weimar = $demandFactory->fromSettings(['origins' => 'Weimar POIs'])->getDemand();
         $erfurt = $demandFactory->fromSettings(['origins' => 'Erfurt POIs'])->getDemand();
 
@@ -220,7 +220,7 @@ final class CacheIdentifierFactoryTest extends TestCase
     #[Test]
     public function aFilterTheFactoryNeverHeardOfStillChangesTheIdentifier(): void
     {
-        $unset = new class() extends TouristAttractionDemand {
+        $unset = new class() extends PlaceDemand {
             protected string $futureFilter = '';
 
             public function setFutureFilter(string $value): void

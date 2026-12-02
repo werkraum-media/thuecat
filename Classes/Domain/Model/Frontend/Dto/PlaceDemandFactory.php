@@ -23,7 +23,7 @@ namespace WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
-class TouristAttractionDemandFactory
+class PlaceDemandFactory
 {
     /**
      * Single source of truth for editor settings → demand: each property the
@@ -33,7 +33,7 @@ class TouristAttractionDemandFactory
      */
     public function fromSettings(array $settings): EditorFilter
     {
-        $demand = new TouristAttractionDemand();
+        $demand = new PlaceDemand();
         $locked = [];
 
         if (!empty($settings['towns']) && is_string($settings['towns'])) {
@@ -66,9 +66,9 @@ class TouristAttractionDemandFactory
             $locked[] = 'publicAccess';
         }
 
-        if (!empty($settings['recordTypes']) && is_string($settings['recordTypes'])) {
-            $demand->setRecordTypes(GeneralUtility::trimExplode(',', $settings['recordTypes'], true));
-            $locked[] = 'recordTypes';
+        if (is_numeric($settings['facets'] ?? null) && (int)$settings['facets'] !== 0) {
+            $demand->setFacets((int)$settings['facets']);
+            $locked[] = 'facets';
         }
 
         if (!empty($settings['origins']) && is_string($settings['origins'])) {
@@ -88,7 +88,7 @@ class TouristAttractionDemandFactory
      * A search word in the `q` query argument wins over one mapped from the
      * plugin namespace.
      */
-    public function applySearchQuery(TouristAttractionDemand $demand, ServerRequestInterface $request): TouristAttractionDemand
+    public function applySearchQuery(PlaceDemand $demand, ServerRequestInterface $request): PlaceDemand
     {
         $searchQuery = $request->getQueryParams()['q'] ?? null;
         if (is_string($searchQuery) && trim($searchQuery) !== '') {
@@ -102,7 +102,7 @@ class TouristAttractionDemandFactory
      * Force the editor-locked values from $filter onto $demand so a visitor
      * search refines within the editor's set but can never widen past it.
      */
-    public function applyEditorFilter(TouristAttractionDemand $demand, EditorFilter $filter): TouristAttractionDemand
+    public function applyEditorFilter(PlaceDemand $demand, EditorFilter $filter): PlaceDemand
     {
         $locked = $filter->getDemand();
 
@@ -131,9 +131,9 @@ class TouristAttractionDemandFactory
             $demand->setPublicAccess($locked->getPublicAccess());
         }
 
-        // Always the editor's, even when empty, so a request can never pick the order, the record types or the origins.
+        // Always the editor's, even when empty, so a request can never pick the order, the facets or the origins.
         $demand->setSortBy($locked->getSortBy());
-        $demand->setRecordTypes($locked->getRecordTypes());
+        $demand->setFacets($locked->getFacets());
         $demand->setOrigins($locked->getOrigins());
         $demand->lockProperties(array_values($filter->getLockedProperties()));
 

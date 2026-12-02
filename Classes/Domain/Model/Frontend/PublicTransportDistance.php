@@ -20,27 +20,35 @@ declare(strict_types=1);
 
 namespace WerkraumMedia\ThueCat\Domain\Model\Frontend;
 
-use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
-use WerkraumMedia\Events\Domain\Model\Event;
+use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
-class TouristInformation extends AbstractContainedPlace
+class PublicTransportDistance extends AbstractEntity
 {
-    /**
-     * @var ObjectStorage<Event>
-     */
-    protected ObjectStorage $hostsEvents;
+    protected string $remoteId = '';
 
-    public function initializeObject(): void
+    protected string $meansOfTransport = '';
+
+    protected float $distance = 0.0;
+
+    protected string $unitCode = '';
+
+    public function getRemoteId(): string
     {
-        parent::initializeObject();
-        $this->hostsEvents = new ObjectStorage();
+        return $this->remoteId;
     }
 
-    /**
-     * @return ObjectStorage<Event>
-     */
-    public function getHostsEvents(): ObjectStorage
+    public function getMeansOfTransport(): string
     {
-        return $this->hostsEvents;
+        return $this->meansOfTransport;
+    }
+
+    public function getDistance(): float
+    {
+        return $this->distance;
+    }
+
+    public function getUnitCode(): string
+    {
+        return $this->unitCode;
     }
 }

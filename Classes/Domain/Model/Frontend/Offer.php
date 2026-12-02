@@ -6,7 +6,6 @@ declare(strict_types=1);
  * This file is part of the TYPO3 CMS extension "thuecat".
  *
  * Copyright (C) werkraum-media <https://werkraum-media.de/>
- * Copyright (C) 2021 Daniel Siepmann <coding@daniel-siepmann.de>
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms of the GNU General Public License as published by the Free
@@ -21,46 +20,36 @@ declare(strict_types=1);
 
 namespace WerkraumMedia\ThueCat\Domain\Model\Frontend;
 
-use TYPO3\CMS\Core\Utility\ArrayUtility;
+use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
+use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 
-class Offer
+class Offer extends AbstractEntity
 {
+    protected string $remoteId = '';
+
+    protected string $title = '';
+
+    protected string $description = '';
+
+    protected string $offerType = '';
+
+    protected string $availability = '';
+
+    protected string $url = '';
+
     /**
-     * @param string[] $types
-     * @param mixed[] $prices
+     * @var ObjectStorage<PriceSpecification>
      */
-    protected function __construct(
-        protected readonly string $title,
-        protected array $types,
-        protected readonly string $description,
-        protected readonly array $prices
-    ) {
+    protected ObjectStorage $priceSpecificationsInline;
+
+    public function initializeObject(): void
+    {
+        $this->priceSpecificationsInline = new ObjectStorage();
     }
 
-    /**
-     * @param array<string, mixed> $rawData
-     */
-    public static function createFromArray(array $rawData): Offer
+    public function getRemoteId(): string
     {
-        $prices = [];
-
-        /** @var array<string, mixed> $price */
-        foreach (ArrayUtility::sortArraysByKey($rawData['prices'], 'title') as $price) {
-            $prices[] = Price::createFromArray($price);
-        }
-
-        $types = $rawData['types'] ?? $rawData['type'] ?? [];
-        // Handle old legacy saved values which were a single string saves as 'type' instead of 'types'.
-        if (is_string($types)) {
-            $types = [$types];
-        }
-
-        return new self(
-            $rawData['title'],
-            $types,
-            $rawData['description'],
-            $prices
-        );
+        return $this->remoteId;
     }
 
     public function getTitle(): string
@@ -68,26 +57,31 @@ class Offer
         return $this->title;
     }
 
-    public function getType(): string
-    {
-        $offerTypes = array_filter($this->types, fn (string $type): bool => str_contains($type, 'Offer'));
-        // Ensure clean index
-        $offerTypes = array_values($offerTypes);
-
-        if ($offerTypes !== []) {
-            return $offerTypes[0];
-        }
-
-        return $this->types[0] ?? '';
-    }
-
     public function getDescription(): string
     {
         return $this->description;
     }
 
-    public function getPrices(): array
+    public function getOfferType(): string
     {
-        return $this->prices;
+        return $this->offerType;
+    }
+
+    public function getAvailability(): string
+    {
+        return $this->availability;
+    }
+
+    public function getUrl(): string
+    {
+        return $this->url;
+    }
+
+    /**
+     * @return ObjectStorage<PriceSpecification>
+     */
+    public function getPriceSpecificationsInline(): ObjectStorage
+    {
+        return $this->priceSpecificationsInline;
     }
 }

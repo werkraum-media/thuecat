@@ -1,0 +1,7 @@
+"tx_thuecat_place"
+,"uid","pid","sys_language_uid","l10n_parent","remote_id","title","facets"
+,1,10,0,0,"test:museum","Museum",1
+,2,10,0,0,"test:restaurant","Restaurant",2
+,3,10,0,0,"test:hotel","Hotel",4
+,4,10,0,0,"test:hotel-with-restaurant","Hotel mit Restaurant",6
+,5,10,0,0,"test:playground","Spielplatz",0

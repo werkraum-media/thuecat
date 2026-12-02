@@ -23,21 +23,21 @@ namespace WerkraumMedia\ThueCat\Tests\Unit\Domain\Model\Frontend\Dto;
 
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\TouristAttractionDemand;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\TouristAttractionDemandFactory;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\PlaceDemand;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\PlaceDemandFactory;
 
 /**
  * The editor filtering plugin's contract: settings become a locked demand, and
  * applying that demand to a visitor's input may only narrow, never widen, the set.
  * Each test guards a single rule so a regression points at the exact violation.
  */
-final class TouristAttractionDemandFactoryTest extends TestCase
+final class PlaceDemandFactoryTest extends TestCase
 {
-    private TouristAttractionDemandFactory $subject;
+    private PlaceDemandFactory $subject;
 
     protected function setUp(): void
     {
-        $this->subject = new TouristAttractionDemandFactory();
+        $this->subject = new PlaceDemandFactory();
     }
 
     #[Test]
@@ -90,7 +90,7 @@ final class TouristAttractionDemandFactoryTest extends TestCase
     {
         // Visitor asks for 5,6; editor locked 10 -> visitor cannot widen.
         $filter = $this->subject->fromSettings(['categories' => '10']);
-        $demand = new TouristAttractionDemand();
+        $demand = new PlaceDemand();
         $demand->setCategories([5, 6]);
 
         $this->subject->applyEditorFilter($demand, $filter);
@@ -121,7 +121,7 @@ final class TouristAttractionDemandFactoryTest extends TestCase
     {
         // Visitor asks for 1,2; editor locked 8 -> visitor cannot widen.
         $filter = $this->subject->fromSettings(['categories' => '8']);
-        $demand = new TouristAttractionDemand();
+        $demand = new PlaceDemand();
         $demand->setCategories([1, 2]);
 
         $this->subject->applyEditorFilter($demand, $filter);
@@ -150,7 +150,7 @@ final class TouristAttractionDemandFactoryTest extends TestCase
     {
         // Visitor asks for towns 5,6; editor locked town 1 -> visitor cannot widen.
         $filter = $this->subject->fromSettings(['towns' => '1']);
-        $demand = new TouristAttractionDemand();
+        $demand = new PlaceDemand();
         $demand->setTowns([5, 6]);
 
         $this->subject->applyEditorFilter($demand, $filter);
@@ -172,7 +172,7 @@ final class TouristAttractionDemandFactoryTest extends TestCase
     public function applyForcesTheEditorsSortByOverVisitorInput(): void
     {
         $filter = $this->subject->fromSettings(['sortBy' => 'sorting']);
-        $demand = new TouristAttractionDemand();
+        $demand = new PlaceDemand();
         $demand->setSortBy('title');
 
         $this->subject->applyEditorFilter($demand, $filter);
@@ -184,7 +184,7 @@ final class TouristAttractionDemandFactoryTest extends TestCase
     public function applyForcesAnEmptySortByOverVisitorInput(): void
     {
         $filter = $this->subject->fromSettings([]);
-        $demand = new TouristAttractionDemand();
+        $demand = new PlaceDemand();
         $demand->setSortBy('sorting');
 
         $this->subject->applyEditorFilter($demand, $filter);
@@ -205,7 +205,7 @@ final class TouristAttractionDemandFactoryTest extends TestCase
     public function applyForcesTheEditorsOriginsOverVisitorInput(): void
     {
         $filter = $this->subject->fromSettings(['origins' => 'Weimar POIs']);
-        $demand = new TouristAttractionDemand();
+        $demand = new PlaceDemand();
         $demand->setOrigins(['Weimar POIs', 'Erfurt POIs']);
 
         $this->subject->applyEditorFilter($demand, $filter);
@@ -217,7 +217,7 @@ final class TouristAttractionDemandFactoryTest extends TestCase
     public function applyForcesEmptyOriginsOverVisitorInput(): void
     {
         $filter = $this->subject->fromSettings([]);
-        $demand = new TouristAttractionDemand();
+        $demand = new PlaceDemand();
         $demand->setOrigins(['Weimar POIs']);
 
         $this->subject->applyEditorFilter($demand, $filter);
@@ -226,11 +226,50 @@ final class TouristAttractionDemandFactoryTest extends TestCase
     }
 
     #[Test]
+    public function facetsSettingSetsAndLocksTheMask(): void
+    {
+        $filter = $this->subject->fromSettings(['facets' => '6']);
+
+        $this->assertSame(6, $filter->getDemand()->getFacets());
+        $this->assertTrue($filter->isLocked('facets'));
+    }
+
+    #[Test]
+    public function noFacetTickedLocksNothing(): void
+    {
+        $this->assertSame([], $this->subject->fromSettings(['facets' => '0'])->getLockedProperties());
+    }
+
+    #[Test]
+    public function applyForcesTheEditorsFacetsOverVisitorInput(): void
+    {
+        $filter = $this->subject->fromSettings(['facets' => '2']);
+        $demand = new PlaceDemand();
+        $demand->setFacets(31);
+
+        $this->subject->applyEditorFilter($demand, $filter);
+
+        $this->assertSame(2, $demand->getFacets());
+    }
+
+    #[Test]
+    public function applyForcesNoFacetsOverVisitorInput(): void
+    {
+        $filter = $this->subject->fromSettings([]);
+        $demand = new PlaceDemand();
+        $demand->setFacets(2);
+
+        $this->subject->applyEditorFilter($demand, $filter);
+
+        $this->assertSame(0, $demand->getFacets());
+    }
+
+    #[Test]
     public function applyLeavesUnlockedPropertyUntouched(): void
     {
         // Only towns locked; the visitor's searchword must survive.
         $filter = $this->subject->fromSettings(['towns' => '1']);
-        $demand = new TouristAttractionDemand();
+        $demand = new PlaceDemand();
         $demand->setSearchword('Dom');
 
         $this->subject->applyEditorFilter($demand, $filter);

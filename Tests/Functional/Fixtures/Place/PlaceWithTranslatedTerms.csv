@@ -1,0 +1,20 @@
+"tx_thuecat_place"
+,"uid","pid","sys_language_uid","l10n_parent","remote_id","title","terms"
+,1,10,0,0,"test:restaurant","Restaurant",3
+,2,10,1,1,"test:restaurant","Restaurant",3
+"tx_thuecat_vocabulary_term"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","property","title"
+,1,10,0,0,"thuecat:CashPayment","schema:paymentAccepted","Barzahlung"
+,2,10,0,0,"thuecat:MasterCard","schema:paymentAccepted","Mastercard"
+,3,10,0,0,"thuecat:ThuringianCuisine","schema:servesCuisine","Thüringer Küche"
+,4,10,1,1,"thuecat:CashPayment","schema:paymentAccepted","Cash"
+,5,10,1,2,"thuecat:MasterCard","schema:paymentAccepted","Mastercard card"
+,6,10,1,3,"thuecat:ThuringianCuisine","schema:servesCuisine","Thuringian cuisine"
+"tx_thuecat_place_term_mm"
+,"uid_local","uid_foreign","sorting"
+,1,2,1
+,1,3,2
+,1,1,3
+,2,2,1
+,2,3,2
+,2,1,3

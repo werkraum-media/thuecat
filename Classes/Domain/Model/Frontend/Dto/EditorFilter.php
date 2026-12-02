@@ -31,12 +31,12 @@ class EditorFilter
      * @param string[] $lockedProperties
      */
     public function __construct(
-        protected readonly TouristAttractionDemand $demand,
+        protected readonly PlaceDemand $demand,
         protected readonly array $lockedProperties,
     ) {
     }
 
-    public function getDemand(): TouristAttractionDemand
+    public function getDemand(): PlaceDemand
     {
         return $this->demand;
     }

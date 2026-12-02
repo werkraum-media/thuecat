@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace WerkraumMedia\ThueCat\Frontend\Cache;
 
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\TouristAttractionDemand;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\PlaceDemand;
 
 /**
  * Entry identifiers for the teaser, list and search-mask caches.
@@ -29,7 +29,7 @@ class CacheIdentifierFactory
 {
     public function forList(
         int $pluginUid,
-        TouristAttractionDemand $demand,
+        PlaceDemand $demand,
         int $currentPage,
         int $languageId
     ): string {
@@ -49,7 +49,7 @@ class CacheIdentifierFactory
     public function forSearchMask(
         int $pluginUid,
         int $pageUid,
-        TouristAttractionDemand $demand,
+        PlaceDemand $demand,
         int $languageId
     ): string {
         return $this->build('m', [
@@ -90,7 +90,7 @@ class CacheIdentifierFactory
      * keep working while silently no longer telling two filter states apart as
      * more become editor-selectable.
      */
-    protected function hashDemand(TouristAttractionDemand $demand): string
+    protected function hashDemand(PlaceDemand $demand): string
     {
         /** @var array<string, string|list<string>> $canonical */
         $canonical = [];

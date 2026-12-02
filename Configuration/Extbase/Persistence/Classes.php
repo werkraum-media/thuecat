@@ -41,21 +41,28 @@ use WerkraumMedia\ThueCat\Domain\Model\Backend\MeetingRoom;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\Organisation;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\Town;
 use WerkraumMedia\ThueCat\Domain\Model\Backend\Trail;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\AccommodationUnit as FrontendAccommodationUnit;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\AdditionalDescription as FrontendAdditionalDescription;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\Address as FrontendAddress;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\Category as FrontendCategory;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Certification as FrontendCertification;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\ChargingPoint as FrontendChargingPoint;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\MeetingRoom as FrontendMeetingRoom;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\MeetingVenue as FrontendMeetingVenue;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Offer as FrontendOffer;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\OpeningHourSpecification;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\Organisation as FrontendOrganisation;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\ParkingFacility as FrontendParkingFacility;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Parking as FrontendParking;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\ParkingSpace as FrontendParkingSpace;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\Place as FrontendPlace;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\TouristAttraction as FrontendTouristAttraction;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\TouristInformation as FrontendTouristInformation;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\PlaceFact as FrontendPlaceFact;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\PriceSpecification as FrontendPriceSpecification;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\PublicTransportDistance as FrontendPublicTransportDistance;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\Town as FrontendTown;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\Trail as FrontendTrail;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\TrailCondition as FrontendTrailCondition;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\TrailLocation as FrontendTrailLocation;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\TrailWayType as FrontendTrailWayType;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\VocabularyTerm as FrontendVocabularyTerm;
 
 return [
     Organisation::class => [
@@ -240,26 +247,6 @@ return [
         'recordType' => 'unmappedProperty',
     ],
 
-    // Extbase constrains queries to the record types of the class and its subclasses, so every
-    // type needs one of the two: a type left out silently drops from every attraction query.
-    FrontendTouristAttraction::class => [
-        'tableName' => 'tx_thuecat_tourist_attraction',
-        'recordType' => 'attraction',
-        'subclasses' => [
-            'meeting_venue' => FrontendMeetingVenue::class,
-        ],
-        'properties' => [
-            // The property is plural (a record can be in several towns) while
-            // the column keeps its historic singular name.
-            'towns' => [
-                'fieldName' => 'town',
-            ],
-        ],
-    ],
-    FrontendMeetingVenue::class => [
-        'tableName' => 'tx_thuecat_tourist_attraction',
-        'recordType' => 'meeting_venue',
-    ],
     FrontendMeetingRoom::class => [
         'tableName' => 'tx_thuecat_meeting_room',
     ],
@@ -271,22 +258,46 @@ return [
     ],
     FrontendPlace::class => [
         'tableName' => 'tx_thuecat_place',
-    ],
-    FrontendTouristInformation::class => [
-        'tableName' => 'tx_thuecat_tourist_information',
         'properties' => [
+            // The property is plural (a place can be in several towns) while
+            // the column keeps its historic singular name.
             'towns' => [
                 'fieldName' => 'town',
             ],
         ],
     ],
-    FrontendParkingFacility::class => [
-        'tableName' => 'tx_thuecat_parking_facility',
-        'properties' => [
-            'towns' => [
-                'fieldName' => 'town',
-            ],
-        ],
+    FrontendVocabularyTerm::class => [
+        'tableName' => 'tx_thuecat_vocabulary_term',
+    ],
+    FrontendPublicTransportDistance::class => [
+        'tableName' => 'tx_thuecat_public_transport_distance',
+    ],
+    FrontendOffer::class => [
+        'tableName' => 'tx_thuecat_offer',
+    ],
+    FrontendPriceSpecification::class => [
+        'tableName' => 'tx_thuecat_price_specification',
+    ],
+    FrontendParking::class => [
+        'tableName' => 'tx_thuecat_parking',
+    ],
+    FrontendParkingSpace::class => [
+        'tableName' => 'tx_thuecat_parking_space',
+    ],
+    FrontendAccommodationUnit::class => [
+        'tableName' => 'tx_thuecat_accommodation_unit',
+    ],
+    FrontendChargingPoint::class => [
+        'tableName' => 'tx_thuecat_charging_point',
+    ],
+    FrontendCertification::class => [
+        'tableName' => 'tx_thuecat_certification',
+    ],
+    FrontendAdditionalDescription::class => [
+        'tableName' => 'tx_thuecat_additional_description',
+    ],
+    FrontendPlaceFact::class => [
+        'tableName' => 'tx_thuecat_place_fact',
     ],
     FrontendTrail::class => [
         'tableName' => 'tx_thuecat_trail',

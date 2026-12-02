@@ -31,8 +31,7 @@ use TYPO3\CMS\Core\View\ViewInterface;
 use TYPO3\CMS\Extbase\Persistence\Generic\Mapper\DataMap;
 use TYPO3\CMS\Extbase\Persistence\Generic\Mapper\DataMapper;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\Base;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\MeetingVenue;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\TouristAttraction;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Place;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\Trail;
 use WerkraumMedia\ThueCat\Frontend\Cache\CacheIdentifierFactory;
 use WerkraumMedia\ThueCat\Frontend\Cache\TeaserRenderer;
@@ -41,14 +40,13 @@ final class TeaserRendererTest extends TestCase
 {
     public static function records(): iterable
     {
-        yield 'attraction' => [new TouristAttraction(), 'TouristAttraction/ListItem', 'attraction'];
-        yield 'record type subclass renders its parent template' => [new MeetingVenue(), 'TouristAttraction/ListItem', 'attraction'];
+        yield 'place' => [new Place(), 'Place/ListItem', 'place'];
         yield 'other table' => [new Trail(), 'Trail/ListItem', 'trail'];
     }
 
     #[Test]
     #[DataProvider('records')]
-    public function rendersTheListItemTemplateOfTheTableRootModel(Base $record, string $expectedTemplate, string $expectedVariable): void
+    public function rendersTheListItemTemplateOfItsModel(Base $record, string $expectedTemplate, string $expectedVariable): void
     {
         $cache = $this->createStub(FrontendInterface::class);
         $cache->method('get')->willReturn(false);
@@ -70,8 +68,7 @@ final class TeaserRendererTest extends TestCase
         $viewFactory->method('create')->willReturn($view);
 
         $tables = [
-            TouristAttraction::class => 'tx_thuecat_tourist_attraction',
-            MeetingVenue::class => 'tx_thuecat_tourist_attraction',
+            Place::class => 'tx_thuecat_place',
             Trail::class => 'tx_thuecat_trail',
         ];
         $dataMapper = $this->createStub(DataMapper::class);

@@ -23,13 +23,18 @@ namespace WerkraumMedia\ThueCat\Domain\Repository\Frontend;
 use TYPO3\CMS\Extbase\Persistence\Generic\Qom\ConstraintInterface;
 use TYPO3\CMS\Extbase\Persistence\QueryInterface;
 use TYPO3\CMS\Extbase\Persistence\QueryResultInterface;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\TouristAttractionDemand;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\PlaceDemand;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Place;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\Town;
+use WerkraumMedia\ThueCat\Domain\Model\PlaceFacet;
 use WerkraumMedia\ThueCat\Service\FilterField\CategoryFilterField;
 use WerkraumMedia\ThueCat\Service\FilterField\KeywordFilterField;
 use WerkraumMedia\ThueCat\Service\FilterField\OptionProvider\HierarchicalOptionProvider;
 
-class TouristAttractionRepository extends AbstractThuecatObjectRepository
+/**
+ * @extends AbstractThuecatObjectRepository<Place>
+ */
+class PlaceRepository extends AbstractThuecatObjectRepository
 {
     protected TownRepository $townRepository;
 
@@ -45,7 +50,10 @@ class TouristAttractionRepository extends AbstractThuecatObjectRepository
         $this->hierarchicalOptionProvider = $hierarchicalOptionProvider;
     }
 
-    public function findByDemand(TouristAttractionDemand $demand): QueryResultInterface
+    /**
+     * @return QueryResultInterface<int, Place>
+     */
+    public function findByDemand(PlaceDemand $demand): QueryResultInterface
     {
         $query = $this->createQuery();
 
@@ -90,8 +98,8 @@ class TouristAttractionRepository extends AbstractThuecatObjectRepository
             $constraints[] = $query->in('originConfigurationTitle', $demand->getOrigins());
         }
 
-        if ($demand->getRecordTypes() !== []) {
-            $constraints[] = $query->in('type', $demand->getRecordTypes());
+        if ($demand->getFacets() !== 0) {
+            $constraints[] = $query->in('facets', $this->masksSharingABitWith($demand->getFacets()));
         }
 
         if ($constraints !== []) {
@@ -100,6 +108,22 @@ class TouristAttractionRepository extends AbstractThuecatObjectRepository
 
         $query->setOrderings($this->orderingsFor($demand->getSortBy()));
         return $query->execute();
+    }
+
+    /**
+     * Every stored mask carrying at least one of the demanded facets. Extbase
+     * queries offer no bitwise operator, and five facets make 31 masks at most.
+     *
+     * @return list<int>
+     */
+    protected function masksSharingABitWith(int $facets): array
+    {
+        $allFacets = (1 << count(PlaceFacet::cases())) - 1;
+
+        return array_values(array_filter(
+            range(1, $allFacets),
+            static fn (int $mask): bool => ($mask & $facets) !== 0
+        ));
     }
 
     /**
@@ -120,7 +144,7 @@ class TouristAttractionRepository extends AbstractThuecatObjectRepository
     }
 
     /**
-     * Matches an attraction carrying any of the given towns.
+     * Matches a place carrying any of the given towns.
      *
      * `town` is a relation now, so `in()` — which compares a single-valued
      * column — cannot express membership; each town needs its own `contains()`.

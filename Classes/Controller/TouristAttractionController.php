@@ -33,11 +33,11 @@ use TYPO3\CMS\Extbase\Service\ExtensionService;
 use TYPO3\CMS\Frontend\ContentObject\ContentObjectRenderer;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\Category;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\FilterOptions;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\TouristAttractionDemand;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\TouristAttractionDemandFactory;
-use WerkraumMedia\ThueCat\Domain\Model\Frontend\TouristAttraction;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\PlaceDemand;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto\PlaceDemandFactory;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Place;
 use WerkraumMedia\ThueCat\Domain\Model\Frontend\Town;
-use WerkraumMedia\ThueCat\Domain\Repository\Frontend\TouristAttractionRepository;
+use WerkraumMedia\ThueCat\Domain\Repository\Frontend\PlaceRepository;
 use WerkraumMedia\ThueCat\Domain\Repository\Frontend\TownRepository;
 use WerkraumMedia\ThueCat\Frontend\Cache\CacheIdentifierFactory;
 use WerkraumMedia\ThueCat\Frontend\Cache\CacheTagCollector;
@@ -57,9 +57,9 @@ class TouristAttractionController extends AbstractActionController
     public function __construct(
         protected TeaserRenderer $teaserRenderer,
         protected MetaInformationService $metaInformationService,
-        protected TouristAttractionRepository $touristAttractionRepository,
+        protected PlaceRepository $placeRepository,
         protected TownRepository $townRepository,
-        protected TouristAttractionDemandFactory $demandFactory,
+        protected PlaceDemandFactory $demandFactory,
         protected PaginationFactory $paginationFactory,
         protected ExtensionService $extensionService,
         protected SiblingListPluginLocator $siblingListPluginLocator,
@@ -89,7 +89,7 @@ class TouristAttractionController extends AbstractActionController
         $this->view->assign('data', $contentObject->data);
     }
 
-    public function listAction(?TouristAttractionDemand $demand = null, int $currentPage = 1): ResponseInterface
+    public function listAction(?PlaceDemand $demand = null, int $currentPage = 1): ResponseInterface
     {
         $demand = $this->buildDemandFromInputAndEditorSettings($demand);
 
@@ -108,7 +108,7 @@ class TouristAttractionController extends AbstractActionController
             return $this->htmlResponse($cached);
         }
 
-        $attractions = $this->touristAttractionRepository->findByDemand($demand);
+        $attractions = $this->placeRepository->findByDemand($demand);
         $pagination = $this->paginationFactory->fromSettings($attractions, $currentPage, $this->settings);
         // Materialised once: needed for rendering and for tagging.
         $paginatedItems = $pagination->getPaginatedItems();
@@ -128,7 +128,7 @@ class TouristAttractionController extends AbstractActionController
         $cache->set($identifier, $html, [
             ...$this->cacheTagCollector->forRecords(
                 $displayedRecords,
-                $this->cacheTagCollector->tableForModel(TouristAttraction::class)
+                $this->cacheTagCollector->tableForModel(Place::class)
             ),
             'tt_content_' . $this->pluginUid(),
         ]);
@@ -148,14 +148,14 @@ class TouristAttractionController extends AbstractActionController
         return is_scalar($uid) ? (int)$uid : 0;
     }
 
-    public function showAction(?TouristAttraction $attraction = null): ResponseInterface
+    public function showAction(?Place $attraction = null): ResponseInterface
     {
         if ($this->selectedRecordUid() > 0) {
-            $selected = $this->selectedRecord($this->touristAttractionRepository);
-            $attraction = $selected instanceof TouristAttraction ? $selected : null;
+            $selected = $this->selectedRecord($this->placeRepository);
+            $attraction = $selected instanceof Place ? $selected : null;
         }
 
-        if ($attraction instanceof TouristAttraction) {
+        if ($attraction instanceof Place) {
             $this->metaInformationService->setObject($attraction);
         } else {
             $this->addCacheTagForEmptyDetailView(self::RECORD_TABLE);
@@ -178,14 +178,14 @@ class TouristAttractionController extends AbstractActionController
 
         $this->view->assign(
             'items',
-            $this->renderItems($this->touristAttractionRepository->findBySelectedRecords($uids), 'thuecat_attraction_show')
+            $this->renderItems($this->placeRepository->findBySelectedRecords($uids), 'thuecat_attraction_show')
         );
         return $this->htmlResponse();
     }
 
-    public function searchFormAction(?TouristAttractionDemand $demand = null): ResponseInterface
+    public function searchFormAction(?PlaceDemand $demand = null): ResponseInterface
     {
-        $demand ??= new TouristAttractionDemand();
+        $demand ??= new PlaceDemand();
         $this->demandFactory->applySearchQuery($demand, $this->request);
 
         /** @var ContentObjectRenderer $contentObject */
@@ -293,7 +293,7 @@ class TouristAttractionController extends AbstractActionController
     /**
      * Turn a posted search form into a bookmarkable GET URL carrying demand values
      */
-    protected function redirectPostToGet(TouristAttractionDemand $demand): void
+    protected function redirectPostToGet(PlaceDemand $demand): void
     {
         if ($this->request->getMethod() !== 'POST') {
             return;
@@ -319,9 +319,9 @@ class TouristAttractionController extends AbstractActionController
      * List and Search both will have the same selected values, and visitors can not widen the search
      * scope by manipulating hidden fields (they are overridden here again).
      */
-    protected function buildDemandFromInputAndEditorSettings(?TouristAttractionDemand $demand = null): TouristAttractionDemand
+    protected function buildDemandFromInputAndEditorSettings(?PlaceDemand $demand = null): PlaceDemand
     {
-        $demand ??= new TouristAttractionDemand();
+        $demand ??= new PlaceDemand();
         $this->demandFactory->applySearchQuery($demand, $this->request);
         $editorFilter = $this->demandFactory->fromSettings($this->settings);
         $this->demandFactory->applyEditorFilter($demand, $editorFilter);
@@ -331,7 +331,7 @@ class TouristAttractionController extends AbstractActionController
     /**
      * apply the filters from the list plugin to the demand object
      */
-    protected function detectSiblingListAndApplyTheirFilters(ContentObjectRenderer $contentObject, int $pageId, TouristAttractionDemand $demand): ?SiblingListPluginContext
+    protected function detectSiblingListAndApplyTheirFilters(ContentObjectRenderer $contentObject, int $pageId, PlaceDemand $demand): ?SiblingListPluginContext
     {
         $listPluginOnSamePage = $this->siblingListPluginLocator->resolveForPage($contentObject, $pageId);
 

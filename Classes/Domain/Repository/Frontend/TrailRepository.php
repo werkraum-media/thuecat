@@ -20,6 +20,11 @@ declare(strict_types=1);
 
 namespace WerkraumMedia\ThueCat\Domain\Repository\Frontend;
 
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\Trail;
+
+/**
+ * @extends AbstractThuecatObjectRepository<Trail>
+ */
 class TrailRepository extends AbstractThuecatObjectRepository
 {
 }

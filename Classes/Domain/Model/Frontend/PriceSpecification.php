@@ -6,7 +6,6 @@ declare(strict_types=1);
  * This file is part of the TYPO3 CMS extension "thuecat".
  *
  * Copyright (C) werkraum-media <https://werkraum-media.de/>
- * Copyright (C) 2021 Daniel Siepmann <coding@daniel-siepmann.de>
  *
  * This program is free software; you can redistribute it and/or modify it
  * under the terms of the GNU General Public License as published by the Free
@@ -21,31 +20,32 @@ declare(strict_types=1);
 
 namespace WerkraumMedia\ThueCat\Domain\Model\Frontend;
 
-use TYPO3\CMS\Core\Utility\GeneralUtility;
+use DateTime;
+use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
-class Price
+class PriceSpecification extends AbstractEntity
 {
-    protected function __construct(
-        protected readonly string $title,
-        protected readonly string $description,
-        protected readonly float $price,
-        protected readonly string $currency,
-        protected readonly array $rules
-    ) {
-    }
+    protected string $remoteId = '';
 
-    /**
-     * @param array<string, mixed> $rawData
-     */
-    public static function createFromArray(array $rawData): self
+    protected string $title = '';
+
+    protected string $description = '';
+
+    protected float $price = 0.0;
+
+    protected string $currency = '';
+
+    protected string $calculationRule = '';
+
+    protected string $priceType = '';
+
+    protected ?DateTime $validFrom = null;
+
+    protected ?DateTime $validThrough = null;
+
+    public function getRemoteId(): string
     {
-        return new self(
-            $rawData['title'],
-            $rawData['description'],
-            $rawData['price'],
-            $rawData['currency'],
-            GeneralUtility::trimExplode(',', $rawData['rule'], true)
-        );
+        return $this->remoteId;
     }
 
     public function getTitle(): string
@@ -68,8 +68,23 @@ class Price
         return $this->currency;
     }
 
-    public function getRules(): array
+    public function getCalculationRule(): string
     {
-        return $this->rules;
+        return $this->calculationRule;
+    }
+
+    public function getPriceType(): string
+    {
+        return $this->priceType;
+    }
+
+    public function getValidFrom(): ?DateTime
+    {
+        return $this->validFrom;
+    }
+
+    public function getValidThrough(): ?DateTime
+    {
+        return $this->validThrough;
     }
 }

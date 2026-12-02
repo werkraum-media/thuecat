@@ -26,7 +26,7 @@ namespace WerkraumMedia\ThueCat\Domain\Model\Frontend\Dto;
  * - flexform configuration of list plugin
  * - user input via search form
  */
-class TouristAttractionDemand
+class PlaceDemand
 {
     protected string $searchword = '';
 
@@ -53,15 +53,11 @@ class TouristAttractionDemand
 
     protected string $sortBy = '';
 
-    /**
-     * Record types of the attraction table; empty means every type.
-     *
-     * @var list<string>
-     */
-    protected array $recordTypes = [];
+    /** A PlaceFacet bitmask; 0 lists places of every facet and without one. */
+    protected int $facets = 0;
 
     /**
-     * Origin titles of the attractions; empty means every origin, including none.
+     * Origin titles of the places; empty means every origin, including none.
      *
      * @var list<string>
      */
@@ -172,20 +168,14 @@ class TouristAttractionDemand
         $this->sortBy = $sortBy;
     }
 
-    /**
-     * @return list<string>
-     */
-    public function getRecordTypes(): array
+    public function getFacets(): int
     {
-        return $this->recordTypes;
+        return $this->facets;
     }
 
-    /**
-     * @param list<string> $recordTypes
-     */
-    public function setRecordTypes(array $recordTypes): void
+    public function setFacets(int $facets): void
     {
-        $this->recordTypes = $recordTypes;
+        $this->facets = $facets;
     }
 
     /**
@@ -239,7 +229,7 @@ class TouristAttractionDemand
         // Editor-only and re-applied on every request; kept out of URLs and the cHash.
         unset($properties['sortBy'], $properties['lockedProperties']);
         foreach ($properties as $name => $value) {
-            if (in_array($value, ['', [], false], true)) {
+            if (in_array($value, ['', [], false, 0], true)) {
                 continue;
             }
 
