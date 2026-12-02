@@ -6,10 +6,16 @@ This package supports **TYPO3 v14.3** (`^14.3`) on PHP 8.4 and 8.5.
 
 ## Coding style
 
-- Non-final classes expose `protected`, never `private`. Extensions are extended; `private` is for
-  `final` classes only. A helper that "belongs on the abstract" usually does — check whether it
-  already exists there before adding a private copy, because a private helper is how three copies
-  of the same logic happen. Thin delegating wrappers are fine.
+- Non-final classes expose `protected`, never `private`. Never write a private helper method, not
+  even in a `final` class or a test: a private helper is how three copies of the same logic happen.
+  A generic helper goes onto the abstract as `protected`; check whether it already exists there.
+  An existing private helper is a defect to report, never a pattern. Thin delegating wrappers are fine.
+- A variant of a method keeps the sibling's stem and names what differs
+  (`jsonLDFromUrl()` → `jsonLDFromUrlIgnoringCache()`).
+- Extbase types a model property from its same-named getter. A getter returning a list from a
+  stored string is named apart (`get<Field>Members()`), or the property silently stays empty. The
+  `@var string` docblocks on older models hold the type; `RemoveUselessVarTagRector` stays skipped
+  for `Classes/Domain/Model`.
 - Rector's rules, written that way from the start:
   - A `final` class whose properties are all `readonly` is a `final readonly` class with `private` properties.
   - An object that may be `null` is checked with `instanceof`, not `=== null`. A ternary on it tests the positive
@@ -44,8 +50,37 @@ This package supports **TYPO3 v14.3** (`^14.3`) on PHP 8.4 and 8.5.
   as proof of a hard delete.
 - Before changing a `showitem`, check `overrideChildTca` and `columnsOverrides` for that table. An
   override replaces the `showitem` as a whole and silently keeps the old field list.
+- Only `*Repository` classes query the database. A query met in another class while editing it is
+  a candidate for extraction; point it out.
+- A new import log entry type needs four registrations: TCA `type` item, TCA `types`, XLF label,
+  Extbase `subclasses` + `recordType`. `ImportLogEntry` is abstract, so a missing `recordType` row
+  cannot hydrate, and a missing `types` entry hides `message`/`context`. The module then shows it
+  only through a named accessor on `Domain/Model/Backend/ImportLog.php`.
+- A new table that is a ThueCat record kind raises the question whether it joins
+  `SiteScopedSelectFields::SCOPED_TABLES`. Ask; leaving a table out fails open (its selects offer
+  every site) and can still be right. No test derives the list.
+- A new table's TCA leaves `iconfile` out until the client delivers the icon. Never invent an SVG.
 - `ExtensionConfiguration::get()` writes globals: a missing path triggers a sync from
   `ext_conf_template.txt`, so a declared key is never truly absent.
+
+## Import
+
+- Design from payloads, not from the ontology: ThueCat sends undeclared properties and omits
+  declared ones. Count each field across every sample before adding a column; a field with no
+  payload evidence is not built.
+- An import configuration imports one record kind. A setting that varies by kind is one field,
+  never one per kind.
+- A property producing relations is its own capability: own bucket, anchor, storage pid, dedup map
+  and relation field, collected on `ResolverContext` and flushed once. It never routes through the
+  `@type` category path (`_categories`, `applyCategoryMapper()`).
+- Keywords are not categories. They share `sys_category` and nothing else: categories come from
+  the `@type` chain, keywords from `schema:keywords`; separate code path, anchor and field. Count and
+  report them apart.
+- A shared relation target (category, term, town, …) is found or created through a map on
+  `ResolverContext`, never a local one, so two roots of one job stage it once.
+- A new relation is not done without its removal: the same change says what happens when upstream
+  drops one value and all values, removes relations (not targets), and reaps nothing for an owner
+  whose fetch failed. Deferring removal is a written decision in the change.
 
 ## Testing
 
@@ -91,6 +126,24 @@ Every functional test extends one of these bases, never core's `FunctionalTestCa
 - An assertion can record a bug as expected output. Check the fixture's source before suspecting
   the code.
 - Run an unskipped test before analysing it. Empirical failure beats reading the diff.
+- Read the base's `setUp()` and properties before extending or overriding anything.
+- Unit tests extend PHPUnit's `TestCase` directly; no abstract unit base. Never split out a class
+  holding a single test; drop a unit test whose behaviour a functional test already covers.
+- A helper used more than twice goes onto the narrowest base as `protected`; used once or twice it
+  is inlined. Grep `function <name>` under `Tests/` first: a same-named method in a subclass fatals
+  the paratest bootstrap. Each task group ends with a duplication review of its tests.
+- A test value playing a structural role (unmapped, unknown, invalid) can never become real: use the
+  `test:` scheme (`test:UnmappedByConstruction`), never a live CURIE.
+- Count default-language rows when asking whether a record was created (`fetchUidByRemoteId()`);
+  fixture sites have several languages, and `sys_file_reference` holds one set per language.
+- A re-import test seeds the prior rows and imports once; a second `importConfiguration()` is served
+  from the fetch cache and proves nothing. A value changing between runs uses
+  `importConfigurationBypassingCache()` with a second payload. A failing root fetch is retried three
+  times; a reference fetch is not.
+- Don't test core behaviour. A fixture that bypasses DataHandler carries the value DataHandler
+  would have written.
+- A broken shared fixture gets an isolated fix for that test; no fixture sweeps.
+- `_setProperty()` on models is fine on 14.3; v15 removes it (#95823).
 - Expect an exception message with `expectExceptionMessageIsOrContains()`, never `expectExceptionMessage()`; Rector
   rewrites the latter and fails CI.
 
@@ -149,7 +202,15 @@ passes on an empty page.
 `Documentation/Developers/QualityAssurance.rst` mirrors the QA setup and must stay true. A change to
 a tool, its configuration, a `Build/` script, the CI workflow or a baseline's handling updates the
 page in the same change. The Deptrac section mirrors `deptrac.yaml`: a layer, a collector's reach or
-a rule that changes there changes in the table and the guarantees below it too.
+a rule that changes there changes in the table and the guarantees below it too. The Deptrac
+baseline only shrinks.
+
+## Frontend caching
+
+Excluding a parameter from cHash also drops it from the page cache identifier: only safe for a
+non-cacheable (USER_INT) action. Search and filter forms POST and redirect to GET, and keep their
+parameters in the cHash so each result set gets its own page cache entry. A test extension that
+registers an action differently from `ext_localconf.php` proves nothing about production caching.
 
 ## Static analysis
 
