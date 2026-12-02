@@ -1,0 +1,27 @@
+<html
+        xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+        data-namespace-typo3-fluid="true"
+>
+<f:if condition="{place.facetMembers} || {place.url} || {place.hasMap} || {place.tourBookingPage} || {place.latitude} || {place.elevation} || {place.smokingAllowed} != '' || {place.petsAllowed} != '' || {place.isAccessibleForFree} != '' || {place.bookable} != ''">
+    <section data-place="base">
+        <dl>
+            <f:if condition="{place.facetMembers}">
+                <dt><f:translate key="LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_place.facets" /></dt>
+                <f:for each="{place.facetMembers}" as="facet">
+                    <dd data-field="tx_thuecat_place.facets" data-facet-value="{facet.value}"><f:translate key="LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_place.facets.{facet.value}" /></dd>
+                </f:for>
+            </f:if>
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.url', value: place.url, format: 'link'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.has_map', value: place.hasMap, format: 'link'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.tour_booking_page', value: place.tourBookingPage, format: 'link'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.latitude', value: place.latitude}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.longitude', value: place.longitude}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.elevation', value: place.elevation}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.smoking_allowed', value: place.smokingAllowed, format: 'triState'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.pets_allowed', value: place.petsAllowed, format: 'triState'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.is_accessible_for_free', value: place.isAccessibleForFree, format: 'triState'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.bookable', value: place.bookable, format: 'triState'}" />
+        </dl>
+    </section>
+</f:if>
+</html>

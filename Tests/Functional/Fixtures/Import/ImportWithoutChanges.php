@@ -48,8 +48,8 @@ return [
         [
             'uid' => 10,
             'pid' => 30,
-            'CType' => 'werkraummedia_thuecatattractionlist',
-            'header' => 'Attraction List',
+            'CType' => 'werkraummedia_thuecatplacelist',
+            'header' => 'Place List',
             'colPos' => 0,
             'sorting' => 1,
             'sys_language_uid' => 0,

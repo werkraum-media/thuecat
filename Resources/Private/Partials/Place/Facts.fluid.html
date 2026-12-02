@@ -1,0 +1,23 @@
+<html
+        xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+        data-namespace-typo3-fluid="true"
+>
+<f:comment>A fact holds either a text value or a number with its unit, both as delivered.</f:comment>
+<f:if condition="{place.factsInline -> f:count()}">
+    <section data-place="facts">
+        <div data-field="tx_thuecat_place.facts_inline">
+            <dl>
+                <f:for each="{place.factsInline}" as="fact">
+                    <dt><f:translate key="content.fact.{fact.property}" extensionName="thuecat" default="{fact.property}" /></dt>
+                    <dd data-property="{fact.property}" data-datatype="{fact.datatype}" data-field="tx_thuecat_place_fact.property tx_thuecat_place_fact.value tx_thuecat_place_fact.value_number tx_thuecat_place_fact.unit tx_thuecat_place_fact.datatype">
+                        <f:if condition="{fact.value}">
+                            <f:then>{fact.value}</f:then>
+                            <f:else>{fact.valueNumber} <span class="unit">{fact.unit}</span></f:else>
+                        </f:if>
+                    </dd>
+                </f:for>
+            </dl>
+        </div>
+    </section>
+</f:if>
+</html>

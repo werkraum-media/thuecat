@@ -1,0 +1,185 @@
+<html
+        xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+        data-namespace-typo3-fluid="true"
+>
+<f:comment>Related places are summaries: each is a record of its own, rendered in full on its own page.</f:comment>
+<f:if condition="{place.towns -> f:count()}">
+    <section data-relation="towns">
+        <div data-field="tx_thuecat_place.town">
+            <f:for each="{place.towns}" as="town">
+                <f:render section="Town" arguments="{town: town}" />
+            </f:for>
+        </div>
+    </section>
+</f:if>
+
+<f:if condition="{place.managedBy}">
+    <section data-relation="managedBy">
+        <div data-field="tx_thuecat_place.managed_by">
+            <f:render section="Organisation" arguments="{organisation: place.managedBy}" />
+        </div>
+    </section>
+</f:if>
+
+<f:if condition="{place.managedByPlace}">
+    <section data-relation="managedByPlace">
+        <div data-field="tx_thuecat_place.managed_by_place">
+            <f:render section="RelatedPlace" arguments="{place: place.managedByPlace}" />
+        </div>
+    </section>
+</f:if>
+
+<f:render section="Organisations" arguments="{relation: 'containedInOrganisation', field: 'contained_in_organisation', organisations: place.containedInOrganisation}" />
+<f:render section="Places" arguments="{relation: 'containedInPlace', field: 'contained_in_place', places: place.containedInPlace}" />
+<f:render section="Trails" arguments="{relation: 'containedInTrail', field: 'contained_in_trail', trails: place.containedInTrail}" />
+<f:render section="Organisations" arguments="{relation: 'operatedBy', field: 'operated_by', organisations: place.operatedBy}" />
+<f:render section="Places" arguments="{relation: 'operatedByPlace', field: 'operated_by_place', places: place.operatedByPlace}" />
+<f:render section="Places" arguments="{relation: 'parkingFacilityNearBy', field: 'parking_facility_near_by', places: place.parkingFacilitiesNearBySortedByAlphabet}" />
+<f:render section="Places" arguments="{relation: 'objectsNearBy', field: 'objects_near_by', places: place.objectsNearBy}" />
+<f:render section="Places" arguments="{relation: 'managedObjects', field: 'managed_objects', places: place.managedObjects}" />
+<f:render section="Places" arguments="{relation: 'departments', field: 'departments', places: place.departments}" />
+<f:render section="Trails" arguments="{relation: 'geoTouchesTrail', field: 'geo_touches_trail', trails: place.geoTouchesTrail}" />
+<f:render section="Places" arguments="{relation: 'geoTouchesPlace', field: 'geo_touches_place', places: place.geoTouchesPlace}" />
+
+<f:if condition="{place.hostsEvents -> f:count()}">
+    <section data-relation="hostsEvents">
+        <div data-field="tx_thuecat_place.hosts_events">
+            <h3><f:translate key="content.hostsEvents" extensionName="thuecat" /></h3>
+            <ul>
+                <f:for each="{place.hostsEvents}" as="event">
+                    <li class="event">
+                        <span class="title">{event.title}</span>
+                        <f:for each="{event.dates}" as="date" iteration="dateIteration">
+                            <f:if condition="{dateIteration.isFirst}">
+                                <time datetime="{date.start -> f:format.date(format: 'c')}">
+                                    <f:format.date format="d.m.Y">{date.start}</f:format.date>
+                                </time>
+                            </f:if>
+                        </f:for>
+                    </li>
+                </f:for>
+            </ul>
+        </div>
+    </section>
+</f:if>
+
+<f:if condition="{place.categories -> f:count()}">
+    <section data-relation="categories">
+        <div data-field="tx_thuecat_place.categories">
+            <h3><f:translate key="content.categories" extensionName="thuecat" /></h3>
+            <ul>
+                <f:for each="{place.categories}" as="category">
+                    <li class="category">{category.title}</li>
+                </f:for>
+            </ul>
+        </div>
+    </section>
+</f:if>
+
+<f:if condition="{place.keywords -> f:count()}">
+    <section data-relation="keywords">
+        <div data-field="tx_thuecat_place.keywords">
+            <h3><f:translate key="content.keywords" extensionName="thuecat" /></h3>
+            <ul>
+                <f:for each="{place.keywords}" as="keyword">
+                    <li class="keyword">{keyword.title}</li>
+                </f:for>
+            </ul>
+        </div>
+    </section>
+</f:if>
+
+<f:section name="Places">
+    <f:if condition="{places -> f:count()}">
+        <section data-relation="{relation}">
+            <div data-field="tx_thuecat_place.{field}">
+                <f:for each="{places}" as="relatedPlace">
+                    <f:render section="RelatedPlace" arguments="{place: relatedPlace}" />
+                </f:for>
+            </div>
+        </section>
+    </f:if>
+</f:section>
+
+<f:section name="Organisations">
+    <f:if condition="{organisations -> f:count()}">
+        <section data-relation="{relation}">
+            <div data-field="tx_thuecat_place.{field}">
+                <f:for each="{organisations}" as="organisation">
+                    <f:render section="Organisation" arguments="{organisation: organisation}" />
+                </f:for>
+            </div>
+        </section>
+    </f:if>
+</f:section>
+
+<f:section name="Trails">
+    <f:if condition="{trails -> f:count()}">
+        <section data-relation="{relation}">
+            <div data-field="tx_thuecat_place.{field}">
+                <f:for each="{trails}" as="trail">
+                    <span class="trail">{trail.title}</span>
+                </f:for>
+            </div>
+        </section>
+    </f:if>
+</f:section>
+
+<f:section name="RelatedPlace">
+    <article class="place">
+        <span class="place">{place.title}</span>
+        <f:if condition="{place.description}">
+            <p>{place.description -> f:format.nl2br()}</p>
+        </f:if>
+        <f:render partial="Address/Full" arguments="{address: place.firstAddress}" />
+        <f:if condition="{place.hostsEvents -> f:count()}">
+            <dl>
+                <dt><f:translate key="content.hostsEvents" extensionName="thuecat" /></dt>
+                <f:for each="{place.hostsEvents}" as="event">
+                    <dd class="event">{event.title}</dd>
+                </f:for>
+            </dl>
+        </f:if>
+    </article>
+</f:section>
+
+<f:section name="Organisation">
+    <article class="organisation">
+        <span class="organisation">{organisation.title}</span>
+        <f:if condition="{organisation.description}">
+            <p>{organisation.description -> f:format.nl2br()}</p>
+        </f:if>
+        <f:render partial="Address/Full" arguments="{address: organisation.firstAddress}" />
+        <f:if condition="{organisation.managesEvent -> f:count()}">
+            <dl>
+                <dt><f:translate key="content.organisation.managesEvent" extensionName="thuecat" /></dt>
+                <f:for each="{organisation.managesEvent}" as="event">
+                    <dd class="event">{event.title}</dd>
+                </f:for>
+            </dl>
+        </f:if>
+    </article>
+</f:section>
+
+<f:section name="Town">
+    <article class="town">
+        <span class="town">{town.title}</span>
+        <f:if condition="{town.description}">
+            <p>{town.description -> f:format.nl2br()}</p>
+        </f:if>
+        <f:render partial="Address/Full" arguments="{address: town.firstAddress}" />
+        <dl>
+            <f:if condition="{town.managedBy}">
+                <dt><f:translate key="content.parkingFacility.managedBy" extensionName="thuecat" /></dt>
+                <dd class="organisation">{town.managedBy.title}</dd>
+            </f:if>
+            <f:if condition="{town.hostsEvents -> f:count()}">
+                <dt><f:translate key="content.hostsEvents" extensionName="thuecat" /></dt>
+                <f:for each="{town.hostsEvents}" as="event">
+                    <dd class="event">{event.title}</dd>
+                </f:for>
+            </f:if>
+        </dl>
+    </article>
+</f:section>
+</html>

@@ -4,14 +4,14 @@
 >
 <f:if condition="{openingHours.periods}">
     <section>
-    <h2><f:translate key="{heading}" /></h2>
+    <h2 data-field="tx_thuecat_opening_hours.specification_type"><f:translate key="{heading}" /></h2>
     <f:for each="{openingHours.periods}" as="period">
         <dl>
             <f:if condition="!{period.current}">
                 <dt><f:translate key="LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.openingHours.period.future" /></dt>
             </f:if>
             <f:if condition="{period.validFrom} || {period.validThrough}">
-                <dt>
+                <dt data-field="tx_thuecat_opening_hours.valid_from tx_thuecat_opening_hours.valid_through">
                     <f:if condition="{period.validFrom} && {period.validThrough}">
                         <f:then>{period.validFrom -> f:format.date(format: 'd.m.Y')} &ndash; {period.validThrough -> f:format.date(format: 'd.m.Y')}</f:then>
                         <f:else>
@@ -24,8 +24,8 @@
                 </dt>
             </f:if>
             <f:for each="{period.weekDayGroups}" as="weekDayGroup">
-                <dt><f:for each="{weekDayGroup.dayRanges}" as="dayRange" iteration="range"><f:if condition="!{range.isFirst}">, </f:if><f:translate key="LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.openingHour.weekday.{dayRange.firstDay}" /><f:if condition="{dayRange.range}">&ndash;<f:translate key="LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.openingHour.weekday.{dayRange.lastDay}" /></f:if></f:for>:</dt>
-                <dd><f:for each="{weekDayGroup.timePeriods}" as="timePeriod" iteration="span"><f:if condition="!{span.isFirst}">, </f:if>{timePeriod.opens -> f:format.date(format: 'H:i')}&ndash;{timePeriod.closes -> f:format.date(format: 'H:i')}</f:for></dd>
+                <dt data-field="tx_thuecat_opening_hours.day_of_week"><f:for each="{weekDayGroup.dayRanges}" as="dayRange" iteration="range"><f:if condition="!{range.isFirst}">, </f:if><f:translate key="LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.openingHour.weekday.{dayRange.firstDay}" /><f:if condition="{dayRange.range}">&ndash;<f:translate key="LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.openingHour.weekday.{dayRange.lastDay}" /></f:if></f:for>:</dt>
+                <dd data-field="tx_thuecat_opening_hours.opens tx_thuecat_opening_hours.closes"><f:for each="{weekDayGroup.timePeriods}" as="timePeriod" iteration="span"><f:if condition="!{span.isFirst}">, </f:if>{timePeriod.opens -> f:format.date(format: 'H:i')}&ndash;{timePeriod.closes -> f:format.date(format: 'H:i')}</f:for></dd>
             </f:for>
         </dl>
     </f:for>

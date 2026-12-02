@@ -24,16 +24,16 @@ use PHPUnit\Framework\Attributes\Test;
 use WerkraumMedia\ThueCat\Tests\Functional\AbstractCachingTestCase;
 
 /**
- * Plugin 20 (page 20) lists meeting venues only.
+ * Plugin 20 (page 20) lists gastronomy and lodging only.
  */
-final class RecordTypeListCacheTest extends AbstractCachingTestCase
+final class FacetListCacheTest extends AbstractCachingTestCase
 {
-    private const string EVERY_TYPE_FLEXFORM = '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+    private const string EVERY_FACET_FLEXFORM = '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
 <T3FlexForms>
     <data>
         <sheet index="sDEF">
             <language index="lDEF">
-                <field index="settings.recordTypes">
+                <field index="settings.facets">
                     <value index="vDEF"></value>
                 </field>
             </language>
@@ -43,7 +43,7 @@ final class RecordTypeListCacheTest extends AbstractCachingTestCase
 
     protected function getDataSetFileName(): string
     {
-        $this->markTestSkipped('Place lists, teasers and their caches arrive with 12.5.');
+        return 'PlacesForFacets.php';
     }
 
     protected function setUp(): void
@@ -54,11 +54,11 @@ final class RecordTypeListCacheTest extends AbstractCachingTestCase
     }
 
     #[Test]
-    public function theNextRequestFollowsTheChangedRecordTypes(): void
+    public function theNextRequestFollowsTheChangedFacets(): void
     {
         $this->assertStringNotContainsString('Stadtmuseum Erfurt', (string)$this->request(20)->getBody());
 
-        $this->saveRecord(20, ['pi_flexform' => self::EVERY_TYPE_FLEXFORM], 'tt_content');
+        $this->saveRecord(20, ['pi_flexform' => self::EVERY_FACET_FLEXFORM], 'tt_content');
 
         $body = (string)$this->request(20)->getBody();
         $this->assertStringContainsString('Stadtmuseum Erfurt', $body);

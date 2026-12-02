@@ -78,8 +78,6 @@ final class ImportWithoutChangesTest extends AbstractImportTestCase
             'EXT:thuecat/Configuration/TypoScript/Default/Setup.typoscript',
             'EXT:thuecat/Tests/Functional/Fixtures/Frontend/PluginRendering.typoscript',
         ]);
-
-        $this->markTestSkipped('The place teaser caches arrive with 12.5.');
     }
 
     /** The record is not written: `tstamp` stands. */
@@ -163,14 +161,14 @@ final class ImportWithoutChangesTest extends AbstractImportTestCase
         $this->assertInstanceOf(Typo3DatabaseBackend::class, $backend);
 
         $identifiers = [];
-        foreach ($backend->findIdentifiersByTag('tx_thuecat_tourist_attraction') as $identifier) {
+        foreach ($backend->findIdentifiersByTag('tx_thuecat_place') as $identifier) {
             if (is_string($identifier)) {
                 $identifiers[] = $identifier;
             }
         }
 
         foreach ($this->attractionUids() as $uid) {
-            foreach ($backend->findIdentifiersByTag('tx_thuecat_tourist_attraction_' . $uid) as $identifier) {
+            foreach ($backend->findIdentifiersByTag('tx_thuecat_place_' . $uid) as $identifier) {
                 if (is_string($identifier)) {
                     $identifiers[] = $identifier;
                 }
@@ -192,8 +190,8 @@ final class ImportWithoutChangesTest extends AbstractImportTestCase
     private function timestamps(): array
     {
         $rows = $this->getConnectionPool()
-            ->getConnectionForTable('tx_thuecat_tourist_attraction')
-            ->select(['uid', 'tstamp'], 'tx_thuecat_tourist_attraction')
+            ->getConnectionForTable('tx_thuecat_place')
+            ->select(['uid', 'tstamp'], 'tx_thuecat_place')
             ->fetchAllAssociative()
         ;
 

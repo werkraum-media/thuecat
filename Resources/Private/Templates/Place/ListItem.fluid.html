@@ -8,6 +8,6 @@
     <f:render partial="Address/Summary" arguments="{address: place.firstAddress}" />
 </f:if>
 <f:if condition="{place.meetingVenue}">
-    <f:render partial="TouristAttraction/MeetingVenueListItem" arguments="{venue: place}" />
+    <f:render partial="Place/MeetingVenueListItem" arguments="{venue: place}" />
 </f:if>
 </html>

@@ -37,7 +37,7 @@ final class TeaserCacheTest extends AbstractCachingTestCase
 {
     protected function getDataSetFileName(): string
     {
-        $this->markTestSkipped('Place lists, teasers and their caches arrive with 12.5.');
+        return 'PlacesForCaching.php';
     }
 
     /**
@@ -66,7 +66,7 @@ final class TeaserCacheTest extends AbstractCachingTestCase
         $this->assertCount(2, $this->teaserIdentifiers(), 'Both attractions of the list must leave a teaser entry.');
         $this->assertCachedEntriesHaveContent(
             FrontendCacheRegistration::TEASER,
-            'tx_thuecat_tourist_attraction_10'
+            'tx_thuecat_place_10'
         );
     }
 

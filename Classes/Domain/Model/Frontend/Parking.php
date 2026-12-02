@@ -20,8 +20,11 @@ declare(strict_types=1);
 
 namespace WerkraumMedia\ThueCat\Domain\Model\Frontend;
 
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
+use WerkraumMedia\ThueCat\Domain\Model\Frontend\OpeningHours\MergedByWeekday;
+use WerkraumMedia\ThueCat\Service\OpeningHoursFormatter;
 
 class Parking extends AbstractEntity
 {
@@ -97,5 +100,19 @@ class Parking extends AbstractEntity
     public function getParkingSpacesInline(): ObjectStorage
     {
         return $this->parkingSpacesInline;
+    }
+
+    public function getMergedByWeekday(): MergedByWeekday
+    {
+        return GeneralUtility::makeInstance(OpeningHoursFormatter::class)
+            ->buildMergedByWeekday($this->openingHoursInline)
+        ;
+    }
+
+    public function getSpecialMergedByWeekday(): MergedByWeekday
+    {
+        return GeneralUtility::makeInstance(OpeningHoursFormatter::class)
+            ->buildMergedByWeekday($this->specialOpeningHoursInline)
+        ;
     }
 }

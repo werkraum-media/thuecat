@@ -37,7 +37,7 @@ final class SearchMaskCacheTest extends AbstractCachingTestCase
 {
     protected function getDataSetFileName(): string
     {
-        $this->markTestSkipped('Place lists, teasers and their caches arrive with 12.5.');
+        return 'PlacesForResolver.php';
     }
 
     protected function getRenderingTypoScript(): string
@@ -165,7 +165,7 @@ final class SearchMaskCacheTest extends AbstractCachingTestCase
         return $this->request(
             $pageId,
             $arguments,
-            'tx_thuecat_touristattractionsearch',
+            'tx_thuecat_placesearch',
             $languageId
         );
     }

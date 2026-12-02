@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 
-// Trail 10 and attraction 10 share a uid on purpose: a teaser identity ignoring
+// Trail 10 and place 10 share a uid on purpose: a teaser identity ignoring
 // the table would serve one record's markup for the other.
 
 $selectedListFlexform = (static fn (string $detailPageField, int $detailPageUid, string $selectedRecords): string => '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
@@ -62,14 +62,14 @@ return [
             'deleted' => '0',
         ],
         $page(10, '/trails/', 'Trail List Page'),
-        $page(13, '/attractions/', 'Attraction List Page'),
+        $page(13, '/places/', 'Place List Page'),
         $page(20, '/trail-detail/', 'Trail Detail Page'),
         $page(21, '/other-trail-detail/', 'Other Trail Detail Page'),
         $page(11, '/storage/', 'Storage', PageRepository::DOKTYPE_SYSFOLDER),
     ],
     'tt_content' => [
         $list(10, 10, 'werkraummedia_thuecattraillistselected', $selectedListFlexform('thuecat_trail_show', 20, '10,11')),
-        $list(13, 13, 'werkraummedia_thuecatattractionlistselected', $selectedListFlexform('thuecat_attraction_show', 20, '10')),
+        $list(13, 13, 'werkraummedia_thuecatplacelistselected', $selectedListFlexform('thuecat_place_show', 20, '10')),
     ],
     'tx_thuecat_trail' => [
         [
@@ -83,6 +83,14 @@ return [
             'pid' => '11',
             'title' => 'Lutherweg Thüringen',
             'description' => 'Beschreibung des Lutherwegs',
+        ],
+    ],
+    'tx_thuecat_place' => [
+        [
+            'uid' => '10',
+            'pid' => '11',
+            'title' => 'Stadtmuseum Erfurt',
+            'description' => 'Beschreibung des Stadtmuseums',
         ],
     ],
 ];

@@ -1,0 +1,136 @@
+<html
+        xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+        data-namespace-typo3-fluid="true"
+>
+<f:if condition="{place.addressInline -> f:count()}">
+    <section data-place="address">
+        <div data-field="tx_thuecat_place.address_inline">
+            <f:for each="{place.addressInline}" as="address">
+                <f:render partial="Address/Full" arguments="{address: address}" />
+            </f:for>
+        </div>
+    </section>
+</f:if>
+
+<f:if condition="{place.publicTransportDistancesInline -> f:count()}">
+    <section data-place="publicTransport">
+        <div data-field="tx_thuecat_place.public_transport_distances_inline">
+            <h3><f:translate key="content.distanceToPublicTransport" extensionName="thuecat" /></h3>
+            <ul>
+                <f:for each="{place.publicTransportDistancesInline}" as="distance">
+                    <li data-field="tx_thuecat_public_transport_distance.distance">
+                        {distance.distance}
+                        <span class="unit" data-field="tx_thuecat_public_transport_distance.unit_code">{distance.unitCode}</span>
+                        <span class="type" data-field="tx_thuecat_public_transport_distance.means_of_transport">{distance.meansOfTransport}</span>
+                    </li>
+                </f:for>
+            </ul>
+        </div>
+    </section>
+</f:if>
+
+<f:if condition="{place.offersInline -> f:count()}">
+    <section data-place="offers">
+        <div data-field="tx_thuecat_place.offers_inline">
+            <h3><f:translate key="content.offers" extensionName="thuecat" /></h3>
+            <f:for each="{place.offersInline}" as="offer">
+                <article class="offer">
+                    <h4 data-field="tx_thuecat_offer.title">{offer.title}</h4>
+                    <dl>
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_offer.description', value: offer.description}" />
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_offer.offer_type', value: offer.offerType}" />
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_offer.availability', value: offer.availability}" />
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_offer.url', value: offer.url, format: 'link'}" />
+                    </dl>
+                    <f:if condition="{offer.priceSpecificationsInline -> f:count()}">
+                        <ul data-field="tx_thuecat_offer.price_specifications_inline">
+                            <f:for each="{offer.priceSpecificationsInline}" as="price">
+                                <li>
+                                    <dl>
+                                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_price_specification.title', value: price.title}" />
+                                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_price_specification.price tx_thuecat_price_specification.currency', value: price.price, format: 'decimal', decimals: 2, unit: price.currency}" />
+                                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_price_specification.description', value: price.description}" />
+                                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_price_specification.calculation_rule', value: price.calculationRule}" />
+                                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_price_specification.price_type', value: price.priceType}" />
+                                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_price_specification.valid_from', value: price.validFrom, format: 'date'}" />
+                                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_price_specification.valid_through', value: price.validThrough, format: 'date'}" />
+                                    </dl>
+                                </li>
+                            </f:for>
+                        </ul>
+                    </f:if>
+                </article>
+            </f:for>
+        </div>
+    </section>
+</f:if>
+
+<f:if condition="{place.parkingInline -> f:count()}">
+    <section data-place="parking">
+        <div data-field="tx_thuecat_place.parking_inline">
+            <h3><f:translate key="content.parkingFacilities" extensionName="thuecat" /></h3>
+            <f:for each="{place.parkingInline}" as="parking">
+                <article class="parking">
+                    <h4 data-field="tx_thuecat_parking.title">{parking.title}</h4>
+                    <dl>
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_parking.description', value: parking.description}" />
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_parking.entry_height', value: parking.entryHeight, format: 'decimal', decimals: 2, unit: 'm'}" />
+                    </dl>
+                    <f:render section="ParkingSpaces" arguments="{spaces: parking.parkingSpacesInline, field: 'tx_thuecat_parking.parking_spaces_inline'}" />
+                    <div data-field="tx_thuecat_parking.opening_hours_inline tx_thuecat_parking.special_opening_hours_inline">
+                        <f:render partial="OpeningHours/MergedByWeekday" arguments="{openingHours: parking.mergedByWeekday, heading: 'LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.openingHours'}" />
+                        <f:render partial="OpeningHours/MergedByWeekday" arguments="{openingHours: parking.specialMergedByWeekday, heading: 'LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.specialOpeningHours'}" />
+                    </div>
+                </article>
+            </f:for>
+        </div>
+    </section>
+</f:if>
+
+<f:if condition="{place.parkingSpacesInline -> f:count()}">
+    <section data-place="parkingSpaces">
+        <f:render section="ParkingSpaces" arguments="{spaces: place.parkingSpacesInline, field: 'tx_thuecat_place.parking_spaces_inline'}" />
+    </section>
+</f:if>
+
+<f:if condition="{place.certificationsInline -> f:count()}">
+    <section data-place="certifications">
+        <div data-field="tx_thuecat_place.certifications_inline">
+            <f:for each="{place.certificationsInline}" as="certification">
+                <article class="certification">
+                    <h4 data-field="tx_thuecat_certification.title">{certification.title}</h4>
+                    <dl>
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_certification.description', value: certification.description}" />
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_certification.url', value: certification.url, format: 'link'}" />
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_certification.identifier', value: certification.identifier}" />
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_certification.valid_from', value: certification.validFrom, format: 'date'}" />
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_certification.expires', value: certification.expires, format: 'date'}" />
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_certification.audit_date', value: certification.auditDate, format: 'date'}" />
+                    </dl>
+                </article>
+            </f:for>
+        </div>
+    </section>
+</f:if>
+
+<f:if condition="{place.additionalDescriptionsInline -> f:count()}">
+    <section data-place="additionalDescriptions">
+        <div data-field="tx_thuecat_place.additional_descriptions_inline">
+            <f:for each="{place.additionalDescriptionsInline}" as="description">
+                <p data-description-type="{description.descriptionType}" data-field="tx_thuecat_additional_description.description_type tx_thuecat_additional_description.text">{description.text -> f:format.nl2br()}</p>
+            </f:for>
+        </div>
+    </section>
+</f:if>
+
+<f:section name="ParkingSpaces">
+    <f:if condition="{spaces -> f:count()}">
+        <dl data-field="{field}">
+            <f:for each="{spaces}" as="space">
+                <dt data-field="tx_thuecat_parking_space.vehicle_type">{space.vehicleType.title}</dt>
+                <dd data-field="tx_thuecat_parking_space.spaces">{space.spaces}</dd>
+            </f:for>
+        </dl>
+    </f:if>
+</f:section>
+</html>

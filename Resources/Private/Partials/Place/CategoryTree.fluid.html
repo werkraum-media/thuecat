@@ -15,7 +15,7 @@
                 {node.category.title}
             </label>
             <f:if condition="{node.children}">
-                <f:render partial="TouristAttraction/CategoryTree" arguments="{nodes: node.children, nested: 1, property: property}" />
+                <f:render partial="Place/CategoryTree" arguments="{nodes: node.children, nested: 1, property: property}" />
             </f:if>
         </li>
     </f:for>

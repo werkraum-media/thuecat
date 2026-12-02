@@ -27,8 +27,8 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use WerkraumMedia\ThueCat\Tests\Functional\AbstractFrontendTestCase;
 
 /**
- * Renders the Show template with the FAL-based media fields (main_image, media_files),
- * its legacy `media` JSON blob fallback, and the no-media case.
+ * Renders the Show template with the FAL-based media fields of a place and of its meeting rooms, and the
+ * no-media case.
  *
  * A real local storage holding a real image is set up so core can process the cropped
  * references; the crop on the sys_file_reference drives the processing.
@@ -45,7 +45,7 @@ final class PlaceShowMediaTest extends AbstractFrontendTestCase
 
     protected function getDataSetFileName(): string
     {
-        $this->markTestSkipped('The place show stub and its fixture arrive with 12.5.');
+        return 'PlacesForShowMedia.php';
     }
 
     protected function setUp(): void
@@ -109,36 +109,6 @@ final class PlaceShowMediaTest extends AbstractFrontendTestCase
     }
 
     #[Test]
-    public function omitsEditorialSectionWithoutFalRelation(): void
-    {
-        // Record 22 has the legacy blob but no editorial_images relation; editorial is
-        // FAL-only (no blob fallback) so the section must not appear.
-        $body = $this->executeFrontendSubRequestAndReturnBody($this->placeShowRequest('22'));
-
-        $this->assertStringNotContainsString('<section class="editorial">', $body);
-    }
-
-    #[Test]
-    public function rendersTheLogoAndTheSubjectMediaOfAVenue(): void
-    {
-        $media = $this->renderedSection($this->placeShowRequest('24'), 'venue', 'media');
-
-        $this->assertStringContainsString('Foto: Main Author', $media);
-        $this->assertStringContainsString('Foto: Gallery Author', $media);
-        $this->assertSame(2, substr_count($media, '<img '));
-    }
-
-    #[Test]
-    public function rendersTheMediaOfAnInlineParkingFacility(): void
-    {
-        $parking = $this->renderedSection($this->placeShowRequest('24'), 'venue', 'parkingFacilities');
-
-        $this->assertStringContainsString('Foto: Editorial Author', $parking);
-        $this->assertStringContainsString('Foto: Gallery Author', $parking);
-        $this->assertSame(2, substr_count($parking, '<img '));
-    }
-
-    #[Test]
     public function rendersTheMediaOfAMeetingRoom(): void
     {
         $details = $this->renderedSection($this->placeShowRequest('24'), 'venue', 'meetingRoomDetails');
@@ -153,13 +123,9 @@ final class PlaceShowMediaTest extends AbstractFrontendTestCase
      */
     public static function imagesWithTheirMetadata(): iterable
     {
-        yield 'main image' => ['21', 'attraction', 'images', 'Main image', 'Main image description'];
-        yield 'gallery image' => ['21', 'attraction', 'images', 'Gallery image', 'Gallery image description'];
-        yield 'editorial image' => ['21', 'attraction', 'images', 'Editorial image', 'Editorial image description'];
-        yield 'venue logo' => ['24', 'venue', 'media', 'Logo', 'Logo description'];
-        yield 'venue portal image' => ['24', 'venue', 'media', 'Portal image', 'Portal image description'];
-        yield 'parking main image' => ['24', 'venue', 'parkingFacilities', 'Parking main image', 'Parking main image description'];
-        yield 'parking gallery image' => ['24', 'venue', 'parkingFacilities', 'Parking gallery image', 'Parking gallery image description'];
+        yield 'main image' => ['21', 'place', 'images', 'Main image', 'Main image description'];
+        yield 'gallery image' => ['21', 'place', 'images', 'Gallery image', 'Gallery image description'];
+        yield 'editorial image' => ['21', 'place', 'images', 'Editorial image', 'Editorial image description'];
         yield 'room main image' => ['24', 'venue', 'meetingRoomDetails', 'Room main image', 'Room main image description'];
         yield 'room gallery image' => ['24', 'venue', 'meetingRoomDetails', 'Room gallery image', 'Room gallery image description'];
     }

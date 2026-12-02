@@ -1,0 +1,40 @@
+<html
+        xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+        data-namespace-typo3-fluid="true"
+>
+<f:comment>Filled by @type rather than by facet, so shown whenever filled.</f:comment>
+<f:if condition="{place.numberOfChargingPoints} || {place.chargingPointsInline -> f:count()}">
+    <section data-place="charging">
+        <dl>
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.charging_in_operation', value: place.chargingInOperation, format: 'triState'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.number_of_charging_points', value: place.numberOfChargingPoints}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.charging_rated_power', value: place.chargingRatedPower, format: 'decimal', decimals: 1, unit: 'kW'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.charging_commissioning_date', value: place.chargingCommissioningDate, format: 'date'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.third_party_source', value: place.thirdPartySource}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.third_party_id', value: place.thirdPartyId}" />
+        </dl>
+        <f:if condition="{place.chargingPointsInline -> f:count()}">
+            <div data-field="tx_thuecat_place.charging_points_inline">
+                <f:for each="{place.chargingPointsInline}" as="chargingPoint">
+                    <dl class="chargingPoint">
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_charging_point.plug_type', value: chargingPoint.plugType}" />
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_charging_point.power', value: chargingPoint.power, format: 'decimal', decimals: 1, unit: 'kW'}" />
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_charging_point.evse_id', value: chargingPoint.evseId}" />
+                        <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_charging_point.public_key', value: chargingPoint.publicKey}" />
+                    </dl>
+                </f:for>
+            </div>
+        </f:if>
+    </section>
+</f:if>
+
+<f:if condition="{place.pitchesTents} || {place.pitchesMotorhomes} || {place.pitchesCaravansOrMotorhomes}">
+    <section data-place="pitches">
+        <dl>
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.pitches_tents', value: place.pitchesTents}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.pitches_motorhomes', value: place.pitchesMotorhomes}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.pitches_caravans_or_motorhomes', value: place.pitchesCaravansOrMotorhomes}" />
+        </dl>
+    </section>
+</f:if>
+</html>

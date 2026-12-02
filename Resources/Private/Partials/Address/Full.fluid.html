@@ -4,15 +4,15 @@
 >
 <f:if condition="{address}">
     <address>
-        <f:if condition="{address.street}"><span class="street">{address.street -> f:format.htmlspecialchars()}</span></f:if>
-        <f:if condition="{address.zip}"><span class="zip">{address.zip -> f:format.htmlspecialchars()}</span></f:if>
-        <f:if condition="{address.city}"><span class="city">{address.city -> f:format.htmlspecialchars()}</span></f:if>
-        <f:if condition="{address.region}"><span class="region">{address.region -> f:format.htmlspecialchars()}</span></f:if>
-        <f:if condition="{address.country}"><span class="country">{address.country -> f:format.htmlspecialchars()}</span></f:if>
-        <f:if condition="{address.email}"><a class="email" href="mailto:{address.email}">{address.email -> f:format.htmlspecialchars()}</a></f:if>
-        <f:if condition="{address.phone}"><a class="phone" href="tel:{address.phone}">{address.phone -> f:format.htmlspecialchars()}</a></f:if>
-        <f:if condition="{address.fax}"><span class="fax">{address.fax -> f:format.htmlspecialchars()}</span></f:if>
-        <f:if condition="{address.latitude}"><span class="geo" data-lat="{address.latitude}" data-lon="{address.longitude}"></span></f:if>
+        <f:if condition="{address.street}"><span class="street" data-field="tx_thuecat_address.street">{address.street -> f:format.htmlspecialchars()}</span></f:if>
+        <f:if condition="{address.zip}"><span class="zip" data-field="tx_thuecat_address.zip">{address.zip -> f:format.htmlspecialchars()}</span></f:if>
+        <f:if condition="{address.city}"><span class="city" data-field="tx_thuecat_address.city">{address.city -> f:format.htmlspecialchars()}</span></f:if>
+        <f:if condition="{address.region}"><span class="region" data-field="tx_thuecat_address.region">{address.region -> f:format.htmlspecialchars()}</span></f:if>
+        <f:if condition="{address.country}"><span class="country" data-field="tx_thuecat_address.country">{address.country -> f:format.htmlspecialchars()}</span></f:if>
+        <f:if condition="{address.email}"><a class="email" data-field="tx_thuecat_address.email" href="mailto:{address.email}">{address.email -> f:format.htmlspecialchars()}</a></f:if>
+        <f:if condition="{address.phone}"><a class="phone" data-field="tx_thuecat_address.phone" href="tel:{address.phone}">{address.phone -> f:format.htmlspecialchars()}</a></f:if>
+        <f:if condition="{address.fax}"><span class="fax" data-field="tx_thuecat_address.fax">{address.fax -> f:format.htmlspecialchars()}</span></f:if>
+        <f:if condition="{address.latitude}"><span class="geo" data-field="tx_thuecat_address.latitude tx_thuecat_address.longitude" data-lat="{address.latitude}" data-lon="{address.longitude}"></span></f:if>
     </address>
 </f:if>
 </html>

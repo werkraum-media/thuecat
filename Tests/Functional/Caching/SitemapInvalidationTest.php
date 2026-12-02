@@ -27,7 +27,7 @@ final class SitemapInvalidationTest extends AbstractCachingTestCase
 {
     protected function getDataSetFileName(): string
     {
-        $this->markTestSkipped('Place lists, teasers and their caches arrive with 12.5.');
+        return 'RecordsForSitemap.php';
     }
 
     protected function getRenderingTypoScript(): string
@@ -39,11 +39,11 @@ final class SitemapInvalidationTest extends AbstractCachingTestCase
     public function createdAttractionAppearsOnNextRequest(): void
     {
         $this->setUpBackendUserForDataHandler();
-        $this->executeFrontendSubRequest($this->sitemapRequest('attraction'));
+        $this->executeFrontendSubRequest($this->sitemapRequest('place'));
 
         $this->createRecord(11, ['title' => 'Schillerhaus Weimar']);
 
-        $sitemap = $this->executeFrontendSubRequestAndReturnBody($this->sitemapRequest('attraction'));
+        $sitemap = $this->executeFrontendSubRequestAndReturnBody($this->sitemapRequest('place'));
         $this->assertStringContainsString('<loc>/show/schillerhaus-weimar</loc>', $sitemap);
     }
 
@@ -51,11 +51,11 @@ final class SitemapInvalidationTest extends AbstractCachingTestCase
     public function deletedAttractionDisappearsOnNextRequest(): void
     {
         $this->setUpBackendUserForDataHandler();
-        $this->executeFrontendSubRequest($this->sitemapRequest('attraction'));
+        $this->executeFrontendSubRequest($this->sitemapRequest('place'));
 
         $this->deleteRecord(21);
 
-        $sitemap = $this->executeFrontendSubRequestAndReturnBody($this->sitemapRequest('attraction'));
+        $sitemap = $this->executeFrontendSubRequestAndReturnBody($this->sitemapRequest('place'));
         $this->assertStringContainsString('<loc>/show/goethehaus-weimar</loc>', $sitemap);
         $this->assertStringNotContainsString('gemeindebrunnen-weimar', $sitemap);
     }

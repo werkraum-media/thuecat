@@ -24,11 +24,18 @@ use DateTimeImmutable;
 use DateTimeZone;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Schema\Field\FieldTypeInterface;
+use TYPO3\CMS\Core\Schema\TcaSchemaFactory;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 use WerkraumMedia\ThueCat\Tests\Functional\AbstractFrontendTestCase;
 
 final class PlaceShowTest extends AbstractFrontendTestCase
 {
+    // Related tables rendered field by field.
+    private const array TABLES_RENDERED_IN_FULL = ['tx_thuecat_vocabulary_term', 'tx_thuecat_meeting_room'];
+
+    private const array TECHNICAL_FIELDS = ['remote_id', 'slug', 'parentid', 'parenttable', 'origin_configuration_uid', 'origin_configuration_title', 'origin_sync_id'];
+
     private int $originalExecTime = 0;
 
     // Inside the fixture's current opening hours span and before its event. The frontend application
@@ -50,311 +57,100 @@ final class PlaceShowTest extends AbstractFrontendTestCase
 
     protected function getDataSetFileName(): string
     {
-        $this->markTestSkipped('The place show stub and its fixture arrive with 12.5.');
+        return 'PlacesForShow.php';
     }
 
     #[Test]
-    public function showsContainingOrganisationsAndPlaces(): void
+    public function rendersEveryStoredFieldOfThePlaceItsChildrenAndItsTerms(): void
     {
-        $request = $this->placeShowRequest('21');
+        $body = $this->executeFrontendSubRequestAndReturnBody($this->placeShowRequest('25'));
 
-        $organisations = $this->renderedSection($request, 'relation', 'containedInOrganisation');
-        $this->assertStringContainsString('Erfurt Tourismus GmbH', $organisations);
+        preg_match_all('#data-field="([^"]+)"#', $body, $matches);
+        $rendered = array_unique(preg_split('#\s+#', implode(' ', $matches[1])) ?: []);
 
-        $places = $this->renderedSection($request, 'relation', 'containedInPlace');
-        $this->assertStringContainsString('Domplatz Erfurt', $places);
-        $this->assertStringContainsString('Fischmarkt Erfurt', $places);
+        $this->assertSame([], array_values(array_diff($this->storedFields(), $rendered)));
     }
 
     #[Test]
-    public function showsTheManagingOrganisation(): void
+    public function showsTheBaseFields(): void
     {
-        $managedBy = $this->renderedSection($this->placeShowRequest('21'), 'relation', 'managedBy');
+        $base = $this->renderedSection($this->placeShowRequest('25'), 'place', 'base');
 
-        $this->assertStringContainsString('Erfurt Tourismus GmbH', $managedBy);
+        $this->assertFieldRendered($base, 'tx_thuecat_place.url', 'https://example.com/hotel');
+        $this->assertFieldRendered($base, 'tx_thuecat_place.has_map', 'https://example.com/karte');
+        $this->assertFieldRendered($base, 'tx_thuecat_place.tour_booking_page', 'https://example.com/tickets');
+        $this->assertFieldRendered($base, 'tx_thuecat_place.latitude', '50.977');
+        $this->assertFieldRendered($base, 'tx_thuecat_place.longitude', '11.029');
+        $this->assertFieldRendered($base, 'tx_thuecat_place.elevation', '195');
+        $this->assertFieldRendered($base, 'tx_thuecat_place.smoking_allowed', 'nein');
+        $this->assertFieldRendered($base, 'tx_thuecat_place.pets_allowed', 'ja');
+        $this->assertFieldRendered($base, 'tx_thuecat_place.is_accessible_for_free', 'nein');
+        $this->assertFieldRendered($base, 'tx_thuecat_place.bookable', 'ja');
     }
 
     #[Test]
-    public function translatedAttractionShowsTheTranslatedManagingOrganisation(): void
+    public function showsTheTouristAttractionFields(): void
     {
-        $request = $this->placeShowRequest('21', 10, 1);
+        $attraction = $this->renderedSection($this->placeShowRequest('25'), 'facet', 'touristAttraction');
 
-        $managedBy = $this->renderedSection($request, 'relation', 'managedBy');
-
-        $this->assertStringContainsString('Erfurt Tourism Ltd.', $managedBy);
+        $this->assertFieldRendered($attraction, 'tx_thuecat_place.public_access', 'ja');
+        $this->assertFieldRendered($attraction, 'tx_thuecat_place.is_ruin', 'nein');
+        $this->assertFieldRendered($attraction, 'tx_thuecat_place.open_air_museum', 'nein');
     }
 
     #[Test]
-    public function showsNoRelationSectionsWhenTheAttractionIsContainedInNothing(): void
+    public function showsTheGastronomyFields(): void
     {
-        // Attraction 24 carries neither relation: an empty set renders no
-        // container at all, rather than an empty one.
-        $body = $this->executeFrontendSubRequestAndReturnBody(
-            $this->placeShowRequest('24')
-        );
+        $gastronomy = $this->renderedSection($this->placeShowRequest('25'), 'facet', 'gastronomy');
 
-        self::assertSectionNotRendered($body, 'relation', 'containedInOrganisation');
-        self::assertSectionNotRendered($body, 'relation', 'containedInPlace');
+        $this->assertFieldRendered($gastronomy, 'tx_thuecat_place.seats_inside', '120');
+        $this->assertFieldRendered($gastronomy, 'tx_thuecat_place.seats_outside', '40');
+        $this->assertFieldRendered($gastronomy, 'tx_thuecat_place.beer_garden', 'ja');
+        $this->assertFieldRendered($gastronomy, 'tx_thuecat_place.catering', 'ja');
+        $this->assertFieldRendered($gastronomy, 'tx_thuecat_place.delivery_service', 'nein');
+        $this->assertFieldRendered($gastronomy, 'tx_thuecat_place.hot_cuisine_throughout', 'ja');
+        $this->assertFieldRendered($gastronomy, 'tx_thuecat_place.late_kitchen', 'nein');
+        $this->assertFieldRendered($gastronomy, 'tx_thuecat_place.self_service', 'nein');
+        $this->assertFieldRendered($gastronomy, 'tx_thuecat_place.take_away', 'nein');
+        $this->assertFieldRendered($gastronomy, 'tx_thuecat_place.accepts_reservations', 'ja');
+        $this->assertFieldRendered($gastronomy, 'tx_thuecat_place.has_drive_through_service', 'nein');
     }
 
     #[Test]
-    public function showsTheEventsHostedAtTheAttraction(): void
+    public function showsTheLodgingFieldsAndAccommodationUnits(): void
     {
-        $request = $this->placeShowRequest('21');
+        $lodging = $this->renderedSection($this->placeShowRequest('25'), 'facet', 'lodging');
 
-        $events = $this->renderedSection($request, 'relation', 'hostsEvents');
-
-        $this->assertStringContainsString('Lange Nacht der Museen', $events);
-        $this->assertStringContainsString('29.11.2026', $events);
+        $this->assertFieldRendered($lodging, 'tx_thuecat_place.checkin_time', '16:00');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_place.checkout_time', '11:00');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_place.number_of_rooms', '160');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_place.single_rooms', '5');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_place.double_rooms', '147');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_place.twin_rooms', '2');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_place.three_bed_rooms', '3');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_place.suites', '8');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_accommodation_unit.title', 'Doppelzimmer Deluxe');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_accommodation_unit.description', 'Mit Domblick');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_accommodation_unit.number_of_rooms', '2');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_accommodation_unit.number_of_bedrooms', '1');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_accommodation_unit.floor_size', '32,50 m²');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_accommodation_unit.floor_level', '3');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_accommodation_unit.bookable', 'ja');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_accommodation_unit.pets_allowed', 'nein');
+        $this->assertFieldRendered($lodging, 'tx_thuecat_accommodation_unit.amenities tx_thuecat_vocabulary_term.title', 'Balkon');
     }
 
     #[Test]
-    public function translatedAttractionShowsTheEventsOfItsDefaultLanguageRecord(): void
+    public function showsTheMeetingVenueFields(): void
     {
-        $request = $this->placeShowRequest('21', 10, 1);
+        $venue = $this->renderedSection($this->placeShowRequest('25'), 'facet', 'meetingVenue');
 
-        $events = $this->renderedSection($request, 'relation', 'hostsEvents');
-
-        $this->assertStringContainsString('Long Night of Museums', $events);
-    }
-
-    #[Test]
-    public function showsNoEventSectionWhenTheAttractionHostsNone(): void
-    {
-        $body = $this->executeFrontendSubRequestAndReturnBody(
-            $this->placeShowRequest('24')
-        );
-
-        self::assertSectionNotRendered($body, 'relation', 'hostsEvents');
-    }
-
-    #[Test]
-    public function showsTheVisitInformation(): void
-    {
-        $visitInfo = $this->renderedSection($this->placeShowRequest('27'), 'attraction', 'visitInfo');
-
-        $this->assertStringContainsString('Geschichte erleben', $visitInfo);
-        $this->assertStringContainsString('1293', $visitInfo);
-        $this->assertStringContainsString('Toilette', $visitInfo);
-        $this->assertStringContainsString('kostenfreies WLAN', $visitInfo);
-        $this->assertStringContainsString('Museumsshop', $visitInfo);
-        $this->assertStringContainsString('Gotik', $visitInfo);
-        $this->assertStringContainsString('Fahrradständer', $visitInfo);
-        $this->assertStringContainsString('Barzahlung', $visitInfo);
-        $this->assertStringContainsString('Audioguide', $visitInfo);
-        $this->assertStringContainsString('Fotografieren erlaubt', $visitInfo);
-        $this->assertStringContainsString('Tiere erlaubt', $visitInfo);
-        $this->assertStringContainsString('kein freier Eintritt', $visitInfo);
-        $this->assertStringContainsString('öffentlich zugänglich', $visitInfo);
-        $this->assertStringContainsString('Englisch', $visitInfo);
-    }
-
-    #[Test]
-    public function showsTheWebsiteAndTheDistanceToPublicTransport(): void
-    {
-        $location = $this->renderedSection($this->placeShowRequest('27'), 'attraction', 'location');
-
-        $this->assertStringContainsString('https://example.com/vollstaendiges-museum', $location);
-        $this->assertMatchesRegularExpression('#<dd>\s*200\s*Meter\s*<span class="type">CityBus</span>\s*</dd>#', $location);
-        $this->assertMatchesRegularExpression('#<dd>\s*1200\s*Meter\s*<span class="type">Train</span>\s*</dd>#', $location);
-    }
-
-    #[Test]
-    public function showsTheOffersWithTheirPrices(): void
-    {
-        $offers = $this->renderedSection($this->placeShowRequest('27'), 'attraction', 'offers');
-
-        $this->assertStringContainsString('Öffentliche Führung', $offers);
-        $this->assertStringContainsString('Jeden Sonntag', $offers);
-        $this->assertStringContainsString('Erwachsene', $offers);
-        $this->assertStringContainsString('8,00', $offers);
-    }
-
-    #[Test]
-    public function showsTheAccessibilitySpecification(): void
-    {
-        $accessibility = $this->renderedSection($this->placeShowRequest('27'), 'attraction', 'accessibility');
-
-        $this->assertStringContainsString('barrierefrei', $accessibility);
-        $this->assertStringContainsString('Stufenloser Zugang', $accessibility);
-    }
-
-    #[Test]
-    public function showsTheParkingFacilitiesNearByInFull(): void
-    {
-        $parking = $this->renderedSection($this->placeShowRequest('27'), 'relation', 'parkingFacilityNearBy');
-
-        $this->assertStringContainsString('Parkhaus Domplatz', $parking);
-        $this->assertStringContainsString('Parkhaus mit direktem Zugang zum Domplatz', $parking);
-        $this->assertMatchesRegularExpression('#Pkw</dt>\s*<dd>400</dd>#', $parking);
-        $this->assertMatchesRegularExpression('#Menschen mit Behinderung</dt>\s*<dd>8</dd>#', $parking);
-        $this->assertMatchesRegularExpression('#Busse</dt>\s*<dd>4</dd>#', $parking);
-        $this->assertMatchesRegularExpression('#Elektrofahrzeuge</dt>\s*<dd>12</dd>#', $parking);
-        $this->assertMatchesRegularExpression('#Motorräder</dt>\s*<dd>10</dd>#', $parking);
-        $this->assertStringContainsString('Montag', $parking);
-        $this->assertStringContainsString('07:00', $parking);
-        $this->assertStringContainsString('22:00', $parking);
-        $this->assertStringContainsString('Domplatz 1', $parking);
-        $this->assertStringContainsString('99084', $parking);
-        $this->assertStringContainsString('Toilette', $parking);
-        $this->assertStringContainsString('kostenfreies WLAN', $parking);
-        $this->assertStringContainsString('Fahrradständer', $parking);
-        $this->assertStringContainsString('Barzahlung', $parking);
-        $this->assertMatchesRegularExpression('#<dd>\s*150\s*Meter\s*<span class="type">Tram</span>\s*</dd>#', $parking);
-        $this->assertStringContainsString('Tagesticket', $parking);
-        $this->assertStringContainsString('12,00', $parking);
-    }
-
-    #[Test]
-    public function listsTheRelationsOfAParkingFacilityNearByByName(): void
-    {
-        $parking = $this->renderedSection($this->placeShowRequest('27'), 'relation', 'parkingFacilityNearBy');
-
-        $this->assertMatchesRegularExpression('#<dd class="town">Erfurt</dd>#', $parking);
-        $this->assertMatchesRegularExpression('#<dd class="organisation">Erfurt Tourismus GmbH</dd>#', $parking);
-        $this->assertMatchesRegularExpression('#<dd class="place">Fischmarkt Erfurt</dd>#', $parking);
-    }
-
-    #[Test]
-    public function showsTheInlineParkingFacilitiesOfAVenue(): void
-    {
-        $parking = $this->renderedSection($this->placeShowRequest('25'), 'venue', 'parkingFacilities');
-
-        $this->assertStringContainsString('Tiefgarage des Hotels', $parking);
-        $this->assertStringContainsString('Zufahrt über den Hof', $parking);
-        $this->assertMatchesRegularExpression('#Pkw</dt>\s*<dd>40</dd>#', $parking);
-        $this->assertMatchesRegularExpression('#Menschen mit Behinderung</dt>\s*<dd>2</dd>#', $parking);
-        $this->assertStringContainsString('Dienstag', $parking);
-        $this->assertStringContainsString('06:00', $parking);
-    }
-
-    #[Test]
-    public function showsTheContainingTrails(): void
-    {
-        $trails = $this->renderedSection($this->placeShowRequest('27'), 'relation', 'containedInTrail');
-
-        $this->assertStringContainsString('Lutherweg', $trails);
-    }
-
-    #[Test]
-    public function showsTheCategoriesAndKeywords(): void
-    {
-        $request = $this->placeShowRequest('27');
-
-        $this->assertStringContainsString('Museum', $this->renderedSection($request, 'relation', 'categories'));
-        $this->assertStringContainsString('romantisch', $this->renderedSection($request, 'relation', 'keywords'));
-    }
-
-    #[Test]
-    public function showsTheManagingOrganisationInFull(): void
-    {
-        $organisation = $this->renderedSection($this->placeShowRequest('27'), 'relation', 'managedBy');
-
-        $this->assertStringContainsString('Erfurt Tourismus GmbH', $organisation);
-        $this->assertStringContainsString('Die Tourismusgesellschaft der Stadt', $organisation);
-        $this->assertStringContainsString('Benediktsplatz 1', $organisation);
-        $this->assertMatchesRegularExpression('#<dd class="event">Lange Nacht der Museen</dd>#', $organisation);
-    }
-
-    #[Test]
-    public function showsTheContainingOrganisationsInFull(): void
-    {
-        $organisations = $this->renderedSection($this->placeShowRequest('27'), 'relation', 'containedInOrganisation');
-
-        $this->assertStringContainsString('Die Tourismusgesellschaft der Stadt', $organisations);
-        $this->assertStringContainsString('Benediktsplatz 1', $organisations);
-    }
-
-    #[Test]
-    public function showsTheTownsInFull(): void
-    {
-        $towns = $this->renderedSection($this->placeShowRequest('27'), 'relation', 'towns');
-
-        $this->assertStringContainsString('Erfurt', $towns);
-        $this->assertStringContainsString('Landeshauptstadt Thüringens', $towns);
-        $this->assertStringContainsString('Fischmarkt 1', $towns);
-        $this->assertMatchesRegularExpression('#<dd class="organisation">Erfurt Tourismus GmbH</dd>#', $towns);
-        $this->assertMatchesRegularExpression('#<dd class="event">Lange Nacht der Museen</dd>#', $towns);
-    }
-
-    #[Test]
-    public function summarisesEachContainingPlace(): void
-    {
-        $places = $this->renderedSection($this->placeShowRequest('27'), 'relation', 'containedInPlace');
-
-        $this->assertStringContainsString('Domplatz Erfurt', $places);
-        $this->assertStringContainsString('Platz vor dem Dom', $places);
-        $this->assertStringContainsString('Domstufen 3', $places);
-        $this->assertStringContainsString('Tourist Information Erfurt', $places);
-        $this->assertStringContainsString('Beratung und Tickets', $places);
-        $this->assertStringContainsString('Benediktsplatz 2', $places);
-        $this->assertStringContainsString('Fischmarkt Erfurt', $places);
-        $this->assertStringContainsString('Historischer Marktplatz', $places);
-        $this->assertStringContainsString('Fischmarkt 2', $places);
-        $this->assertMatchesRegularExpression('#<dd class="event">Lange Nacht der Museen</dd>#', $places);
-    }
-
-    #[Test]
-    public function showsTheFullAddressOfTheAttraction(): void
-    {
-        $address = $this->renderedSection($this->placeShowRequest('27'), 'relation', 'address');
-
-        $this->assertStringContainsString('Domstraße 5', $address);
-        $this->assertStringContainsString('99084', $address);
-        $this->assertStringContainsString('Erfurt', $address);
-        $this->assertStringContainsString('Thüringen', $address);
-        $this->assertStringContainsString('Deutschland', $address);
-        $this->assertStringContainsString('museum@example.com', $address);
-        $this->assertStringContainsString('+49 361 1111', $address);
-        $this->assertStringContainsString('+49 361 1112', $address);
-        $this->assertStringContainsString('data-lat="50.975"', $address);
-    }
-
-    /**
-     * @return iterable<string, array{string}>
-     */
-    public static function sectionsOfRelatedRecordsWithAnAddress(): iterable
-    {
-        yield 'parking facility near by' => ['parkingFacilityNearBy'];
-        yield 'managing organisation' => ['managedBy'];
-        yield 'town' => ['towns'];
-        yield 'containing place' => ['containedInPlace'];
-    }
-
-    #[Test]
-    #[DataProvider('sectionsOfRelatedRecordsWithAnAddress')]
-    public function showsTheFullAddressOfARelatedRecord(string $section): void
-    {
-        $related = $this->renderedSection($this->placeShowRequest('27'), 'relation', $section);
-
-        $this->assertStringContainsString('Thüringen', $related);
-        $this->assertStringContainsString('Deutschland', $related);
-        $this->assertStringContainsString('kontakt@example.com', $related);
-        $this->assertStringContainsString('+49 361 0000', $related);
-        $this->assertStringContainsString('+49 361 0001', $related);
-    }
-
-    #[Test]
-    public function showsNoSectionOfAnEmptyFieldGroup(): void
-    {
-        $body = $this->executeFrontendSubRequestAndReturnBody($this->placeShowRequest('24'));
-
-        self::assertSectionNotRendered($body, 'attraction');
-        self::assertSectionNotRendered($body, 'relation', 'parkingFacilityNearBy');
-        self::assertSectionNotRendered($body, 'relation', 'containedInTrail');
-        self::assertSectionNotRendered($body, 'relation', 'categories');
-        self::assertSectionNotRendered($body, 'relation', 'keywords');
-    }
-
-    #[Test]
-    public function showsTheVenueFieldsOfAMeetingVenue(): void
-    {
-        $venue = $this->renderedSection($this->placeShowRequest('25'), 'venue', 'meeting');
-
-        $this->assertStringContainsString('250', $venue);
-        $this->assertStringContainsString('Beamer', $venue);
-        $this->assertStringContainsString('Flipchart', $venue);
-        $this->assertStringContainsString('12,5 km', $venue);
+        $this->assertFieldRendered($venue, 'tx_thuecat_place.maximum_attendee_capacity', '250');
+        $this->assertFieldRendered($venue, 'tx_thuecat_place.distance_airport', '12,5 km');
+        $this->assertFieldRendered($venue, 'tx_thuecat_place.distance_city_center', '800 m');
+        $this->assertFieldRendered($venue, 'tx_thuecat_place.distance_fair', '6,0 km');
+        $this->assertFieldRendered($venue, 'tx_thuecat_place.distance_freeway', '4,5 km');
+        $this->assertFieldRendered($venue, 'tx_thuecat_place.distance_ice_station', '2,3 km');
     }
 
     #[Test]
@@ -376,10 +172,10 @@ final class PlaceShowTest extends AbstractFrontendTestCase
 
         $this->assertStringContainsString('Großer Saal mit Domblick', $details);
         $this->assertStringContainsString('https://example.com/saal-erfurt', $details);
-        $this->assertMatchesRegularExpression('#Räume</dt>\s*<dd>2</dd>#', $details);
+        $this->assertFieldRendered($details, 'tx_thuecat_meeting_room.number_of_rooms', '2');
         $this->assertStringContainsString('Terrasse', $details);
         $this->assertStringContainsString('https://example.com/saal-buchen', $details);
-        $this->assertMatchesRegularExpression('#Buchbar</dt>\s*<dd>ja</dd>#', $details);
+        $this->assertFieldRendered($details, 'tx_thuecat_meeting_room.bookable', 'ja');
         self::assertAppearInOrder($details, 'Saal Erfurt<', 'Saal Erfurt Teil A<', 'Raum Weimar<');
     }
 
@@ -389,8 +185,8 @@ final class PlaceShowTest extends AbstractFrontendTestCase
         $request = $this->placeShowRequest('25');
 
         $table = $this->renderedSection($request, 'venue', 'meetingRooms');
-        $this->assertMatchesRegularExpression('#<a href="\#meeting-room-1">Saal Erfurt</a>#', $table);
-        $this->assertMatchesRegularExpression('#<a href="\#meeting-room-3">Saal Erfurt Teil A</a>#', $table);
+        $this->assertMatchesRegularExpression('#<a href="\#meeting-room-1"[^>]*>Saal Erfurt</a>#', $table);
+        $this->assertMatchesRegularExpression('#<a href="\#meeting-room-3"[^>]*>Saal Erfurt Teil A</a>#', $table);
 
         $details = $this->renderedSection($request, 'venue', 'meetingRoomDetails');
         $this->assertStringContainsString('id="meeting-room-1"', $details);
@@ -402,179 +198,264 @@ final class PlaceShowTest extends AbstractFrontendTestCase
     {
         $details = $this->renderedSection($this->placeShowRequest('25'), 'venue', 'meetingRoomDetails');
 
-        $this->assertMatchesRegularExpression('#<dd class="organisation">Erfurt Tourismus GmbH</dd>#', $details);
-        $this->assertMatchesRegularExpression('#<dd class="category">Kongressraum</dd>#', $details);
-        $this->assertMatchesRegularExpression('#<dd class="keyword">barrierefrei</dd>#', $details);
-        $this->assertMatchesRegularExpression('#<dd class="room">Saal Erfurt Teil A</dd>#', $details);
+        $this->assertMatchesRegularExpression('#<dd class="organisation"[^>]*>Erfurt Tourismus GmbH</dd>#', $details);
+        $this->assertMatchesRegularExpression('#<dd class="category"[^>]*>Kongressraum</dd>#', $details);
+        $this->assertMatchesRegularExpression('#<dd class="keyword"[^>]*>barrierefrei</dd>#', $details);
+        $this->assertMatchesRegularExpression('#<dd class="room"[^>]*>Saal Erfurt Teil A</dd>#', $details);
     }
 
     #[Test]
-    public function showsTheVenueTypeAndTheMeetingDescription(): void
+    public function showsTheChargingStationFields(): void
     {
-        $venue = $this->renderedSection($this->placeShowRequest('25'), 'venue', 'meeting');
+        $charging = $this->renderedSection($this->placeShowRequest('25'), 'place', 'charging');
 
-        $this->assertStringContainsString('Tagungshotel', $venue);
-        $this->assertStringContainsString('Tagen mit Blick auf den Dom', $venue);
+        $this->assertFieldRendered($charging, 'tx_thuecat_place.charging_in_operation', 'ja');
+        $this->assertFieldRendered($charging, 'tx_thuecat_place.number_of_charging_points', '4');
+        $this->assertFieldRendered($charging, 'tx_thuecat_place.charging_rated_power', '22,5 kW');
+        $this->assertFieldRendered($charging, 'tx_thuecat_place.charging_commissioning_date', '01.06.2021');
+        $this->assertFieldRendered($charging, 'tx_thuecat_place.third_party_source', 'Ladesäulenregister');
+        $this->assertFieldRendered($charging, 'tx_thuecat_place.third_party_id', 'LSR-4711');
+        $this->assertFieldRendered($charging, 'tx_thuecat_charging_point.plug_type', 'Typ 2');
+        $this->assertFieldRendered($charging, 'tx_thuecat_charging_point.power', '22,0 kW');
+        $this->assertFieldRendered($charging, 'tx_thuecat_charging_point.evse_id', 'DE*ABC*E123');
+        $this->assertFieldRendered($charging, 'tx_thuecat_charging_point.public_key', 'PK-0815');
     }
 
     #[Test]
-    public function showsTheLodgingFactsOfAVenue(): void
+    public function showsTheCampgroundPitches(): void
     {
-        $lodging = $this->renderedSection($this->placeShowRequest('25'), 'venue', 'lodging');
+        $pitches = $this->renderedSection($this->placeShowRequest('25'), 'place', 'pitches');
 
-        $this->assertStringContainsString('16:00', $lodging);
-        $this->assertStringContainsString('11:00', $lodging);
-        $this->assertMatchesRegularExpression('#Zimmer</dt>\s*<dd>160</dd>#', $lodging);
-        $this->assertMatchesRegularExpression('#Einzelzimmer</dt>\s*<dd>5</dd>#', $lodging);
-        $this->assertMatchesRegularExpression('#Doppelzimmer</dt>\s*<dd>147</dd>#', $lodging);
-        $this->assertMatchesRegularExpression('#Zweibettzimmer</dt>\s*<dd>2</dd>#', $lodging);
-        $this->assertMatchesRegularExpression('#Suiten</dt>\s*<dd>8</dd>#', $lodging);
-        $this->assertStringContainsString('***', $lodging);
-        $this->assertStringContainsString('Sauna', $lodging);
-        $this->assertStringContainsString('mittel', $lodging);
+        $this->assertFieldRendered($pitches, 'tx_thuecat_place.pitches_tents', '11');
+        $this->assertFieldRendered($pitches, 'tx_thuecat_place.pitches_motorhomes', '12');
+        $this->assertFieldRendered($pitches, 'tx_thuecat_place.pitches_caravans_or_motorhomes', '13');
     }
 
     #[Test]
-    public function showsTheGastronomyFactsOfAVenue(): void
+    public function listsTheTermsGroupedByTheirPropertyInUpstreamOrder(): void
     {
-        $gastronomy = $this->renderedSection($this->placeShowRequest('25'), 'venue', 'gastronomy');
+        $terms = $this->renderedSection($this->placeShowRequest('25'), 'place', 'terms');
 
-        $this->assertStringContainsString('Restaurant', $gastronomy);
-        $this->assertStringContainsString('Regionale Küche', $gastronomy);
-        $this->assertMatchesRegularExpression('#Sitzplätze innen</dt>\s*<dd>120</dd>#', $gastronomy);
-        $this->assertMatchesRegularExpression('#Sitzplätze außen</dt>\s*<dd>40</dd>#', $gastronomy);
-        $this->assertMatchesRegularExpression('#Biergarten</dt>\s*<dd>ja</dd>#', $gastronomy);
-        $this->assertMatchesRegularExpression('#Catering</dt>\s*<dd>ja</dd>#', $gastronomy);
-        $this->assertMatchesRegularExpression('#Lieferservice</dt>\s*<dd>nein</dd>#', $gastronomy);
-        $this->assertMatchesRegularExpression('#Durchgehend warme Küche</dt>\s*<dd>ja</dd>#', $gastronomy);
-        $this->assertMatchesRegularExpression('#Späte Küche</dt>\s*<dd>nein</dd>#', $gastronomy);
-        $this->assertMatchesRegularExpression('#Selbstbedienung</dt>\s*<dd>nein</dd>#', $gastronomy);
-        $this->assertMatchesRegularExpression('#Speisen zum Mitnehmen</dt>\s*<dd>nein</dd>#', $gastronomy);
-        $this->assertMatchesRegularExpression('#Reservierung möglich</dt>\s*<dd>ja</dd>#', $gastronomy);
-        $this->assertMatchesRegularExpression('#Drive-in</dt>\s*<dd>nein</dd>#', $gastronomy);
+        $this->assertMatchesRegularExpression(
+            '#<dl data-property="schema:paymentAccepted"[^>]*>(?:(?!</dl>).)*>Barzahlung<(?:(?!</dl>).)*>EC-Karte<(?:(?!</dl>).)*</dl>#s',
+            $terms
+        );
+        self::assertAppearInOrder($terms, 'data-property="schema:paymentAccepted"', 'data-property="schema:amenityFeature"', 'data-property="thuecat:servesCuisine"', 'data-property="schema:touristType"');
+        $this->assertStringContainsString('>Familien<', $terms);
     }
 
     #[Test]
-    public function showsTheVisitFactsOfAVenue(): void
+    public function showsTheFactsWithTheirNumbersAndUnits(): void
     {
-        $visit = $this->renderedSection($this->placeShowRequest('25'), 'venue', 'visit');
+        $facts = $this->renderedSection($this->placeShowRequest('25'), 'place', 'facts');
 
-        $this->assertStringContainsString('Angebot im Indoorbereich', $visit);
-        $this->assertStringContainsString('Führung mit Anmeldung', $visit);
-        $this->assertMatchesRegularExpression('#Rauchen erlaubt</dt>\s*<dd>nein</dd>#', $visit);
-        $this->assertMatchesRegularExpression('#Altersempfehlung</dt>\s*<dd>12</dd>#', $visit);
-        $this->assertStringContainsString('https://example.com/tickets', $visit);
-        $this->assertMatchesRegularExpression('#Buchbar</dt>\s*<dd>ja</dd>#', $visit);
-        $this->assertStringContainsString('Fahrradverleih', $visit);
-        $this->assertStringContainsString('eigenes Orchester', $visit);
-        $this->assertStringContainsString('Kulturgeschichte', $visit);
-        $this->assertMatchesRegularExpression('#Freilichtmuseum</dt>\s*<dd>nein</dd>#', $visit);
-        $this->assertStringContainsString('Familien', $visit);
-        $this->assertStringContainsString('Senioren', $visit);
+        $this->assertMatchesRegularExpression('#data-property="thuecat:startOfConstruction"[^>]*>\s*1762\s*<#', $facts);
+        $this->assertMatchesRegularExpression('#data-property="thuecat:sizeOfArea"[^>]*>\s*360000\s*<span[^>]*>thuecat:MTK</span>#', $facts);
+        $this->assertMatchesRegularExpression('#data-property="thuecat:architect"[^>]*>\s*Heinrich Gentz\s*<#', $facts);
     }
 
     #[Test]
-    public function showsTheBuildingFactsOfAVenue(): void
+    public function showsTheFullAddressOfThePlace(): void
     {
-        $building = $this->renderedSection($this->placeShowRequest('25'), 'venue', 'building');
+        $address = $this->renderedSection($this->placeShowRequest('25'), 'place', 'address');
 
-        $this->assertStringContainsString('UNESCO Welterbe (Kultur)', $building);
-        $this->assertMatchesRegularExpression('#Ruine</dt>\s*<dd>nein</dd>#', $building);
-        $this->assertStringContainsString('1762', $building);
-        $this->assertStringContainsString('360.000 m²', $building);
-        $this->assertStringContainsString('Heinrich Gentz', $building);
-        $this->assertStringContainsString('Christoph Martin Wieland', $building);
+        $this->assertStringContainsString('Domstraße 5', $address);
+        $this->assertStringContainsString('99084', $address);
+        $this->assertStringContainsString('Erfurt', $address);
+        $this->assertStringContainsString('Thüringen', $address);
+        $this->assertStringContainsString('Deutschland', $address);
+        $this->assertStringContainsString('hotel@example.com', $address);
+        $this->assertStringContainsString('+49 361 1111', $address);
+        $this->assertStringContainsString('+49 361 1112', $address);
+        $this->assertStringContainsString('data-lat="50.975"', $address);
     }
 
     #[Test]
-    public function showsTheLinksOfAVenue(): void
+    public function showsTheDistancesToPublicTransport(): void
     {
-        $links = $this->renderedSection($this->placeShowRequest('25'), 'venue', 'links');
+        $distances = $this->renderedSection($this->placeShowRequest('25'), 'place', 'publicTransport');
 
-        $this->assertStringContainsString('https://example.com/karte', $links);
-        $this->assertStringContainsString('https://example.com/same-a', $links);
-        $this->assertStringContainsString('https://example.com/same-b', $links);
-        $this->assertStringContainsString('https://example.com/kennung', $links);
-        $this->assertStringContainsString('https://example.com/portal', $links);
+        $this->assertMatchesRegularExpression('#200\s*<span[^>]*>thuecat:MTR</span>\s*<span[^>]*>thuecat:CityBus</span>#', $distances);
+        $this->assertMatchesRegularExpression('#1\.2\s*<span[^>]*>thuecat:KTM</span>\s*<span[^>]*>thuecat:Train</span>#', $distances);
     }
 
     #[Test]
-    public function showsTheAdditionalTextsOfAVenue(): void
+    public function showsTheOffersWithTheirPrices(): void
     {
-        $texts = $this->renderedSection($this->placeShowRequest('25'), 'venue', 'texts');
+        $offers = $this->renderedSection($this->placeShowRequest('25'), 'place', 'offers');
 
-        $this->assertStringContainsString('Motorradfreundlicher Hotel- und Gastronomiebetrieb', $texts);
-        $this->assertStringContainsString('Text aus dem Kulturportal', $texts);
+        $this->assertFieldRendered($offers, 'tx_thuecat_offer.title', 'Öffentliche Führung');
+        $this->assertFieldRendered($offers, 'tx_thuecat_offer.description', 'Jeden Sonntag');
+        $this->assertFieldRendered($offers, 'tx_thuecat_offer.offer_type', 'thuecat:GuidedTourOffer');
+        $this->assertFieldRendered($offers, 'tx_thuecat_offer.availability', 'schema:InStock');
+        $this->assertFieldRendered($offers, 'tx_thuecat_offer.url', 'https://example.com/fuehrung');
+        $this->assertFieldRendered($offers, 'tx_thuecat_price_specification.title', 'Erwachsene');
+        $this->assertFieldRendered($offers, 'tx_thuecat_price_specification.description', 'ab 18 Jahren');
+        $this->assertFieldRendered($offers, 'tx_thuecat_price_specification.price tx_thuecat_price_specification.currency', '8,00 EUR');
+        $this->assertFieldRendered($offers, 'tx_thuecat_price_specification.calculation_rule', 'thuecat:PerPerson');
+        $this->assertFieldRendered($offers, 'tx_thuecat_price_specification.price_type', 'thuecat:AdultPrice');
+        $this->assertFieldRendered($offers, 'tx_thuecat_price_specification.valid_from', '01.01.2026');
+        $this->assertFieldRendered($offers, 'tx_thuecat_price_specification.valid_through', '31.12.2026');
     }
 
     #[Test]
-    public function showsTheRelationsOfAVenue(): void
+    public function showsTheInlineParkingFacilitiesWithTheirSpacesAndOpeningHours(): void
     {
-        $relations = $this->renderedSection($this->placeShowRequest('25'), 'venue', 'relations');
+        $parking = $this->renderedSection($this->placeShowRequest('25'), 'place', 'parking');
 
-        $this->assertStringContainsString('Erfurt Tourismus GmbH', $relations);
-        $this->assertStringContainsString('Lutherweg', $relations);
-        $this->assertStringContainsString('Domplatz Erfurt', $relations);
+        $this->assertFieldRendered($parking, 'tx_thuecat_parking.title', 'Tiefgarage des Hotels');
+        $this->assertFieldRendered($parking, 'tx_thuecat_parking.description', 'Zufahrt über den Hof');
+        $this->assertFieldRendered($parking, 'tx_thuecat_parking.entry_height', '2,10 m');
+        $this->assertMatchesRegularExpression('#Pkw</dt>\s*<dd[^>]*>40</dd>#', $parking);
+        $this->assertStringContainsString('Dienstag', $parking);
+        $this->assertStringContainsString('06:00', $parking);
+        $this->assertStringContainsString('20:00', $parking);
     }
 
     #[Test]
-    public function showsNoVenueGroupWithoutData(): void
+    public function showsTheParkingSpacesOfThePlaceByVehicleType(): void
     {
-        $body = $this->executeFrontendSubRequestAndReturnBody($this->placeShowRequest('26'));
+        $spaces = $this->renderedSection($this->placeShowRequest('25'), 'place', 'parkingSpaces');
 
-        foreach (['lodging', 'gastronomy', 'visit', 'building', 'links', 'texts', 'relations', 'media', 'parkingFacilities', 'meetingRoomDetails'] as $group) {
-            self::assertSectionNotRendered($body, 'venue', $group);
+        $this->assertMatchesRegularExpression('#Busse</dt>\s*<dd[^>]*>4</dd>#', $spaces);
+    }
+
+    #[Test]
+    public function showsTheCertifications(): void
+    {
+        $certifications = $this->renderedSection($this->placeShowRequest('25'), 'place', 'certifications');
+
+        $this->assertFieldRendered($certifications, 'tx_thuecat_certification.title', 'Reisen für Alle');
+        $this->assertFieldRendered($certifications, 'tx_thuecat_certification.description', 'Geprüfte Barrierefreiheit');
+        $this->assertFieldRendered($certifications, 'tx_thuecat_certification.url', 'https://example.com/zertifikat');
+        $this->assertFieldRendered($certifications, 'tx_thuecat_certification.identifier', 'RFA-42');
+        $this->assertFieldRendered($certifications, 'tx_thuecat_certification.valid_from', '01.01.2025');
+        $this->assertFieldRendered($certifications, 'tx_thuecat_certification.expires', '31.12.2027');
+        $this->assertFieldRendered($certifications, 'tx_thuecat_certification.audit_date', '15.11.2024');
+    }
+
+    #[Test]
+    public function showsTheAdditionalDescriptionsOfEveryType(): void
+    {
+        $texts = $this->renderedSection($this->placeShowRequest('25'), 'place', 'additionalDescriptions');
+
+        $this->assertMatchesRegularExpression('#data-description-type="tourism:SustainabilityText"[^>]*>\s*Nachhaltig betrieben\s*<#', $texts);
+        $this->assertMatchesRegularExpression('#data-description-type="thuecat:CulturePortalDescription"[^>]*>\s*Text aus dem Kulturportal\s*<#', $texts);
+    }
+
+    /**
+     * @return iterable<string, array{string, list<string>}>
+     */
+    public static function relationsOfTheFullPlace(): iterable
+    {
+        yield 'towns in full' => ['towns', ['Erfurt', 'Landeshauptstadt Thüringens', 'Fischmarkt 1', '<dd class="organisation">Erfurt Tourismus GmbH</dd>', '<dd class="event">Lange Nacht der Museen</dd>']];
+        yield 'managing organisation in full' => ['managedBy', ['Erfurt Tourismus GmbH', 'Die Tourismusgesellschaft der Stadt', 'Benediktsplatz 1', '<dd class="event">Lange Nacht der Museen</dd>']];
+        yield 'managing place' => ['managedByPlace', ['Domplatz Erfurt', 'Platz vor dem Dom', 'Domstufen 3']];
+        yield 'containing organisations in full' => ['containedInOrganisation', ['Die Tourismusgesellschaft der Stadt', 'Benediktsplatz 1']];
+        yield 'containing places' => ['containedInPlace', ['Domplatz Erfurt', 'Platz vor dem Dom', 'Domstufen 3', '<dd class="event">Lange Nacht der Museen</dd>']];
+        yield 'containing trails' => ['containedInTrail', ['Lutherweg']];
+        yield 'operating organisations' => ['operatedBy', ['Erfurt Tourismus GmbH', 'Benediktsplatz 1']];
+        yield 'operating places' => ['operatedByPlace', ['Domplatz Erfurt']];
+        yield 'parking facilities near by' => ['parkingFacilityNearBy', ['Parkhaus Domplatz', 'Parkhaus mit direktem Zugang zum Domplatz', 'Domplatz 1']];
+        yield 'objects near by' => ['objectsNearBy', ['Ladesäule am Dom', 'Zwei Ladepunkte vor dem Hotel']];
+        yield 'managed objects' => ['managedObjects', ['Domplatz Erfurt']];
+        yield 'departments' => ['departments', ['Domplatz Erfurt']];
+        yield 'touching trails' => ['geoTouchesTrail', ['Lutherweg']];
+        yield 'touching places' => ['geoTouchesPlace', ['Domplatz Erfurt']];
+        yield 'hosted events' => ['hostsEvents', ['Lange Nacht der Museen', '29.11.2026']];
+        yield 'categories' => ['categories', ['Museum']];
+        yield 'keywords' => ['keywords', ['romantisch']];
+    }
+
+    /**
+     * @param list<string> $expected
+     */
+    #[Test]
+    #[DataProvider('relationsOfTheFullPlace')]
+    public function showsTheRelatedRecords(string $section, array $expected): void
+    {
+        $related = $this->renderedSection($this->placeShowRequest('25'), 'relation', $section);
+
+        foreach ($expected as $needle) {
+            $this->assertStringContainsString($needle, $related);
         }
+    }
+
+    #[Test]
+    public function showsTheFacetSectionsOfItsFacetsOnly(): void
+    {
+        $request = $this->placeShowRequest('26');
+        $body = $this->executeFrontendSubRequestAndReturnBody($request);
+
+        $this->assertFieldRendered($this->renderedSection($request, 'facet', 'lodging'), 'tx_thuecat_place.number_of_rooms', '30');
+        $this->assertFieldRendered($this->renderedSection($request, 'facet', 'meetingVenue'), 'tx_thuecat_place.maximum_attendee_capacity', '40');
+        self::assertSectionNotRendered($body, 'facet', 'gastronomy');
+        self::assertSectionNotRendered($body, 'facet', 'touristAttraction');
+        $this->assertStringNotContainsString('tx_thuecat_place.seats_inside', $body);
+        self::assertSectionNotRendered($body, 'venue', 'meetingRooms');
     }
 
     #[Test]
     public function showsNoVenueOutputForAPlainAttraction(): void
     {
-        $body = $this->executeFrontendSubRequestAndReturnBody(
-            $this->placeShowRequest('21')
-        );
+        $body = $this->executeFrontendSubRequestAndReturnBody($this->placeShowRequest('21'));
 
         $this->assertStringContainsString('Stadtmuseum Erfurt', $body);
+        $this->assertStringContainsString('<section data-facet="touristAttraction">', $body);
+        self::assertSectionNotRendered($body, 'facet', 'meetingVenue');
         self::assertSectionNotRendered($body, 'venue');
     }
 
     #[Test]
-    public function showsNoMeetingRoomTableForAVenueWithoutRooms(): void
+    public function showsNoSectionOfAnEmptyFieldGroup(): void
     {
-        $request = $this->placeShowRequest('26');
+        $body = $this->executeFrontendSubRequestAndReturnBody($this->placeShowRequest('24'));
 
-        $this->assertStringContainsString('40', $this->renderedSection($request, 'venue', 'meeting'));
-        self::assertSectionNotRendered($this->executeFrontendSubRequestAndReturnBody($request), 'venue', 'meetingRooms');
+        $this->assertStringContainsString('Ort ohne Beziehungen', $body);
+        self::assertSectionNotRendered($body, 'place');
+        self::assertSectionNotRendered($body, 'facet');
+        self::assertSectionNotRendered($body, 'relation');
+        self::assertSectionNotRendered($body, 'venue');
     }
 
     #[Test]
-    public function showsAttractionTitle(): void
+    public function translatedPlaceShowsTheTranslatedManagingOrganisation(): void
     {
-        $request = $this->placeShowRequest('21');
+        $managedBy = $this->renderedSection($this->placeShowRequest('21', 10, 1), 'relation', 'managedBy');
 
-        $result = $this->executeFrontendSubRequest($request);
+        $this->assertStringContainsString('Erfurt Tourism Ltd.', $managedBy);
+    }
+
+    #[Test]
+    public function translatedPlaceShowsTheEventsOfItsDefaultLanguageRecord(): void
+    {
+        $events = $this->renderedSection($this->placeShowRequest('21', 10, 1), 'relation', 'hostsEvents');
+
+        $this->assertStringContainsString('Long Night of Museums', $events);
+    }
+
+    #[Test]
+    public function showsPlaceTitle(): void
+    {
+        $result = $this->executeFrontendSubRequest($this->placeShowRequest('21'));
 
         $this->assertSame(200, $result->getStatusCode());
         $this->assertStringContainsString('Stadtmuseum Erfurt', (string)$result->getBody());
     }
 
     #[Test]
-    public function withoutAttractionParameterShowsNoDataLabel(): void
+    public function withoutPlaceParameterShowsNoDataLabel(): void
     {
-        $request = new InternalRequest()->withPageId(10);
-
-        $result = $this->executeFrontendSubRequest($request);
+        $result = $this->executeFrontendSubRequest(new InternalRequest()->withPageId(10));
 
         $this->assertSame(200, $result->getStatusCode());
         $this->assertStringContainsString('Keine Daten vorhanden.', (string)$result->getBody());
     }
 
     #[Test]
-    public function hiddenAttractionShowsNoDataLabel(): void
+    public function hiddenPlaceShowsNoDataLabel(): void
     {
-        $request = $this->placeShowRequest('20');
-
-        $result = $this->executeFrontendSubRequest($request);
+        $result = $this->executeFrontendSubRequest($this->placeShowRequest('20'));
 
         $this->assertSame(200, $result->getStatusCode());
         $this->assertStringNotContainsString('Verstecktes Stadtmuseum', (string)$result->getBody());
@@ -584,12 +465,8 @@ final class PlaceShowTest extends AbstractFrontendTestCase
     #[Test]
     public function rendersBothOpenSpansOfALunchBreakUnderOneWeekday(): void
     {
-        $request = $this->placeShowRequest('21');
+        $section = $this->renderedSection($this->placeShowRequest('21'), 'openinghours-format', 'perDayTable');
 
-        $section = $this->renderedSection($request, 'openinghours-format', 'perDayTable');
-
-        // Monday keeps BOTH open spans either
-        // side of the lunch break (08:00–12:00 and 13:00–18:00).
         $this->assertStringContainsString('Montag', $section);
         $this->assertStringContainsString('08:00', $section);
         $this->assertStringContainsString('12:00', $section);
@@ -600,9 +477,7 @@ final class PlaceShowTest extends AbstractFrontendTestCase
     #[Test]
     public function rendersSpecialPublicHolidayHours(): void
     {
-        $request = $this->placeShowRequest('21');
-
-        $section = $this->renderedSection($request, 'openinghours-format', 'perDayTable');
+        $section = $this->renderedSection($this->placeShowRequest('21'), 'openinghours-format', 'perDayTable');
 
         $this->assertStringContainsString('Sonderöffnungszeiten', $section);
         $this->assertStringContainsString('Feiertags', $section);
@@ -612,11 +487,8 @@ final class PlaceShowTest extends AbstractFrontendTestCase
     #[Test]
     public function rendersFuturePeriodAfterCurrentOne(): void
     {
-        $request = $this->placeShowRequest('21');
+        $section = $this->renderedSection($this->placeShowRequest('21'), 'openinghours-format', 'perDayTable');
 
-        $section = $this->renderedSection($request, 'openinghours-format', 'perDayTable');
-
-        // Future period (Sunday 2026-11-02 – 2027-03-25) renders distinctly.
         $this->assertStringContainsString('Sonntag', $section);
         $this->assertStringContainsString('02.11.2026', $section);
     }
@@ -624,12 +496,8 @@ final class PlaceShowTest extends AbstractFrontendTestCase
     #[Test]
     public function mergedByWeekdayFormatCollapsesDaysSharingTheSameHours(): void
     {
-        $request = $this->placeShowRequest('21');
+        $section = $this->renderedSection($this->placeShowRequest('21'), 'openinghours-format', 'mergedByWeekday');
 
-        $section = $this->renderedSection($request, 'openinghours-format', 'mergedByWeekday');
-
-        // Monday and Tuesday share identical spans, so the merged format lists
-        // them in one grouped row — a marker the per-day format never produces.
         $this->assertStringContainsString('Montag, Dienstag', $section);
         $this->assertStringContainsString('08:00', $section);
         $this->assertStringContainsString('13:00', $section);
@@ -638,13 +506,56 @@ final class PlaceShowTest extends AbstractFrontendTestCase
     #[Test]
     public function mergedByWeekdayRangesFormatCollapsesConsecutiveDaysIntoARange(): void
     {
-        $request = $this->placeShowRequest('21');
+        $section = $this->renderedSection($this->placeShowRequest('21'), 'openinghours-format', 'mergedByWeekdayRanges');
 
-        $section = $this->renderedSection($request, 'openinghours-format', 'mergedByWeekdayRanges');
-
-        // Monday and Tuesday are consecutive and share spans, so the ranges
-        // format collapses them to "Montag–Dienstag" rather than listing both.
         $this->assertStringContainsString('Montag&ndash;Dienstag', $section);
         $this->assertStringNotContainsString('Montag, Dienstag', $section);
+    }
+
+    /**
+     * The element marked with the field, or with exactly that list of fields, holds the value as its whole text.
+     */
+    protected function assertFieldRendered(string $markup, string $fields, string $value): void
+    {
+        $this->assertMatchesRegularExpression(
+            '#data-field="' . preg_quote($fields, '#') . '"[^>]*>\s*' . preg_quote($value, '#') . '\s*<#',
+            $markup
+        );
+    }
+
+    /**
+     * Every non-technical field of the place, of the tables its inline fields own, and of the related kinds
+     * rendered in full, as `table.field`.
+     *
+     * @return list<string>
+     */
+    protected function storedFields(): array
+    {
+        $tables = ['tx_thuecat_place', ...self::TABLES_RENDERED_IN_FULL];
+        $fields = [];
+        for ($index = 0; $index < count($tables); ++$index) {
+            $schema = $this->get(TcaSchemaFactory::class)->get($tables[$index]);
+            $systemFields = [...self::TECHNICAL_FIELDS];
+            $schemaConfiguration = $schema->getRawConfiguration();
+            array_walk_recursive($schemaConfiguration, static function (mixed $value) use (&$systemFields): void {
+                $systemFields[] = $value;
+            });
+
+            /** @var FieldTypeInterface $field */
+            foreach ($schema->getFields() as $field) {
+                // Files need a FAL storage this data set lacks.
+                if (in_array($field->getName(), $systemFields, true) || $field->getType() === 'file') {
+                    continue;
+                }
+
+                $fields[] = $tables[$index] . '.' . $field->getName();
+                $foreignTable = $field->getConfiguration()['foreign_table'] ?? null;
+                if ($field->getType() === 'inline' && is_string($foreignTable) && !in_array($foreignTable, $tables, true)) {
+                    $tables[] = $foreignTable;
+                }
+            }
+        }
+
+        return $fields;
     }
 }

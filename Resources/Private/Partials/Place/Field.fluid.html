@@ -1,0 +1,32 @@
+<html
+        xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+        data-namespace-typo3-fluid="true"
+>
+<f:comment>
+    One stored field as a dt/dd pair, labelled by its TCA label. {field} is "table.column" and lands in data-field,
+    which the show test collects to prove every stored field is rendered.
+    {format}: text (default), number, link, triState, date, decimal (with {decimals}), distance (metres).
+    Tri-state values are the strings 'true' and 'false'; Fluid reads 'false' as false, so they compare against ''.
+</f:comment>
+<f:if condition="{format} == 'triState'">
+    <f:then><f:if condition="{value} != ''"><f:render section="Entry" arguments="{_all}" /></f:if></f:then>
+    <f:else><f:if condition="{value}"><f:render section="Entry" arguments="{_all}" /></f:if></f:else>
+</f:if>
+
+<f:section name="Entry">
+    <dt><f:translate key="LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:{field}" /></dt>
+    <f:switch expression="{format}">
+        <f:case value="triState"><dd data-field="{field}"><f:translate key="content.boolean.{value}" extensionName="thuecat" /></dd></f:case>
+        <f:case value="link"><dd><a data-field="{field}" href="{value}">{value}</a></dd></f:case>
+        <f:case value="date"><dd data-field="{field}">{value -> f:format.date(format: 'd.m.Y')}</dd></f:case>
+        <f:case value="decimal"><dd data-field="{field}"><f:format.number decimals="{decimals}" decimalSeparator="," thousandsSeparator=".">{value}</f:format.number><f:if condition="{unit}"> {unit}</f:if></dd></f:case>
+        <f:case value="distance">
+            <f:if condition="{value} >= 1000">
+                <f:then><dd data-field="{field}"><f:format.number decimals="1" decimalSeparator="," thousandsSeparator=".">{value / 1000}</f:format.number> km</dd></f:then>
+                <f:else><dd data-field="{field}">{value} m</dd></f:else>
+            </f:if>
+        </f:case>
+        <f:defaultCase><dd data-field="{field}">{value}<f:if condition="{unit}"> {unit}</f:if></dd></f:defaultCase>
+    </f:switch>
+</f:section>
+</html>

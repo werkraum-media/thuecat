@@ -35,7 +35,7 @@ final class ListCacheTest extends AbstractCachingTestCase
 {
     protected function getDataSetFileName(): string
     {
-        $this->markTestSkipped('Place lists, teasers and their caches arrive with 12.5.');
+        return 'PlacesForPagination.php';
     }
 
     protected function getRenderingTypoScript(): string
@@ -142,7 +142,7 @@ final class ListCacheTest extends AbstractCachingTestCase
 
         $entries = $this->cacheIdentifiersTaggedWith(
             FrontendCacheRegistration::LIST,
-            'tx_thuecat_tourist_attraction'
+            'tx_thuecat_place'
         );
 
         $this->assertCount(1, $entries, 'The empty result is stored and tagged.');

@@ -7,9 +7,9 @@
         <h3><f:translate key="content.meetingRoom.details" extensionName="thuecat" /></h3>
         <f:for each="{rooms}" as="room">
             <article class="meetingRoom" id="meeting-room-{room.uid}" data-room-details="{room.uid}">
-                <h4>{room.title -> f:format.htmlspecialchars()}</h4>
+                <h4>{room.title}</h4>
                 <f:if condition="{room.description}">
-                    <p>{room.description -> f:format.htmlspecialchars() -> f:format.nl2br()}</p>
+                    <p data-field="tx_thuecat_meeting_room.description">{room.description -> f:format.nl2br()}</p>
                 </f:if>
                 <f:if condition="{room.mainImage}">
                     <f:render partial="Media/Figure" arguments="{image: room.mainImage, maxWidth: 400}" />
@@ -18,37 +18,36 @@
                     <f:render partial="Media/Figure" arguments="{image: image, maxWidth: 400}" />
                 </f:for>
                 <dl>
-                    <f:render partial="TouristAttraction/Venue/Fact/Number" arguments="{label: 'content.meetingRoom.numberOfRooms', value: room.numberOfRooms}" />
-                    <f:render partial="TouristAttraction/Venue/Fact/Members" arguments="{label: 'content.meetingRoom.amenityFeatures', prefix: 'content.amenity_features', members: room.amenityFeatureMembers}" />
-                    <f:render partial="TouristAttraction/Venue/Fact/TriState" arguments="{label: 'content.meetingRoom.bookable', value: room.bookable}" />
-                    <f:if condition="{room.url}">
-                        <dt><f:translate key="content.url" extensionName="thuecat" /></dt>
-                        <dd><a href="{room.url}">{room.url -> f:format.htmlspecialchars()}</a></dd>
+                    <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_meeting_room.number_of_rooms', value: room.numberOfRooms}" />
+                    <f:if condition="{room.amenityFeatureMembers}">
+                        <dt><f:translate key="content.meetingRoom.amenityFeatures" extensionName="thuecat" /></dt>
+                        <f:for each="{room.amenityFeatureMembers}" as="feature">
+                            <dd data-field="tx_thuecat_meeting_room.amenity_features"><f:translate key="content.amenity_features.{feature}" extensionName="thuecat" default="{feature}" /></dd>
+                        </f:for>
                     </f:if>
-                    <f:if condition="{room.tourBookingPage}">
-                        <dt><f:translate key="content.meetingRoom.tourBookingPage" extensionName="thuecat" /></dt>
-                        <dd><a href="{room.tourBookingPage}">{room.tourBookingPage -> f:format.htmlspecialchars()}</a></dd>
-                    </f:if>
+                    <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_meeting_room.bookable', value: room.bookable, format: 'triState'}" />
+                    <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_meeting_room.url', value: room.url, format: 'link'}" />
+                    <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_meeting_room.tour_booking_page', value: room.tourBookingPage, format: 'link'}" />
                     <f:if condition="{room.managedBy}">
                         <dt><f:translate key="content.parkingFacility.managedBy" extensionName="thuecat" /></dt>
-                        <dd class="organisation">{room.managedBy.title -> f:format.htmlspecialchars()}</dd>
+                        <dd class="organisation" data-field="tx_thuecat_meeting_room.managed_by">{room.managedBy.title}</dd>
                     </f:if>
                     <f:if condition="{room.containedRooms -> f:count()}">
                         <dt><f:translate key="content.meetingRoom.containedRooms" extensionName="thuecat" /></dt>
                         <f:for each="{room.containedRooms}" as="containedRoom">
-                            <dd class="room">{containedRoom.title -> f:format.htmlspecialchars()}</dd>
+                            <dd class="room" data-field="tx_thuecat_meeting_room.contained_rooms">{containedRoom.title}</dd>
                         </f:for>
                     </f:if>
                     <f:if condition="{room.categories -> f:count()}">
                         <dt><f:translate key="content.categories" extensionName="thuecat" /></dt>
                         <f:for each="{room.categories}" as="category">
-                            <dd class="category">{category.title -> f:format.htmlspecialchars()}</dd>
+                            <dd class="category" data-field="tx_thuecat_meeting_room.categories">{category.title}</dd>
                         </f:for>
                     </f:if>
                     <f:if condition="{room.keywords -> f:count()}">
                         <dt><f:translate key="content.keywords" extensionName="thuecat" /></dt>
                         <f:for each="{room.keywords}" as="keyword">
-                            <dd class="keyword">{keyword.title -> f:format.htmlspecialchars()}</dd>
+                            <dd class="keyword" data-field="tx_thuecat_meeting_room.keywords">{keyword.title}</dd>
                         </f:for>
                     </f:if>
                 </dl>

@@ -27,7 +27,7 @@ final class PlaceMetaTagsTest extends AbstractFrontendTestCase
 {
     protected function getDataSetFileName(): string
     {
-        $this->markTestSkipped('The place show stub and its fixture arrive with 12.5.');
+        return 'PlacesForShow.php';
     }
 
     #[Test]

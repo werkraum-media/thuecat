@@ -78,26 +78,23 @@ final class TrailTeaserCacheTest extends AbstractCachingTestCase
      * other component that would otherwise tell the two entries apart.
      */
     #[Test]
-    public function aTrailAndAnAttractionSharingAUidGetSeparateEntries(): void
+    public function aTrailAndAPlaceSharingAUidGetSeparateEntries(): void
     {
-        $this->markTestSkipped("A place sharing the uid takes the attraction's part with the place teaser caches in 12.5.");
-
-        // @phpstan-ignore deadCode.unreachable
         $this->request(10);
-        $this->request(13, [], 'tx_thuecat_touristattractionlistselected');
+        $this->request(13, [], 'tx_thuecat_placelistselected');
 
         $trail = $this->cacheIdentifiersTaggedWith(FrontendCacheRegistration::TEASER, 'tx_thuecat_trail_10');
-        $attraction = $this->cacheIdentifiersTaggedWith(
+        $place = $this->cacheIdentifiersTaggedWith(
             FrontendCacheRegistration::TEASER,
-            'tx_thuecat_tourist_attraction_10'
+            'tx_thuecat_place_10'
         );
 
         $this->assertCount(1, $trail);
-        $this->assertCount(1, $attraction);
-        $this->assertNotSame($trail[0], $attraction[0], 'One uid, two tables, two entries.');
+        $this->assertCount(1, $place);
+        $this->assertNotSame($trail[0], $place[0], 'One uid, two tables, two entries.');
 
         $this->assertStringContainsString('Goethe-Erlebnisweg', $this->cachedContent(FrontendCacheRegistration::TEASER, $trail[0]));
-        $this->assertStringContainsString('Stadtmuseum Erfurt', $this->cachedContent(FrontendCacheRegistration::TEASER, $attraction[0]));
+        $this->assertStringContainsString('Stadtmuseum Erfurt', $this->cachedContent(FrontendCacheRegistration::TEASER, $place[0]));
     }
 
     /**

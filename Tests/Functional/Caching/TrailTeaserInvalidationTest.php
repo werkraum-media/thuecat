@@ -76,26 +76,23 @@ final class TrailTeaserInvalidationTest extends AbstractCachingTestCase
 
     /** Saving one table must leave another table's entries alone. */
     #[Test]
-    public function savingATrailKeepsAnAttractionSharingItsUid(): void
+    public function savingATrailKeepsAPlaceSharingItsUid(): void
     {
-        $this->markTestSkipped("A place sharing the uid takes the attraction's part with the place teaser caches in 12.5.");
-
-        // @phpstan-ignore deadCode.unreachable
         $this->request(10);
-        $this->request(13, [], 'tx_thuecat_touristattractionlistselected');
+        $this->request(13, [], 'tx_thuecat_placelistselected');
 
         $before = $this->cacheIdentifiersTaggedWith(
             FrontendCacheRegistration::TEASER,
-            'tx_thuecat_tourist_attraction_10'
+            'tx_thuecat_place_10'
         );
-        $this->assertCount(1, $before, 'The attraction teaser must be stored before saving.');
+        $this->assertCount(1, $before, 'The place teaser must be stored before saving.');
 
         $this->saveRecord(10, ['title' => 'Goethe-Erlebnisweg, neu benannt'], 'tx_thuecat_trail');
 
         $this->assertSame($before, $this->cacheIdentifiersTaggedWith(
             FrontendCacheRegistration::TEASER,
-            'tx_thuecat_tourist_attraction_10'
-        ), 'Saving a trail must not touch an attraction of the same uid.');
+            'tx_thuecat_place_10'
+        ), 'Saving a trail must not touch a place of the same uid.');
     }
 
     /**

@@ -36,7 +36,7 @@ final class ListInvalidationTest extends AbstractCachingTestCase
 {
     protected function getDataSetFileName(): string
     {
-        $this->markTestSkipped('Place lists, teasers and their caches arrive with 12.5.');
+        return 'PlacesForPagination.php';
     }
 
     protected function getRenderingTypoScript(): string
@@ -86,11 +86,11 @@ final class ListInvalidationTest extends AbstractCachingTestCase
     public function anEmptyListIsDiscardedWhenTheTableChanges(): void
     {
         $this->request(10, ['demand' => ['searchword' => 'Nichts trifft zu']]);
-        $this->assertCount(1, $this->cacheIdentifiersTaggedWith(FrontendCacheRegistration::LIST, 'tx_thuecat_tourist_attraction'), 'The empty result is stored.');
+        $this->assertCount(1, $this->cacheIdentifiersTaggedWith(FrontendCacheRegistration::LIST, 'tx_thuecat_place'), 'The empty result is stored.');
 
         $this->saveRecord(1, ['title' => 'Attraction 01, neu benannt']);
 
-        $this->assertSame([], $this->cacheIdentifiersTaggedWith(FrontendCacheRegistration::LIST, 'tx_thuecat_tourist_attraction'), 'Any change to the table discards a list that matched nothing.');
+        $this->assertSame([], $this->cacheIdentifiersTaggedWith(FrontendCacheRegistration::LIST, 'tx_thuecat_place'), 'Any change to the table discards a list that matched nothing.');
     }
 
     protected function requestPage(int $currentPage): ResponseInterface

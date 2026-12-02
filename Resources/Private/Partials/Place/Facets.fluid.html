@@ -1,0 +1,91 @@
+<html
+        xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+        data-namespace-typo3-fluid="true"
+>
+<f:comment>One section per facet the place carries. Shopping has no fields of its own.</f:comment>
+<f:if condition="{place.touristAttraction}">
+    <section data-facet="touristAttraction">
+        <h3><f:translate key="LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_place.facets.tourist_attraction" /></h3>
+        <dl>
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.public_access', value: place.publicAccess, format: 'triState'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.is_ruin', value: place.isRuin, format: 'triState'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.open_air_museum', value: place.openAirMuseum, format: 'triState'}" />
+        </dl>
+    </section>
+</f:if>
+
+<f:if condition="{place.gastronomy}">
+    <section data-facet="gastronomy">
+        <h3><f:translate key="LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_place.facets.gastronomy" /></h3>
+        <dl>
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.seats_inside', value: place.seatsInside}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.seats_outside', value: place.seatsOutside}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.beer_garden', value: place.beerGarden, format: 'triState'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.catering', value: place.catering, format: 'triState'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.delivery_service', value: place.deliveryService, format: 'triState'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.hot_cuisine_throughout', value: place.hotCuisineThroughout, format: 'triState'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.late_kitchen', value: place.lateKitchen, format: 'triState'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.self_service', value: place.selfService, format: 'triState'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.take_away', value: place.takeAway, format: 'triState'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.accepts_reservations', value: place.acceptsReservations, format: 'triState'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.has_drive_through_service', value: place.hasDriveThroughService, format: 'triState'}" />
+        </dl>
+    </section>
+</f:if>
+
+<f:if condition="{place.lodging}">
+    <section data-facet="lodging">
+        <h3><f:translate key="LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_place.facets.lodging" /></h3>
+        <dl>
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.checkin_time', value: place.checkinTime}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.checkout_time', value: place.checkoutTime}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.number_of_rooms', value: place.numberOfRooms}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.single_rooms', value: place.singleRooms}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.double_rooms', value: place.doubleRooms}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.twin_rooms', value: place.twinRooms}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.three_bed_rooms', value: place.threeBedRooms}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.suites', value: place.suites}" />
+        </dl>
+        <f:if condition="{place.accommodationUnitsInline -> f:count()}">
+            <div data-field="tx_thuecat_place.accommodation_units_inline">
+                <f:for each="{place.accommodationUnitsInline}" as="unit">
+                    <article class="accommodationUnit">
+                        <h4 data-field="tx_thuecat_accommodation_unit.title">{unit.title}</h4>
+                        <dl>
+                            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_accommodation_unit.description', value: unit.description}" />
+                            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_accommodation_unit.number_of_rooms', value: unit.numberOfRooms}" />
+                            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_accommodation_unit.number_of_bedrooms', value: unit.numberOfBedrooms}" />
+                            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_accommodation_unit.floor_size', value: unit.floorSize, format: 'decimal', decimals: 2, unit: 'm²'}" />
+                            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_accommodation_unit.floor_level', value: unit.floorLevel}" />
+                            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_accommodation_unit.bookable', value: unit.bookable, format: 'triState'}" />
+                            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_accommodation_unit.pets_allowed', value: unit.petsAllowed, format: 'triState'}" />
+                            <f:if condition="{unit.amenities -> f:count()}">
+                                <dt><f:translate key="LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_accommodation_unit.amenities" /></dt>
+                                <f:for each="{unit.amenities}" as="term">
+                                    <dd data-field="tx_thuecat_accommodation_unit.amenities tx_thuecat_vocabulary_term.title">{term.title}</dd>
+                                </f:for>
+                            </f:if>
+                        </dl>
+                    </article>
+                </f:for>
+            </div>
+        </f:if>
+    </section>
+</f:if>
+
+<f:if condition="{place.meetingVenue}">
+    <section data-facet="meetingVenue">
+        <h3><f:translate key="LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_place.facets.meeting_venue" /></h3>
+        <dl>
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.maximum_attendee_capacity', value: place.maximumAttendeeCapacity}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.distance_city_center', value: place.distanceCityCenter, format: 'distance'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.distance_freeway', value: place.distanceFreeway, format: 'distance'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.distance_ice_station', value: place.distanceIceStation, format: 'distance'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.distance_airport', value: place.distanceAirport, format: 'distance'}" />
+            <f:render partial="Place/Field" arguments="{field: 'tx_thuecat_place.distance_fair', value: place.distanceFair, format: 'distance'}" />
+        </dl>
+        <f:render partial="Place/MeetingRoomTable" arguments="{rooms: place.meetingRoomTable}" />
+        <f:render partial="Place/MeetingRoomDetails" arguments="{rooms: place.meetingRoomTable}" />
+    </section>
+</f:if>
+</html>

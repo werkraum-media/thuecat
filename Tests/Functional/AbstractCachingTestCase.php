@@ -68,7 +68,7 @@ abstract class AbstractCachingTestCase extends AbstractFrontendTestCase
     protected function saveRecord(
         int $uid,
         array $values,
-        string $table = 'tx_thuecat_tourist_attraction'
+        string $table = 'tx_thuecat_place'
     ): void {
         $this->processDataMap([$table => [$uid => $values]], 'save');
     }
@@ -81,7 +81,7 @@ abstract class AbstractCachingTestCase extends AbstractFrontendTestCase
     protected function createRecord(
         int $pid,
         array $values,
-        string $table = 'tx_thuecat_tourist_attraction'
+        string $table = 'tx_thuecat_place'
     ): void {
         $this->processDataMap([$table => ['NEW1' => ['pid' => (string)$pid] + $values]], 'create');
     }
@@ -92,7 +92,7 @@ abstract class AbstractCachingTestCase extends AbstractFrontendTestCase
      */
     protected function deleteRecord(
         int $uid,
-        string $table = 'tx_thuecat_tourist_attraction'
+        string $table = 'tx_thuecat_place'
     ): void {
         $this->processCmdMap([$table => [$uid => ['delete' => 1]]], 'delete');
     }
@@ -104,7 +104,7 @@ abstract class AbstractCachingTestCase extends AbstractFrontendTestCase
     protected function moveRecord(
         int $uid,
         int $target,
-        string $table = 'tx_thuecat_tourist_attraction'
+        string $table = 'tx_thuecat_place'
     ): void {
         $this->processCmdMap([$table => [$uid => ['move' => $target]]], 'move');
     }
@@ -112,7 +112,7 @@ abstract class AbstractCachingTestCase extends AbstractFrontendTestCase
     /** Undelete is a cmdmap command; writing the delete field would not restore. */
     protected function undeleteRecord(
         int $uid,
-        string $table = 'tx_thuecat_tourist_attraction'
+        string $table = 'tx_thuecat_place'
     ): void {
         $this->processCmdMap([$table => [$uid => ['undelete' => 1]]], 'undelete');
     }
@@ -133,7 +133,7 @@ abstract class AbstractCachingTestCase extends AbstractFrontendTestCase
     protected function request(
         int $pageId,
         array $pluginArguments = [],
-        string $pluginNamespace = 'tx_thuecat_touristattractionlist',
+        string $pluginNamespace = 'tx_thuecat_placelist',
         int $languageId = 0
     ): ResponseInterface {
         $request = new InternalRequest()->withPageId($pageId);
@@ -158,7 +158,7 @@ abstract class AbstractCachingTestCase extends AbstractFrontendTestCase
     protected function identifiersForRecords(
         string $cacheIdentifier,
         array $recordUids,
-        string $table = 'tx_thuecat_tourist_attraction'
+        string $table = 'tx_thuecat_place'
     ): array {
         $identifiers = [];
         foreach ($recordUids as $uid) {
