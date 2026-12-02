@@ -595,6 +595,15 @@ final class PlaceEntityTest extends AbstractImportTestCase
             'schema:bestRating' => ['@type' => 'schema:Number', '@value' => '5.0'],
         ]];
         yield 'owns' => ['schema:owns', ['@id' => 'test:owned']];
+        yield 'parent organization' => ['schema:parentOrganization', ['@id' => 'test:parent']];
+        yield 'area served' => ['schema:areaServed', ['@id' => 'test:area']];
+        $organisation = [
+            '@type' => ['schema:Place', 'schema:Organization'],
+            'schema:name' => ['@language' => 'de', '@value' => 'Eine Organisation'],
+        ];
+        yield 'author' => ['schema:author', $organisation];
+        yield 'copyright holder' => ['schema:copyrightHolder', $organisation];
+        yield 'source organization' => ['schema:sourceOrganization', $organisation];
     }
 
     #[DataProvider('knownSkips')]
@@ -625,6 +634,23 @@ final class PlaceEntityTest extends AbstractImportTestCase
         yield 'reference, repeated' => [[['@id' => 'test:target-1'], ['@id' => 'test:target-2']], 'reference'];
         yield 'reference before a blank node' => [[['@id' => 'test:target'], $blankNode], 'reference'];
         yield 'enum value before a blank node' => [[['@type' => 'test:Enumeration', '@value' => 'test:EnumValue'], $blankNode], 'blank node'];
+        yield 'empty blank node before a blank node' => [[['@id' => 'genid-test-b1', '@type' => ['test:Thing']], $blankNode], 'blank node'];
+    }
+
+    // ThueCat sends a Rating or LocationFeatureSpecification without its value beside the filled ones.
+    #[Test]
+    public function blankNodeCarryingOnlyItsTypeIsNeverUnmapped(): void
+    {
+        $entity = new PlaceEntity();
+        $parserContext = new ParserContext(0);
+
+        $row = $this->parsedRow($entity, [
+            ...self::POINT_OF_INTEREST,
+            'test:newThing' => ['@id' => 'genid-test-b1', '@type' => ['test:Thing']],
+        ], $parserContext);
+
+        $this->assertSame([], $parserContext->unmappedProperties);
+        $this->assertSame($this->parsedRow(new PlaceEntity(), self::POINT_OF_INTEREST), $row);
     }
 
     #[DataProvider('unmappedValues')]

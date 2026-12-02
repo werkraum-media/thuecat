@@ -246,6 +246,11 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
         'thuecat:containedInSkiResort' => 'ski resorts are no relation target',
         'schema:aggregateRating' => 'third-party review score, stale between imports',
         'schema:owns' => 'reference not followed',
+        'schema:parentOrganization' => 'reference not followed',
+        'schema:areaServed' => 'reference not followed',
+        'schema:author' => 'publisher of the ThueCat record, not of the place',
+        'schema:copyrightHolder' => 'publisher of the ThueCat record, not of the place',
+        'schema:sourceOrganization' => 'publisher of the ThueCat record, not of the place',
     ];
 
     // A value may come wrapped in a node naming what it is; the wrapper's property names the term or fact.
@@ -549,6 +554,10 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
             foreach ($this->nodesOf($values) as $value) {
                 $literal = $this->unwrapped($value);
                 if (is_array($literal) && is_string($literal['@value'] ?? null)) {
+                    continue;
+                }
+
+                if (isset($value['@type']) && array_diff(array_keys($value), ['@id', '@type']) === []) {
                     continue;
                 }
 
