@@ -217,14 +217,13 @@ list that only changed is not.
 Covered record kinds
 --------------------
 
-Trails, towns, organisations, events, meeting venues and meeting rooms are reconciled when they
-are a root, together
-with the inline children they own (addresses, opening hours, a trail's way types, conditions and
-locations), their categories and keywords, their images, and the fields of their translations.
+Places, trails, towns, organisations, events and meeting rooms are reconciled when they are a root,
+together with the inline children they own (addresses, opening hours, a place's facts and offers, a
+trail's way types, conditions and locations), their categories, keywords and vocabulary terms, their
+images, and the fields of their translations.
 
-Tourist attractions, tourist information, parking facilities and the other places are not
-reconciled yet, and neither is a record the job reaches only through a reference: on these, a value
-upstream no longer supplies stays in the database.
+A record the job reaches only through a reference is not reconciled: a value upstream no longer
+supplies stays in the database.
 
 .. _import-reconciliation-removed:
 
@@ -234,7 +233,8 @@ What is removed
 *  A field upstream no longer supplies returns to its default: empty text, ``0`` or no relation.
 *  An inline child upstream no longer supplies is deleted, for example an address or an opening
    hours entry.
-*  A category or keyword upstream no longer supplies loses its relation. The category itself stays.
+*  A category, keyword or vocabulary term upstream no longer supplies loses its relation. The
+   category or term itself stays.
 *  An image upstream no longer supplies loses its file reference. The file stays in the folder.
 *  A field of a translation upstream no longer supplies in that language returns to its default.
 
@@ -280,15 +280,15 @@ Records carrying an origin
 --------------------------
 
 Every standalone record the import writes carries an origin, whether the configuration names it as
-a root or the import reaches it through a reference: rows of :sql:`tx_thuecat_tourist_attraction`,
+a root or the import reaches it through a reference: rows of :sql:`tx_thuecat_place`,
 :sql:`tx_thuecat_trail`, :sql:`tx_thuecat_organisation`, :sql:`tx_thuecat_town`,
-:sql:`tx_thuecat_tourist_information`, :sql:`tx_thuecat_place`, :sql:`tx_thuecat_meeting_room`,
-:sql:`tx_thuecat_parking_facility`, :sql:`tx_events_domain_model_event`,
+:sql:`tx_thuecat_meeting_room`, :sql:`tx_events_domain_model_event`,
 :sql:`tx_events_domain_model_organizer` and :sql:`tx_events_domain_model_location`.
 
 Inline children carry none, as they belong to their parent: addresses, opening hours, event dates,
-the way types, conditions and locations of trails, and parking facilities stored inside an
-attraction. A translation carries the origin of its default-language record.
+the way types, conditions and locations of trails, and the facts, offers and parking of places.
+Vocabulary terms carry none either, as places share them. A translation carries the origin of its
+default-language record.
 
 Records written by the destination.data import of EXT:events carry no origin.
 
@@ -324,7 +324,7 @@ read-only and are not translated.
 In the frontend
 ---------------
 
-Attraction lists can be limited to chosen origins, see :ref:`frontend-output-plugin-settings-origins`.
+Place lists can be limited to chosen origins, see :ref:`frontend-output-plugin-settings-origins`.
 
 .. _import-without-media:
 

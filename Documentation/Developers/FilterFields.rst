@@ -5,7 +5,7 @@
 Filter fields
 =============
 
-The search-and-filter form of tourist attractions (see :ref:`frontend-output`) is built from filter
+The search-and-filter form of places (see :ref:`frontend-output`) is built from filter
 fields. This page covers how to add one and how the form resolves its context.
 
 .. _frontend-output-filter-fields:
@@ -141,7 +141,7 @@ the current page for a list content element, reads its FlexForm, and returns the
 The lookup is language- and overlay-aware, because it reads the stored content element through the
 frontend's record retrieval.
 
-The form is rendered by ``TouristAttractionSearch`` but submits under ``TouristAttractionList``, so
+The form is rendered by ``PlaceSearch`` but submits under ``PlaceList``, so
 the demand travels in the list's namespace. On re-render the form adopts that demand to re-populate
 its fields, and the editor preset is forced onto the locked fields, so the hidden inputs always
 carry the editor's values.

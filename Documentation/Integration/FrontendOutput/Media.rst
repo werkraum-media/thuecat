@@ -28,7 +28,7 @@ field and never removes anything from it, and its contents are available in the 
 FAL accessors
 =============
 
-A tourist attraction exposes its media as native Extbase FAL relations:
+A place exposes its media as native Extbase FAL relations:
 
 =================== ========================================================= Accessor Meaning
 =================== ========================================================= ``mainImage`` The
@@ -68,15 +68,15 @@ scaling) and metadata (copyright, alternative text) are available:
 
 .. code-block:: html
 
-   <f:if condition="{attraction.mainImage}">
+   <f:if condition="{place.mainImage}">
        <figure>
-           <f:image image="{attraction.mainImage}" />
-           <f:if condition="{attraction.mainImage.originalResource.properties.copyright}">
-               <figcaption>{attraction.mainImage.originalResource.properties.copyright -> f:format.htmlspecialchars()}</figcaption>
+           <f:image image="{place.mainImage}" />
+           <f:if condition="{place.mainImage.originalResource.properties.copyright}">
+               <figcaption>{place.mainImage.originalResource.properties.copyright -> f:format.htmlspecialchars()}</figcaption>
            </f:if>
        </figure>
    </f:if>
 
-   <f:for each="{attraction.mediaFiles}" as="image">
+   <f:for each="{place.mediaFiles}" as="image">
        <f:image image="{image}" cropVariant="default"/>
    </f:for>

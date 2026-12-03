@@ -80,6 +80,10 @@ Entry types
    * - ``referenceUnrelatable``
      - info
      - A reference led to a table its property has no field for.
+   * - ``unmappedProperty``
+     - warning
+     - A place carries a property the import neither stores nor skips on purpose, see
+       :ref:`places-unmapped`. Once per property and root.
    * - ``categoryMatched``, ``categoryUnmatched``
      - info
      - Which ``@type`` values the category mapping knew.

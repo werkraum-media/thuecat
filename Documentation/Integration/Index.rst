@@ -32,6 +32,10 @@ Information about how to install and use the extension within a TYPO3 instance.
 
       How to get data into the instance via import configurations, their jobs and schedules.
 
+   .. card:: :ref:`places`
+
+      What the import stores of a place: facets, vocabulary terms, facts, and what it leaves out.
+
    .. card:: :ref:`removal-module`
 
       How to remove imported data of a folder, a site or an import, and the message worker it needs.
@@ -49,6 +53,7 @@ Information about how to install and use the extension within a TYPO3 instance.
    BackendRelationScoping
    Import
    SyncChannel
+   Places
    FrontendOutput/Index
    RemovalModule
    Maintenance

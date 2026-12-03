@@ -31,7 +31,7 @@ An enhancer only applies to pages with the matching page role, see
 :ref:`frontend-output-routing-page-role`. Pages without the role keep query-string URLs, and those
 keep working.
 
-The ``TouristAttractionSearch`` plugin needs no route: its form submits into the list plugin, and
+The ``PlaceSearch`` plugin needs no route: its form submits into the list plugin, and
 the list redirects to a routed URL.
 
 .. _frontend-output-routing-page-role:
@@ -42,20 +42,20 @@ Page role
 Each page carrying a routed plugin needs the :guilabel:`ThüCAT page role` in its page properties,
 next to :guilabel:`Contains plugin`:
 
-.. list-table::
-   :header-rows: 1
+   .. list-table::
+      :header-rows: 1
 
    * - Role
      - Value
      - Set it on
-   * - Tourist attraction detail
-     - ``thuecat_touristattractionshow``
-     - the attraction detail page
+   * - Place detail
+     - ``thuecat_placeshow``
+     - the place detail page
    * - Trail detail
      - ``thuecat_trailshow``
      - the trail detail page
-   * - Tourist attraction list
-     - ``thuecat_touristattractionlist``
+   * - Place list
+     - ``thuecat_placelist``
      - every page with a list or filtered list, including the search result page
 
 The role is the same in all languages of a page; translations take it from the default language.
@@ -88,7 +88,7 @@ Slugs are unique within a site and resolve only on the site whose page tree stor
 slug of another site gives 404.
 
 A translated record has a slug of its own and resolves under its language's base:
-``/en/attraction/city-museum-erfurt``. The translated slug under another language's base, for
+``/en/place/city-museum-erfurt``. The translated slug under another language's base, for
 example without ``/en/``, gives 404.
 
 .. _frontend-output-routing-lists:
@@ -143,8 +143,8 @@ Search
    so no cached page depends on it.
 
 To change labels or segment values, copy
-:file:`EXT:thuecat/Configuration/Routes/TouristAttractionList.yaml` into your site configuration
+:file:`EXT:thuecat/Configuration/Routes/PlaceList.yaml` into your site configuration
 instead of importing it. The ``requirements`` of each flag must list every value its ``localeMap``
 maps.
 
-A complete example for the attraction detail page is shown in :ref:`routing-example`.
+A complete example for the place detail page is shown in :ref:`routing-example`.

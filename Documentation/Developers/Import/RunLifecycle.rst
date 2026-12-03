@@ -64,14 +64,14 @@ uses any more.
 An example root
 ===============
 
-An import configuration of type ``static`` lists one URL, a tourist attraction. Its JSON-LD says the
-attraction lies in a town (``schema:containedInPlace``) and is managed by an organisation
+An import configuration of type ``static`` lists one URL, a place. Its JSON-LD says the
+place lies in a town (``schema:containedInPlace``) and is managed by an organisation
 (``thuecat:managedBy``). The site has German as its default language and English as a translation.
 
 #. **Prepare.** The languages come from the site that owns the storage page: ``de`` becomes the
    default row, ``en`` a translation. A staging folder of this item is created below the file
    folder for downloaded media.
-#. **Fetch and parse the root.** The attraction is fetched. The parser picks the entity that claims
+#. **Fetch and parse the root.** The place is fetched. The parser picks the entity that claims
    the node's ``@type`` and turns it into a row with German values, English translations and two
    open references: the town and the organisation.
 #. **Resolve.** Neither the town nor the organisation is known yet, so both are fetched, parsed and

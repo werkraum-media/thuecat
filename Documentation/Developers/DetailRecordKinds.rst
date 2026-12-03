@@ -5,7 +5,7 @@
 Detail record kinds
 ===================
 
-A detail record kind is a table whose records have a detail page of their own: tourist attractions
+A detail record kind is a table whose records have a detail page of their own: places
 and trails today. The kinds are listed in one registry,
 :php:`WerkraumMedia\ThueCat\Domain\DetailRecordKind\DetailRecordKinds`. The slug upgrade wizard and
 the XML sitemap ask it instead of naming a table, so a kind added by another package reaches them.
@@ -28,19 +28,19 @@ A kind is a :php:`WerkraumMedia\ThueCat\Domain\DetailRecordKind\DetailRecordKind
      - Example
      - Purpose
    * - ``identifier``
-     - ``attraction``
+     - ``place``
      - Stable key, used as ``config.kind`` of the sitemap.
    * - ``table``
-     - ``tx_thuecat_tourist_attraction``
+     - ``tx_thuecat_place``
      - The table holding the records.
    * - ``extensionName``
      - ``ThueCat``
      - Extbase extension name of the show plugin.
    * - ``pluginName``
-     - ``TouristAttractionShow``
+     - ``PlaceShow``
      - Extbase plugin rendering one record.
    * - ``argumentName``
-     - ``attraction``
+     - ``place``
      - The show action's record argument.
    * - ``showPageSetting``
      - ``thuecat.pois.pid_show``
@@ -104,7 +104,7 @@ Slug column
 
 Route file
    A route enhancer YAML for the show plugin, like
-   :file:`EXT:thuecat/Configuration/Routes/TouristAttractionShow.yaml`: an ``Extbase`` enhancer with
+   :file:`EXT:thuecat/Configuration/Routes/PlaceShow.yaml`: an ``Extbase`` enhancer with
    ``routePath: '/{<argument>}'``, a ``PersistedAliasMapper`` on ``slug``, and ``limitToPages`` on
    the page role. Sites import it, see :ref:`frontend-output-routing`.
 

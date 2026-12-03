@@ -53,7 +53,7 @@ nothing configured, use the ``thuecat`` scope.
    * - Record kind
      - Scope
      - Trees
-   * - Tourist attraction
+   * - Place
      - ``thuecat``
      - categories and keywords
    * - Event
@@ -62,11 +62,11 @@ nothing configured, use the ``thuecat`` scope.
    * - Trail
      - ``trails``
      - keywords
-   * - Organisation, town, tourist information, parking facility
+   * - Organisation, town, meeting room
      - ``thuecat``
      - as configured there
 
-The scope belongs to the record, not to the run. An attraction import that reaches a trail files the
+The scope belongs to the record, not to the run. A place import that reaches a trail files the
 trail's keywords under ``trails``. Records reached only as relations are shared between imports, so
 their trees must not depend on which import reached them.
 
@@ -168,7 +168,7 @@ Restated parents
 Real branches
    Where the remaining parents do not meet, one has to be chosen; a tree cannot hold a record twice.
    The choice depends on the owner's kind
-   (:php:`WerkraumMedia\ThueCat\Import\SysCategory\ParentStrategies`): attractions prefer a branch
+   (:php:`WerkraumMedia\ThueCat\Import\SysCategory\ParentStrategies`): places prefer a branch
    reaching ``TouristAttraction``, then ``Place``; events prefer ``Event``; other kinds take the
    deepest branch. The choice is logged as ``categoryParentChosen``. A branch reaching no preferred
    root is logged as ``categoryParentUnpreferred`` at warning level, because no rule fits it and a

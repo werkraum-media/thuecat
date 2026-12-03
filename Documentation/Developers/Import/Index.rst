@@ -28,7 +28,7 @@ Entity
    table.
 
 Reference
-   A relation the upstream data expresses by ``@id`` only, such as the town an attraction lies in.
+   A relation the upstream data expresses by ``@id`` only, such as the town a place lies in.
    The entity cannot resolve it on its own and leaves it for the resolver.
 
 Payload

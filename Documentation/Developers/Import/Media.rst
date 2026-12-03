@@ -22,7 +22,7 @@ from, and declares per property which field of its table receives it:
 
 .. code-block:: text
 
-   TouristAttractionEntity::MEDIA_FIELDS
+   PlaceEntity::MEDIA_FIELDS
        photo → main_image
        image → media_files
 

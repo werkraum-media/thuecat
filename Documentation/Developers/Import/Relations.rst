@@ -15,7 +15,7 @@ the one that fits.
      - Example
      - Mechanism
    * - Reference to another upstream object
-     - the town an attraction lies in
+     - the town a place lies in
      - :ref:`developers-import-references`
    * - Child record built from nested data
      - an address, opening hours, a trail's start location
@@ -55,7 +55,7 @@ is a programming error, not a data problem.
 .. code-block:: text
 
    managedBy             tx_thuecat_organisation        → managed_by
-   parkingFacilityNearBy tx_thuecat_parking_facility    → parking_facility_near_by
+   parkingFacilityNearBy tx_thuecat_place               → parking_facility_near_by
 
 Adding a reference property therefore takes three steps: record it in the entity, add the bucket to
 the map, add the field to the owner's TCA.
@@ -101,44 +101,57 @@ on a square. Its bucket therefore maps several tables:
      - ``town``
    * - Organisation
      - :sql:`contained_in_organisation`
-   * - Tourist attraction
-     - :sql:`contained_in_attraction`
-   * - Tourist information
-     - :sql:`contained_in_tourist_information`
-   * - Parking facility
-     - :sql:`contained_in_parking_facility`
-   * - Trail
-     - :sql:`contained_in_trail`
    * - Place
      - :sql:`contained_in_place`
+   * - Trail
+     - :sql:`contained_in_trail`
 
 The field is chosen by the table the target **was imported into**, not by its ``@type``. The parser
 already decided the table; deciding again from the type would be a second classifier for the same
 question, free to disagree with the first.
 
 Why not one field for all of them? Extbase resolves a relation through one concrete class per table.
-A property typed across several tables cannot be mapped. So every target table gets its own field,
-and the frontend model merges them back into one list
-(:php:`TouristAttraction::getContainedInPlaces()`).
+A property typed across several tables cannot be mapped. So every target table gets its own field.
+
+Regions, administrative associations and other destinations that are no town are claimed by no
+entity. They are neither related nor reported.
 
 The order of the map matters for one thing: a stored target is looked up table by table, in that
 order, until one matches. Put the most frequent kind first.
 
 .. _developers-import-places:
 
-Places: the table for what no other entity claims
--------------------------------------------------
+Places: one table for every kind
+--------------------------------
 
-ThueCat puts ``schema:Organization`` and ``schema:Place`` on nearly every node, so an entity never claims
-by those two. Each node carries exactly one top-level class of the ``ttgds:`` namespace, and the entities
-claim by it: ``ttgds:Organization`` is an organisation, ``ttgds:FoodEstablishmentLodgingBusiness`` and
-``ttgds:PointOfInterest`` are tourist attractions.
+ThueCat puts ``schema:Organization`` and ``schema:Place`` on nearly every node, so neither tells the
+kinds apart. Each node carries exactly one top-level class of the ``ttgds:`` namespace, and the
+entities claim by it where they can: ``ttgds:Organization`` is an organisation,
+``ttgds:PointOfInterest``, ``ttgds:OtherInfraStructure`` and
+``ttgds:FoodEstablishmentLodgingBusiness`` are places.
 
-Whatever no more specific entity claims — stores, squares, charging stations, manufacturers — is claimed
-by :php:`PlaceEntity` at the lowest priority and stored in :sql:`tx_thuecat_place`. A place exists to be
-related: records contained in it name it in :sql:`contained_in_place`, and events taking place at it are
-listed in its :sql:`hosts_events`. It has no detail page and no list; keeping it in a table of its own is
-what keeps it out of every attraction query.
+:php:`PlaceEntity` also claims ``schema:Place``, at the lowest priority, and so takes whatever no other
+entity claims. What a place is used as is no table and no record type but a bit in :sql:`facets`,
+written from the ``@type`` by :php:`WerkraumMedia\ThueCat\Domain\Model\PlaceFacet`. A place can
+carry several.
+
+The order of the enum's cases decides the stored bits. Append new facets; never reorder or remove
+one.
+
+.. _developers-import-place-values:
+
+Properties of a place
+---------------------
+
+:php:`PlaceEntity` lists the properties it stores in columns, inline children and relations. Every other
+property goes by the shape of its value:
+
+* A typed literal whose value is a CURIE, such as ``thuecat:Toilets``, becomes a vocabulary term.
+* Any other literal becomes a fact.
+* A reference or nested node is reported as ``unmappedProperty`` and not stored.
+
+A property left out on purpose goes into :php:`PlaceEntity::KNOWN_SKIPPED` with its reason, and into
+the list in :ref:`places-known-skips`.
 
 .. _developers-import-table-mismatch:
 
@@ -169,9 +182,9 @@ specification type.
 A stored child is reused only when it hangs under the table its owner is written to (:sql:`parenttable`).
 An owner that changed tables gets children of its own; the old ones belong to the old owner's row.
 
-The mapping lives in :php:`Resolver::INLINE_CHILD_PARENTS`. A table marked there to reap orphans
-loses stored children upstream no longer supplies; addresses and the parts of a trail are, opening
-hours are not yet.
+The mapping lives in :php:`Resolver::INLINE_CHILD_PARENTS`. Stored children upstream no longer
+supplies are deleted: on a root by :ref:`reconciliation <developers-import-run-reconciliation>`, on
+other records only while upstream still supplies at least one child of that table.
 
 Event dates are children too, but point back at their event through a reference in the ``event``
 bucket instead of being listed by it.
@@ -286,9 +299,9 @@ Events matched to places
 
 An event names its venue in ``schema:location`` and its organizer in ``schema:organizer``. Where
 these point at a place that is imported as a record of its own, the place gets a relation to the
-event: :sql:`hosts_events` for the venue on attractions, towns, tourist information and places,
-:sql:`manages_event` for the organizer, on organisations only. An organisation is no venue: a location
-that matches only an organisation relates the event to no place.
+event: :sql:`hosts_events` for the venue on places and towns, :sql:`manages_event` for the
+organizer, on organisations only. An organisation is no venue: a location that matches only an
+organisation relates the event to no place.
 
 The place is found among the records already stored in the site, never fetched:
 
@@ -300,7 +313,7 @@ attempt is logged as ``eventPlaceMatch`` with its outcome, so an editor can see 
 did not end up at a place.
 
 Each of the two fields is an MM relation with a table of its own per place table, for example
-:sql:`tx_thuecat_tourist_attraction_hosts_events_mm`. The field itself holds only the count.
+:sql:`tx_thuecat_place_hosts_events_mm`. The field itself holds only the count.
 Matching only ever adds. A run does not see every event, so it reads what the place already lists
 from the MM table, appends the new event and writes the whole list back through the DataHandler.
 Relations made by earlier runs and by other import configurations stay.

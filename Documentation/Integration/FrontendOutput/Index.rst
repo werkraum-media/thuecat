@@ -25,13 +25,13 @@ the registered plugins, so rendering stays under your control.
 Plugins and templates
 =====================
 
-The extension name is ``ThueCat``. It registers six plugins, four for tourist attractions and two
+The extension name is ``ThueCat``. It registers six plugins, four for places and two
 for trails. Each plugin renders one template. List plugins render each item through the ``ListItem``
 template of their record kind and cache it on its own, so an item shown in several lists is rendered
 once. See :ref:`frontend-output-caching`.
 
-Tourist attractions
--------------------
+Places
+------
 
 .. list-table::
    :header-rows: 1
@@ -40,28 +40,28 @@ Tourist attractions
      - Purpose
      - Template
      - FlexForm settings
-   * - ``TouristAttractionList``
-     - Paginated list of attractions, limited to the storage folders in its :sql:`pages` field where
+   * - ``PlaceList``
+     - Paginated list of places, limited to the storage folders in its :sql:`pages` field where
        set, refined by the search-and-filter form on the same page. With an editor preset it becomes
        a filtered list, see `Filtered list`_.
-     - ``List``
-     - optional preset: ``towns``, ``categories``, ``keywords``, ``petsAllowed``,
+     - ``FilteredList``
+     - optional preset: ``facets``, ``towns``, ``categories``, ``keywords``, ``petsAllowed``,
        ``isAccessibleForFree``, ``publicAccess``. Optional overrides of the `Site settings`_:
-       ``itemsPerPage``, ``page.pid.thuecat_attraction_show``. Optional sort order: ``sortBy``, see
-       :ref:`frontend-output-plugin-settings-sort-order`. Optional ``recordTypes``, see
-       :ref:`frontend-output-plugin-settings-record-types`.
-   * - ``TouristAttractionListSelected``
-     - Fixed set of attractions picked by the editor, in the picked order.
+       ``itemsPerPage``, ``page.pid.thuecat_place_show``. Optional sort order: ``sortBy``, see
+       :ref:`frontend-output-plugin-settings-sort-order`. Optional ``origins``, see
+       :ref:`frontend-output-plugin-settings-origins`.
+   * - ``PlaceListSelected``
+     - Fixed set of places picked by the editor, in the picked order.
        No filtering, no pagination.
      - ``SelectedList``
-     - ``selectedRecords``, optional ``recordTypes`` as a backend aid
-   * - ``TouristAttractionSearch``
+     - ``selectedRecords``, optional ``facets`` as a backend aid
+   * - ``PlaceSearch``
      - Search-and-filter form. Submits into the list plugin on the same page, or to the configured
        search page.
      - ``SearchForm``
      - none
-   * - ``TouristAttractionShow``
-     - Detail view of one attraction, taken from the URL or pinned by the editor.
+   * - ``PlaceShow``
+     - Detail view of one place, taken from the URL or pinned by the editor.
      - ``Show``
      - optional ``selectedRecord``
 
@@ -92,12 +92,12 @@ Required pages
 The plugins link to each other across pages, but they cannot discover those pages on their own. Set
 up the following pages once and feed their uids into the site configuration, see `Site settings`_:
 
-* **Attraction detail page** -- carries the attraction detail content element; target for links to a
-  single attraction (``thuecat_attraction_show``).
+* **Place detail page** -- carries the place detail content element; target for links to a single
+  place (``thuecat_place_show``).
 * **Trail detail page** -- carries the trail detail content element; target for links to a single
   trail (``thuecat_trail_show``).
 * **Search result page** -- carries a list content element; search forms on pages without a list
-  submit here (``thuecat_attraction_search``). See `Search and list on one page`_.
+  submit here (``thuecat_place_search``). See `Search and list on one page`_.
 * **Storage folder** -- where the import configuration writes the records (``storagePid``). Not a
   site setting: a list content element can be narrowed to it through its :sql:`pages` field, and
   left empty it is not limited to any storage page.
@@ -115,14 +115,14 @@ site. Fill in the page ids under :guilabel:`Settings` in the site configuration.
 
    settings:
      thuecat.pois.pid_show:
-       label: 'Detail Page for Tourist Attractions'
-       description: 'The page providing the detail pages for tourist attractions'
+       label: 'Detail Page for Places'
+       description: 'The page providing the detail pages for places'
        category: 'page.pids'
        type: 'int'
        default: 0
      thuecat.pois.pid_search:
-       label: 'Search Result Page for Tourist Attractions'
-       description: 'The page providing the list of tourist attractions, used as target for search form submissions'
+       label: 'Search Result Page for Places'
+       description: 'The page providing the list of places, used as target for search form submissions'
        category: 'page.pids'
        type: 'int'
        default: 0
@@ -133,8 +133,8 @@ site. Fill in the page ids under :guilabel:`Settings` in the site configuration.
        type: 'int'
        default: 0
      thuecat.settings.itemsPerPage:
-       label: 'Tourist Attractions per Page'
-       description: 'Number of tourist attractions shown per page in the list view'
+       label: 'Places per Page'
+       description: 'Number of places shown per page in the list view'
        category: 'list'
        type: 'int'
        default: 20
@@ -144,8 +144,8 @@ site. Fill in the page ids under :guilabel:`Settings` in the site configuration.
 
    plugin.tx_thuecat.settings {
        page.pid {
-           thuecat_attraction_show = {$thuecat.pois.pid_show}
-           thuecat_attraction_search = {$thuecat.pois.pid_search}
+           thuecat_place_show = {$thuecat.pois.pid_show}
+           thuecat_place_search = {$thuecat.pois.pid_search}
            thuecat_trail_show = {$thuecat.trails.pid_show}
        }
        itemsPerPage = {$thuecat.settings.itemsPerPage}
@@ -174,7 +174,7 @@ The shipped stubs under :file:`EXT:thuecat/Resources/Private/Templates/` are reg
 :typoscript:`templateRootPaths.10`. Override them by adding a higher index:
 
 .. code-block:: typoscript
-   :caption: EXT:myextension/Configuration/Sets/ThuecatAttraction/setup.typoscript
+   :caption: EXT:myextension/Configuration/Sets/ThuecatPlace/setup.typoscript
 
    plugin.tx_thuecat.view {
        templateRootPaths.20 = EXT:my_extension/Resources/Private/Templates/
@@ -184,13 +184,12 @@ The shipped stubs under :file:`EXT:thuecat/Resources/Private/Templates/` are reg
 
 The templates are
 
-* :file:`TouristAttraction/List`
-* :file:`TouristAttraction/ListItem` - one list item, cached on its own, see
+* :file:`Place/FilteredList`
+* :file:`Place/ListItem` - one list item, cached on its own, see
   :ref:`frontend-output-caching`
-* :file:`TouristAttraction/SelectedList`
-* :file:`TouristAttraction/SearchForm`
-* :file:`TouristAttraction/Show` - meeting venues render here too, see
-  :ref:`frontend-output-meeting-venues`
+* :file:`Place/SelectedList`
+* :file:`Place/SearchForm`
+* :file:`Place/Show` - every place, with a section per facet, see :ref:`frontend-output-places`
 * :file:`Trail/ListItem` - one list item, cached on its own, see :ref:`frontend-output-caching`
 * :file:`Trail/SelectedList`
 * :file:`Trail/Show`
@@ -206,7 +205,7 @@ The search-and-filter form adapts to what shares its page:
 * **With a list (plain or filtered) on the page** the form posts to the same page and the list
   re-renders with the result.
 * **Without a list on the page** the form targets the configured search result page
-  (:typoscript:`page.pid.thuecat_attraction_search`).
+  (:typoscript:`page.pid.thuecat_place_search`).
 * **On a filtered list** the preset fields are not shown in the search form, but rendered as hidden
   fields to preserve the pre-selection. The visitor refines the remaining fields but cannot widen
   past the preset.
@@ -216,6 +215,7 @@ After a search the form re-populates with the submitted values, so the visitor k
 Filtered list
 -------------
 
-A filtered list is the list plugin with a preset in its FlexForm, for example a fixed set of towns.
+A filtered list is the list plugin with a preset in its FlexForm, for example a fixed set of towns
+or the gastronomy facet.
 Visitors refine within the preset but never widen it. The preset fields are described in
 :ref:`frontend-output-plugin-settings-presets`.

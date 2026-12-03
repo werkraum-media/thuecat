@@ -14,7 +14,7 @@ The existing types
 
 ``static``
    A hand-maintained list of resource URLs. Each one is a root. Suited to a fixed set of objects,
-   such as the attractions of one city.
+   such as the places of one city.
 
 ``syncScope``
    A sync scope id. The job asks the API which resources in that scope were created or updated,

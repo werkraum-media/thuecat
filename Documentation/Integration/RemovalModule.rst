@@ -9,8 +9,8 @@ Removing imported data
    :local:
    :depth: 1
 
-The backend module :guilabel:`ThüCAT > Remove imported data` removes imported tourist attractions
-(POIs), places, trails and events together with what only they use. It runs the removal in the
+The backend module :guilabel:`ThüCAT > Remove imported data` removes imported places,
+trails and events together with what only they use. It runs the removal in the
 background, one record after the other, so a large removal neither hits a request's time limit nor
 loads the server with one big DataHandler run.
 
@@ -31,7 +31,7 @@ The module lists only pages the user may read.
 What can be removed
 ===================
 
-The module lists, grouped by site, every page holding POIs, places, trails or events, with the
+The module lists, grouped by site, every page holding places, trails or events, with the
 number of each kind. Per site it also lists the import configurations the site's records originate
 from, by the title the records stored, so a configuration deleted since is still listed.
 
@@ -39,7 +39,7 @@ An editor chooses one removal:
 
 *  All records of one kind from a single folder, a site or the whole instance. Every record of that
    kind counts, whether an import wrote it or an editor created it.
-*  Reverting one import: every POI, place, trail and event of a site that originates from the
+*  Reverting one import: every place, trail and event of a site that originates from the
    chosen import configuration. Once the job is done, the configuration has no successful run on
    record, so its next sync channel import fetches the whole channel again.
 

@@ -17,28 +17,28 @@ Supported data types
 
 The extension can currently import
 
-* Tourist Attractions
+* Places: sights, gastronomy, lodging, shops, meeting venues and others, see :ref:`places`
 * Trails
 * Organisations
 * Towns
-* Tourist Information
+* Meeting rooms
 
 In conjunction with :composer:`werkraummedia/events` it also imports
 
 * Events
 * Event Dates
 
-and relate those to Tourist Attractions, Organisations, Towns and Tourist Information, see
+and relate those to places, organisations and towns, see
 :ref:`developers-import-event-place-matching`.
 
 Frontend
 ========
 
 The extension offers no frontend plugins, only registrations for Extbase actions to deliver the
-data.
-How to make use of this is described in :ref:`content-element-example`.
-The data types supported for listing and display are Tourist Attraction and Trail.
-Attraction lists show their records by title, or in the order editors arranged them in the backend.
+data. How to make use of this is described in :ref:`content-element-example`. The data types
+supported for listing and display are places and trails. Place lists can be limited to facets such
+as gastronomy or lodging, and show their records by title, or in the order editors arranged them in
+the backend.
 
 Detail pages, list filters and the search get readable URLs, see :ref:`frontend-output-routing`.
 Detail records are listed in XML sitemaps, see :ref:`frontend-output-xml-sitemap`.

@@ -15,7 +15,7 @@ The three caches
 
 :sql:`tx_thuecat_teaser`
     One rendered list item, keyed by the record, the detail page it links to and the language. An
-    attraction shown by several lists — filtered, curated, on different pages — is rendered once and
+    place shown by several lists — filtered, curated, on different pages — is rendered once and
     reused by all of them.
 
 :sql:`tx_thuecat_list`
@@ -33,7 +33,7 @@ Invalidation
 
 Because the caches belong to the :sql:`pages` group, everything that already clears page caches
 clears these too: the :guilabel:`Clear cache` buttons in the backend, and any editor saving a
-record. Editors need do nothing differently, with the one exception below — a changed attraction,
+record. Editors need do nothing differently, with the one exception below — a changed place,
 town or category takes its cached output with it, and the next visitor sees the new content.
 Saving a list plugin discards every list it stored, so a changed setting such as the sort order
 shows on the next request.
@@ -44,9 +44,9 @@ but only its unseen items cost anything: the rest come from the teaser cache.
 
 .. important::
 
-   Re-sorting attractions in the backend discards only the stored list pages that showed a moved
-   attraction. A list in backend order can keep a page that never showed it, and that page then
-   repeats one attraction and misses another. Clear the frontend caches after re-sorting. The next
+   Re-sorting places in the backend discards only the stored list pages that showed a moved
+   place. A list in backend order can keep a page that never showed it, and that page then
+   repeats one place and misses another. Clear the frontend caches after re-sorting. The next
    import run rebuilds the lists as well, see the note below.
 
 .. _frontend-output-caching-lifetime:

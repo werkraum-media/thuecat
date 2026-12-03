@@ -6,7 +6,7 @@
 Detail Page Sections
 ====================
 
-tourist attraction or trail records provide the user with detailed information, that can be composed
+Place and trail records provide the user with detailed information, that can be composed
 in the Show Template.
 Prepared rendering sections or complex relations are described here.
 
@@ -16,4 +16,4 @@ Prepared rendering sections or complex relations are described here.
 
    OpeningHours
    Media
-   MeetingVenues
+   PlaceDetails

@@ -32,10 +32,10 @@ Target pages and page size
 :typoscript:`settings.itemsPerPage`
    Items per page of a list. Falls back to ``20`` when nothing usable is set.
 
-:typoscript:`settings.page.pid.thuecat_attraction_show`
-   Page carrying the attraction detail content element; list items link there.
+:typoscript:`settings.page.pid.thuecat_place_show`
+   Page carrying the place detail content element; list items link there.
 
-:typoscript:`settings.page.pid.thuecat_attraction_search`
+:typoscript:`settings.page.pid.thuecat_place_search`
    Search result page; search forms on pages without a list submit there.
 
 :typoscript:`settings.page.pid.thuecat_trail_show`
@@ -55,7 +55,7 @@ element may override them in its FlexForm.
       :caption: EXT:myextension/Configuration/Sets/MySet/setup.typoscript
 
       plugin.tx_thuecat {
-          ignoreFlexFormSettingsIfEmpty = itemsPerPage, page.pid.thuecat_attraction_show
+          ignoreFlexFormSettingsIfEmpty = itemsPerPage, page.pid.thuecat_place_show
       }
 
 .. _frontend-output-plugin-settings-sort-order:
@@ -64,13 +64,13 @@ Sort order
 ==========
 
 :typoscript:`settings.sortBy`
-   Attraction lists only. ``sorting`` lists the attractions in the order editors arranged them in the
+   Place lists only. ``sorting`` lists the places in the order editors arranged them in the
    backend, with the title deciding between equal positions. Any other value, or none, lists them by
    title. A request cannot change the order, and it never appears in URLs.
 
 .. important::
 
-   Backend order suits small storage folders. Existing attractions start out sharing one position,
+   Backend order suits small storage folders. Existing places start out sharing one position,
    and TYPO3 cannot place a record between records that share a position: moving it after one of
    them puts it after all of them. Arrange the records by moving them to the top one at a time, last
    one first. Saving the content element applies a changed sort order at once; re-sorting records
@@ -94,64 +94,71 @@ Picking records
    Do not pin a record on a page that list items link to as detail page: every link would show the
    pinned record.
 
-.. _frontend-output-plugin-settings-record-types:
+.. _frontend-output-plugin-settings-facets:
 
-Record types
-============
+Facets
+======
 
-:typoscript:`settings.recordTypes`
-   Attraction lists only: the record types to list, for example only meeting venues. Several types
-   can be ticked; none ticked lists every type. Like a preset, a request cannot widen it.
+:typoscript:`settings.facets`
+   Place lists only: the :ref:`facets <places-facets>` to list, as the sum of their values. A list
+   with facets shows the places carrying at least one of them; a list without shows every place,
+   including those without a facet. Like a preset, a request cannot widen it.
 
-   In a selected list the ticks are a backend aid: they narrow the records offered in
+   In a selected list the facets are a backend aid: they narrow the records offered in
    :typoscript:`settings.selectedRecords`. Records already picked stay, and the frontend renders
-   every picked record whatever its type.
+   every picked record whatever its facets.
 
-Offer the field as checkboxes whose items are the record types of the table. The items processor
-``RecordTypeChoicesItemsProcessor`` copies them from the table's type column, so a record type added
-later appears without a change to the content element:
-
-.. code-block:: yaml
-   :caption: EXT:myextension/ContentBlocks/ContentElements/attraction-list/config.yaml
-
-   - identifier: 'settings.recordTypes'
-     type: 'Select'
-     renderType: 'selectCheckBox'
-     itemsProcessors:
-       100:
-         class: 'WerkraumMedia\ThueCat\Typo3\FormEngine\RecordTypeChoicesItemsProcessor'
-         parameters:
-           table: 'tx_thuecat_tourist_attraction'
-
-In a selected list, group the offered records by type and let the ticks filter them. The ticks
-reload the form; ``RecordTypeItemsProcessor`` reads them from the field named by ``typesField``:
+To let editors choose, offer the field as checkboxes in the order of the facets. TYPO3 stores the
+ticks as that sum:
 
 .. code-block:: yaml
-   :caption: EXT:myextension/ContentBlocks/ContentElements/attraction-list-selected/config.yaml
+   :caption: EXT:myextension/ContentBlocks/ContentElements/place-list/config.yaml
 
-   - identifier: 'settings.recordTypes'
-     type: 'Select'
-     renderType: 'selectCheckBox'
+   - identifier: 'settings.facets'
+     type: 'Checkbox'
+     items:
+       - label: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_place.facets.tourist_attraction'
+       - label: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_place.facets.gastronomy'
+       - label: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_place.facets.lodging'
+       - label: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_place.facets.shopping'
+       - label: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_place.facets.meeting_venue'
+
+For a content element with a fixed facet, such as a list of restaurants, leave the field out and set
+the value where the plugin is wired:
+
+.. code-block:: typoscript
+   :caption: EXT:myextension/ContentBlocks/ContentElements/place-list-gastronomy/setup.typoscript
+
+   tt_content.myvendor_placelistgastronomy =< lib.contentBlock
+   tt_content.myvendor_placelistgastronomy {
+       20 =< lib.myvendorThuecatPlugin
+       20 {
+           pluginName = PlaceList
+           settings.facets = 2
+       }
+   }
+
+In a selected list, let the ticks filter the offered records. They reload the form;
+``PlaceFacetItemsProcessor`` reads them from the field named by ``facetsField``:
+
+.. code-block:: yaml
+   :caption: EXT:myextension/ContentBlocks/ContentElements/place-list-selected/config.yaml
+
+   - identifier: 'settings.facets'
+     type: 'Checkbox'
      onChange: 'reload'
-     itemsProcessors:
-       100:
-         class: 'WerkraumMedia\ThueCat\Typo3\FormEngine\RecordTypeChoicesItemsProcessor'
-         parameters:
-           table: 'tx_thuecat_tourist_attraction'
+     items:
+       # as above
    - identifier: 'settings.selectedRecords'
      type: 'Select'
      renderType: 'selectMultipleSideBySide'
-     foreign_table: 'tx_thuecat_tourist_attraction'
-     foreign_table_where: 'AND {#tx_thuecat_tourist_attraction}.{#sys_language_uid} IN (0, -1)'
-     foreign_table_item_group: 'type'
-     itemGroups:
-       attraction: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_tourist_attraction.type.attraction'
-       meeting_venue: 'LLL:EXT:thuecat/Resources/Private/Language/locallang_tca.xlf:tx_thuecat_tourist_attraction.type.meeting_venue'
+     foreign_table: 'tx_thuecat_place'
+     foreign_table_where: 'AND {#tx_thuecat_place}.{#sys_language_uid} IN (0, -1)'
      itemsProcessors:
        100:
-         class: 'WerkraumMedia\ThueCat\Typo3\FormEngine\RecordTypeItemsProcessor'
+         class: 'WerkraumMedia\ThueCat\Typo3\FormEngine\PlaceFacetItemsProcessor'
          parameters:
-           typesField: 'settings.recordTypes'
+           facetsField: 'settings.facets'
 
 .. _frontend-output-plugin-settings-origins:
 
@@ -159,14 +166,14 @@ Origins
 =======
 
 :typoscript:`settings.origins`
-   Attraction lists only: the origins to list, by the title of the import configuration that created
-   the attractions, see :ref:`import-record-origin`. Several origins can be ticked; none ticked lists
-   every attraction, including those without an origin. A request can neither widen nor narrow it,
+   Place lists only: the origins to list, by the title of the import configuration that created
+   the places, see :ref:`import-record-origin`. Several origins can be ticked; none ticked lists
+   every place, including those without an origin. A request can neither widen nor narrow it,
    and a search form on the same page searches within it.
 
-The choices are the titles stored on the attractions, not the current titles of the import
+The choices are the titles stored on the places, not the current titles of the import
 configurations: only a stored title matches the records. After a configuration is renamed, its old
-title is offered as long as attractions carry it, and the new one once an attraction carries it.
+title is offered as long as places carry it, and the new one once a place carries it.
 Two configurations sharing a title cannot be told apart, and a title containing a comma cannot be
 selected reliably.
 
@@ -174,7 +181,7 @@ Offer the field as checkboxes. The items processor ``OriginChoicesItemsProcessor
 titles of the table it is given:
 
 .. code-block:: yaml
-   :caption: EXT:myextension/ContentBlocks/ContentElements/attraction-list-filtered/config.yaml
+   :caption: EXT:myextension/ContentBlocks/ContentElements/place-list-filtered/config.yaml
 
    - identifier: 'settings.origins'
      type: 'Select'
@@ -183,7 +190,7 @@ titles of the table it is given:
        100:
          class: 'WerkraumMedia\ThueCat\Typo3\FormEngine\OriginChoicesItemsProcessor'
          parameters:
-           table: 'tx_thuecat_tourist_attraction'
+           table: 'tx_thuecat_place'
 
 .. _frontend-output-plugin-settings-presets:
 
@@ -220,7 +227,7 @@ records. Start their tree at the parent category the import writes into, so edit
 tree and not every category of the installation:
 
 .. code-block:: yaml
-   :caption: EXT:myextension/ContentBlocks/ContentElements/attraction-list-filtered/config.yaml
+   :caption: EXT:myextension/ContentBlocks/ContentElements/place-list-filtered/config.yaml
 
    - identifier: 'settings.categories'
      type: 'Select'
@@ -229,12 +236,12 @@ tree and not every category of the installation:
      foreign_table: 'sys_category'
      treeConfig:
        parentField: 'parent'
-       startingPoints: '###THUECAT_ANCHOR:tx_thuecat_tourist_attraction:category###'
+       startingPoints: '###THUECAT_ANCHOR:tx_thuecat_place:category###'
 
 The marker reads ``###THUECAT_ANCHOR:<table>:<category|keywords>###``:
 
 ``<table>``
-   The record table the content element lists, for example :sql:`tx_thuecat_tourist_attraction` or
+   The record table the content element lists, for example :sql:`tx_thuecat_place` or
    :sql:`tx_thuecat_trail`.
 
 ``category`` or ``keywords``
@@ -260,7 +267,7 @@ As a preset
    search form then shows no keyword control.
 
 On the detail view
-   The attraction and trail detail views emit a ``keywords`` meta tag built from the record's
+   The place and trail detail views emit a ``keywords`` meta tag built from the record's
    keywords, joined by ``", "``. A record without keywords emits none.
 
 Events

@@ -75,7 +75,7 @@ Find more information about tuning options and their consequences at :ref:`impor
 Import Targets
 --------------
 
-For importing Tourist Attractions:
+For importing places:
 
 .. list-table::
    :header-rows: 1
@@ -127,7 +127,7 @@ For importing Events:
 What the category and keyword values do is described in :ref:`configuration-category-anchors`.
 
 The ``importThuecat*`` keys also cover all object types not named explicitly (like organisations,
-towns or tourist information).
+towns or meeting rooms).
 
 .. _site-set-configuration:
 
@@ -148,14 +148,14 @@ the same value, the trees collapse and share their values.
    * - Setting
      - Meaning
    * - :yaml:`import.thuecat.category.storagePid`
-     - Folder holding the categories a ThueCat object (Tourist Attraction) import creates.
+     - Folder holding the categories a place import creates.
    * - :yaml:`import.thuecat.category.parent`
-     - Category (uid) the imported categories for a ThueCat object (Tourist Attraction) are placed
+     - Category (uid) the imported categories for a place import are placed
        beneath.
    * - :yaml:`import.thuecat.keywords.storagePid`
-     - Folder holding the keywords a ThueCat object (Tourist Attraction) import creates.
+     - Folder holding the keywords a place import creates.
    * - :yaml:`import.thuecat.keywords.parent`
-     - Category (uid) the imported keywords for a ThueCat object (Tourist Attraction) are placed
+     - Category (uid) the imported keywords for a place import are placed
        beneath.
    * - :yaml:`import.events.category.storagePid`
      - Folder holding the categories an event import creates.
@@ -180,12 +180,12 @@ the Extension Configuration, come in pairs: a storage folder and a parent catego
 creates the categories, or keywords, of a record beneath the parent category and stores them in the
 configured folder. The category and keyword fields in the backend start their tree at the very same
 parent category the configuration names, in the records as well as in content elements. This allows
-to maintain separate trees with overlapping values, sorted by context (say, tourist attraction
+to maintain separate trees with overlapping values, sorted by context (say, place
 keywords and trail keywords), but they can also collapse into a single tree just by providing the
 same parent to both imports.
 
-* Each record kind has its own pair: ``thuecat`` for tourist attractions, ``events`` for events,
-  ``trails`` for trails, which carry keywords only. Organisations, towns, tourist information and
+* Each record kind has its own pair: ``thuecat`` for places, ``events`` for events,
+  ``trails`` for trails, which carry keywords only. Organisations, towns, meeting rooms and
   other records reached only as relations use the ``thuecat`` pair.
 * Set both values of a pair, or neither. A pair set halfway, or pointing at a page or category
   outside the site, stops every import into that site before anything is fetched.

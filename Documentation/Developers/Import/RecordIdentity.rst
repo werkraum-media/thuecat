@@ -58,7 +58,7 @@ So references are followed one level deep. A root is at depth 0; an object it re
 and imported at depth 1. The references of a depth 1 object are only **related** if the target
 already exists, in the database or earlier in the same root. They are never fetched.
 
-In the example of :ref:`developers-import-run`, the town is imported because the attraction
+In the example of :ref:`developers-import-run`, the town is imported because the place
 references it. The town's own reference to its managing organisation becomes a relation only if that
 organisation was imported before, by an earlier item or job.
 

@@ -87,4 +87,22 @@ enum PlaceFacet: string
             0
         );
     }
+
+    /**
+     * Every mask carrying at least one of the given facets, for queries that
+     * offer no bitwise operator.
+     *
+     * @return list<int>
+     */
+    public static function masksSharingABitWith(int $facets): array
+    {
+        $masks = [0];
+        foreach (self::cases() as $case) {
+            foreach ($masks as $mask) {
+                $masks[] = $mask | $case->bit();
+            }
+        }
+
+        return array_values(array_filter($masks, static fn (int $mask): bool => ($mask & $facets) !== 0));
+    }
 }

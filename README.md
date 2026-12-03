@@ -4,9 +4,9 @@ ThüCAT is the "Thüringer Content Architektur Tourismus", the central database 
 data in Thuringia. This TYPO3 extension imports that data via the ThüCAT API into a TYPO3
 instance, so it can be maintained in ThüCAT and presented on your own site.
 
-Imported are tourist attractions, trails and the places and organisations around them. Together
-with [EXT:events](https://packagist.org/packages/werkraummedia/events), a required dependency,
-events and their dates are imported as well. The
+Imported are places (sights, gastronomy, lodging, shops, meeting venues), trails, towns and
+organisations. Together with [EXT:events](https://packagist.org/packages/werkraummedia/events), a
+required dependency, events and their dates are imported as well. The
 [overview](https://docs.typo3.org/p/werkraummedia/thuecat/main/en-us/Features.html) lists
 everything that is supported.
 

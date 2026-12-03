@@ -6,7 +6,7 @@ XML sitemap
 ===========
 
 EXT:thuecat provides one XML sitemap per detail record kind for the sitemap of
-:ref:`typo3/cms-seo:xmlsitemap`: one for tourist attractions, one for trails.
+:ref:`typo3/cms-seo:xmlsitemap`: one for places, one for trails.
 
 .. contents:: On this page
    :local:
@@ -34,9 +34,9 @@ Add one sitemap per kind. The provider takes the kind alone:
    :caption: EXT:myextension/Configuration/Sets/MySet/setup.typoscript
 
    plugin.tx_seo.config.xmlSitemap.sitemaps {
-       attraction {
+       place {
            provider = WerkraumMedia\ThueCat\Frontend\Sitemap\DetailRecordSitemapDataProvider
-           config.kind = attraction
+           config.kind = place
        }
        trail {
            provider = WerkraumMedia\ThueCat\Frontend\Sitemap\DetailRecordSitemapDataProvider

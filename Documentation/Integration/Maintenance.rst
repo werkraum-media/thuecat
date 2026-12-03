@@ -104,6 +104,89 @@ What changed
       vendor/bin/typo3 upgrade:mark:undone thuecat_importConfigurationFlexFormMigration
       vendor/bin/typo3 upgrade:run thuecat_importConfigurationFlexFormMigration
 
+.. _maintenance-upgrade-places:
+
+Upgrading to the place table
+============================
+
+Version 8 stores every kind of place in :sql:`tx_thuecat_place`, see :ref:`places`. The tables for
+tourist attractions, tourist information and parking facilities are gone. Neither their records nor
+the content elements showing them are migrated: both are dropped and set up again.
+
+.. _maintenance-upgrade-places-before:
+
+Before the update, on version 7
+-------------------------------
+
+#. Run the upgrade wizard ``thuecat_eventRelationsToMm``. Version 8 no longer ships it.
+
+#. Delete the records of tourist attractions, tourist information, parking facilities and places in
+   the list module. Their addresses, opening hours and file references go with them.
+
+#. Delete the content elements showing tourist attractions.
+
+#. Empty relation fields still hold ``NULL``, which the schema update of version 8 rejects. Set them
+   to 0:
+
+   .. code-block:: sql
+
+      UPDATE tx_thuecat_town SET hosts_events = 0 WHERE hosts_events IS NULL;
+      UPDATE tx_thuecat_organisation SET manages_event = 0 WHERE manages_event IS NULL;
+
+.. _maintenance-upgrade-places-update:
+
+The update
+----------
+
+#. In the site configurations, replace the imported route files:
+
+   .. list-table::
+      :header-rows: 1
+
+      * - Version 7
+        - Version 8
+      * - :file:`EXT:thuecat/Configuration/Routes/TouristAttractionShow.yaml`
+        - :file:`EXT:thuecat/Configuration/Routes/PlaceShow.yaml`
+      * - :file:`EXT:thuecat/Configuration/Routes/TouristAttractionList.yaml`
+        - :file:`EXT:thuecat/Configuration/Routes/PlaceList.yaml`
+
+   A site configuration importing a missing file does not load.
+
+#. Adapt your own content elements, TypoScript and templates to the new names:
+
+   .. list-table::
+      :header-rows: 1
+
+      * - Version 7
+        - Version 8
+      * - Plugins ``TouristAttractionList``, ``TouristAttractionListSelected``,
+          ``TouristAttractionSearch``, ``TouristAttractionShow``
+        - ``PlaceList``, ``PlaceListSelected``, ``PlaceSearch``, ``PlaceShow``
+      * - :typoscript:`page.pid.thuecat_attraction_show`,
+          :typoscript:`page.pid.thuecat_attraction_search`
+        - :typoscript:`page.pid.thuecat_place_show`, :typoscript:`page.pid.thuecat_place_search`
+      * - Page roles ``thuecat_touristattractionshow``, ``thuecat_touristattractionlist``
+        - ``thuecat_placeshow``, ``thuecat_placelist``
+      * - Templates and partials :file:`TouristAttraction/`, variable :fluid:`{attraction}`
+        - :file:`Place/`, variable :fluid:`{place}`
+      * - Sitemap ``config.kind = attraction``
+        - ``config.kind = place``
+      * - :typoscript:`settings.recordTypes`
+        - :typoscript:`settings.facets`, see :ref:`frontend-output-plugin-settings-facets`
+      * - Table :sql:`tx_thuecat_tourist_attraction` in fields and markers
+        - :sql:`tx_thuecat_place`
+
+   The site settings ``thuecat.pois.*`` keep their names.
+
+#. Update the database schema. The database analyser in the Install Tool also offers the old tables
+   for removal.
+
+#. Start the import configurations: places first, then trails and events, so events find the places
+   they take place at.
+
+#. Set up the content elements again, and set the :guilabel:`ThüCAT page role` of their pages, see
+   :ref:`frontend-output-routing-page-role`.
+
 .. _maintenance-cleanup-tasks:
 
 Recommended cleanup tasks
@@ -178,7 +261,7 @@ last full update is 24 hours old or older. A file the removal module deletes fro
 Slugs
 =====
 
-Tourist attractions, trails, towns and categories carry a slug: the URL segment of detail pages and
+Places, trails, towns and categories carry a slug: the URL segment of detail pages and
 of list filters, see :ref:`frontend-output-routing`. Records created in the backend or by an import
 get their slug from their title. A slug never changes afterwards, also not when the title changes
 upstream, so URLs stay stable.

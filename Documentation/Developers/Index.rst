@@ -25,7 +25,7 @@ Information about how the extension is built, how to extend it and how changes a
 
    .. card:: :ref:`developers-filter-fields`
 
-      How the search-and-filter form of tourist attractions is built from tagged filter fields, and
+      How the search-and-filter form of places is built from tagged filter fields, and
       how to add one without editing the extension.
 
    .. card:: :ref:`developers-backend-relation-scoping`

@@ -42,14 +42,13 @@ following the default language.
 The entity
 ==========
 
-An entity extends :php:`WerkraumMedia\ThueCat\Import\Parser\Entity\AbstractEntity`, or
-:php:`AbstractPlaceEntity` for a kind that has an address.
+An entity extends :php:`WerkraumMedia\ThueCat\Import\Parser\Entity\AbstractEntity`.
 
-Which nodes it parses
-   :php:`handlesTypes()` lists the ``@type`` values it claims. A node usually carries several types
-   — a tourist information is also a place, an organisation is also a thing. When several entities
-   claim the same node, the highest :php:`getPriority()` wins. The default is 10; the more specific
-   kinds use 20 or 30. Check which existing entities claim the same types before choosing one.
+Which nodes it parses    :php:`handlesTypes()` lists the ``@type`` values it claims. A node usually
+carries several types    — a meeting room is also a place, an organisation is also a thing. When
+several entities    claim the same node, the highest :php:`getPriority()` wins. The default is 10,
+the more specific    kinds use 20, and the place uses 0, because it also takes what no other kind
+claims. Check which existing entities claim the same types before choosing one.
 
 Where it writes
    The :php:`TABLE` constant names the table. Each property becomes a column of the same name, so
@@ -79,7 +78,7 @@ Can the kind be a root?
 =======================
 
 A kind is either imported on its own, as a root of an import configuration, or only reached as a
-relation of something else. Towns are only reached as relations; attractions, events and trails are
+relation of something else. Towns are only reached as relations; places, events and trails are
 roots.
 
 A kind that can be a root implements

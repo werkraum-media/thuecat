@@ -48,10 +48,10 @@ holding ThueCat records:
 
 * :sql:`tx_thuecat_town`
 * :sql:`tx_thuecat_organisation`
-* :sql:`tx_thuecat_tourist_attraction`
-* :sql:`tx_thuecat_tourist_information`
-* :sql:`tx_thuecat_parking_facility`
 * :sql:`tx_thuecat_trail`
+* :sql:`tx_thuecat_place`
+* :sql:`tx_thuecat_vocabulary_term`
+* :sql:`tx_thuecat_meeting_room`
 * :sql:`tx_events_domain_model_location`
 * :sql:`tx_events_domain_model_organizer`
 

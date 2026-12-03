@@ -11,7 +11,7 @@ Import
 ======
 
 Opening hours are imported as inline database records (one row per weekday and time span, with an
-optional validity range). You do not work with those rows directly: the attraction computes
+optional validity range). You do not work with those rows directly: the place computes
 display-ready shapes from them, and the extension ships one partial per shape for direct use or
 adaption as needed.
 
@@ -20,7 +20,7 @@ adaption as needed.
 Display options
 ===============
 
-Three display options are available. Pick one for your :file:`TouristAttraction/Show` template; the
+Three display options are available. Pick one for your :file:`Place/Show` template; the
 shipped stub renders all three side by side so you can compare them against real data.
 
 .. list-table::
@@ -42,7 +42,7 @@ shipped stub renders all three side by side so you can compare them against real
 Each display has two accessors: the first holds the regular hours, the ``special`` one the deviating
 hours, for example public holidays. Render the partial once for each.
 
-For an attraction open Monday to Friday 10:00–18:00 and Saturday 10:00–14:00, the three displays
+For a place open Monday to Friday 10:00–18:00 and Saturday 10:00–14:00, the three displays
 show:
 
 .. code-block:: text
@@ -76,11 +76,11 @@ PerDayTable
 .. code-block:: html
 
    <f:render partial="OpeningHours/PerDayTable" arguments="{
-       openingHours: attraction.perDayTable,
+       openingHours: place.perDayTable,
        heading: 'LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.openingHours'
    }" />
    <f:render partial="OpeningHours/PerDayTable" arguments="{
-       openingHours: attraction.specialPerDayTable,
+       openingHours: place.specialPerDayTable,
        heading: 'LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.specialOpeningHours'
    }" />
 
@@ -89,7 +89,7 @@ PerDayTable
   13:00–18:00``.
 * Public holidays appear as a last line only when upstream supplies hours for them.
 
-Choose it when visitors should see at a glance on which days the attraction is closed.
+Choose it when visitors should see at a glance on which days the place is closed.
 
 .. _frontend-output-opening-hours-merged-by-weekday:
 
@@ -99,17 +99,17 @@ MergedByWeekday
 .. code-block:: html
 
    <f:render partial="OpeningHours/MergedByWeekday" arguments="{
-       openingHours: attraction.mergedByWeekday,
+       openingHours: place.mergedByWeekday,
        heading: 'LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.openingHours'
    }" />
    <f:render partial="OpeningHours/MergedByWeekday" arguments="{
-       openingHours: attraction.specialMergedByWeekday,
+       openingHours: place.specialMergedByWeekday,
        heading: 'LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.specialOpeningHours'
    }" />
 
 * Weekdays sharing exactly the same spans form one line. The days need not be adjacent: ``Monday,
   Wednesday, Friday: 08:00–12:00`` is one line.
-* Closed days are left out entirely. Nothing says that the attraction is closed on Sunday; the day
+* Closed days are left out entirely. Nothing says that the place is closed on Sunday; the day
   is simply missing.
 * Public holidays always form a line of their own, last, even when their hours match a weekday
   group.
@@ -124,11 +124,11 @@ MergedByWeekdayRanges
 .. code-block:: html
 
    <f:render partial="OpeningHours/MergedByWeekdayRanges" arguments="{
-       openingHours: attraction.mergedByWeekday,
+       openingHours: place.mergedByWeekday,
        heading: 'LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.openingHours'
    }" />
    <f:render partial="OpeningHours/MergedByWeekdayRanges" arguments="{
-       openingHours: attraction.specialMergedByWeekday,
+       openingHours: place.specialMergedByWeekday,
        heading: 'LLL:EXT:thuecat/Resources/Private/Language/locallang.xlf:content.specialOpeningHours'
    }" />
 

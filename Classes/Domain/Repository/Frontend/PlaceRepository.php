@@ -99,7 +99,7 @@ class PlaceRepository extends AbstractThuecatObjectRepository
         }
 
         if ($demand->getFacets() !== 0) {
-            $constraints[] = $query->in('facets', $this->masksSharingABitWith($demand->getFacets()));
+            $constraints[] = $query->in('facets', PlaceFacet::masksSharingABitWith($demand->getFacets()));
         }
 
         if ($constraints !== []) {
@@ -108,22 +108,6 @@ class PlaceRepository extends AbstractThuecatObjectRepository
 
         $query->setOrderings($this->orderingsFor($demand->getSortBy()));
         return $query->execute();
-    }
-
-    /**
-     * Every stored mask carrying at least one of the demanded facets. Extbase
-     * queries offer no bitwise operator, and five facets make 31 masks at most.
-     *
-     * @return list<int>
-     */
-    protected function masksSharingABitWith(int $facets): array
-    {
-        $allFacets = (1 << count(PlaceFacet::cases())) - 1;
-
-        return array_values(array_filter(
-            range(1, $allFacets),
-            static fn (int $mask): bool => ($mask & $facets) !== 0
-        ));
     }
 
     /**

@@ -82,6 +82,24 @@ abstract class AbstractFunctionalTestCase extends FunctionalTestCase
     }
 
     /**
+     * The framework deletes the instance an earlier process left behind, link targets first. Infection's file wrapper
+     * reports a dangling link as missing, so it would stay and fail the first test of the class in its setup.
+     */
+    public static function setUpBeforeClass(): void
+    {
+        parent::setUpBeforeClass();
+
+        $configurationPath = static::getInstancePath() . '/typo3conf';
+        $sitesPath = $configurationPath . '/sites';
+        if (is_dir($configurationPath)
+            && in_array('sites', scandir($configurationPath) ?: [], true)
+            && (is_link($sitesPath) || !is_dir($sitesPath))
+        ) {
+            unlink($sitesPath);
+        }
+    }
+
+    /**
      * The database resets between tests, the storage's files do not: a leftover file would be reused instead of
      * downloaded.
      */
