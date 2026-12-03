@@ -24,8 +24,6 @@ use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 class PlaceFact extends AbstractEntity
 {
-    protected string $remoteId = '';
-
     protected string $property = '';
 
     protected string $value = '';
@@ -35,11 +33,6 @@ class PlaceFact extends AbstractEntity
     protected string $unit = '';
 
     protected string $datatype = '';
-
-    public function getRemoteId(): string
-    {
-        return $this->remoteId;
-    }
 
     public function getProperty(): string
     {

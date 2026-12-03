@@ -190,6 +190,7 @@ final class PlaceTest extends TestCase
         yield 'depth first' => [[1, 4], [1 => [2], 2 => [3]], [1, 2, 3, 4]];
         yield 'room reached through two rooms is listed after the first' => [[1, 2], [1 => [3], 2 => [3]], [1, 3, 2]];
         yield 'rooms naming each other' => [[1], [1 => [2], 2 => [1]], [1, 2]];
+        yield 'a room seen before does not end the walk' => [[1, 2], [1 => [2, 3]], [1, 3, 2]];
     }
 
     /**

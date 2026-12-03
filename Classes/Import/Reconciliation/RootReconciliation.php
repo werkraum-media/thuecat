@@ -237,8 +237,8 @@ final readonly class RootReconciliation
 
         $related = [];
         foreach ($queryBuilder->executeQuery()->fetchAllAssociative() as $row) {
-            /** @var array{uid: int|string, remote_id: string|null} $row */
-            $related[(int)$row['uid']] = (string)$row['remote_id'];
+            /** @var array{uid: int, remote_id: string} $row */
+            $related[$row['uid']] = $row['remote_id'];
         }
 
         return $related;

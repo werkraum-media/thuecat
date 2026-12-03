@@ -24,16 +24,9 @@ use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 class ParkingSpace extends AbstractEntity
 {
-    protected string $remoteId = '';
-
     protected int $spaces = 0;
 
     protected ?VocabularyTerm $vehicleType = null;
-
-    public function getRemoteId(): string
-    {
-        return $this->remoteId;
-    }
 
     public function getSpaces(): int
     {

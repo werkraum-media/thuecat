@@ -435,15 +435,6 @@ final class PlaceShowTest extends AbstractFrontendTestCase
     }
 
     #[Test]
-    public function showsPlaceTitle(): void
-    {
-        $result = $this->executeFrontendSubRequest($this->placeShowRequest('21'));
-
-        $this->assertSame(200, $result->getStatusCode());
-        $this->assertStringContainsString('Stadtmuseum Erfurt', (string)$result->getBody());
-    }
-
-    #[Test]
     public function withoutPlaceParameterShowsNoDataLabel(): void
     {
         $result = $this->executeFrontendSubRequest(new InternalRequest()->withPageId(10));

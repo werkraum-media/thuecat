@@ -125,6 +125,18 @@ final class PlaceReconciliationImportTest extends AbstractImportTestCase
     }
 
     #[Test]
+    public function termWhoseResourceCannotBeFetchedKeepsItsOwnRowNotALookalike(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/StoredPlaceTermWithLookalikes.csv');
+        $this->expectFetch('place-with-tourist-types.json', 'tourist-type-families.json');
+        $this->expectNotFound('tourist-type-gone');
+
+        $this->importJob(2);
+
+        $this->assertSame([3, 4], $this->fetchMmRelatedUidsByRemoteId(self::TABLE, self::TOURIST_TYPES, 'terms'));
+    }
+
+    #[Test]
     public function factsOfPersonsThatCannotBeFetchedAreKept(): void
     {
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/StoredPlaceNameFacts.csv');

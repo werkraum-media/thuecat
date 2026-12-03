@@ -40,11 +40,12 @@ final readonly class RemovalFinishedHandler
         $this->removalJobs->markDone($message->jobUid);
 
         $job = $this->removalJobs->find($message->jobUid);
-        if (!$job instanceof RemovalJob || $job->selection->originConfigurationUid === 0) {
+        if (!$job instanceof RemovalJob) {
             return;
         }
 
-        // A reverted import has no successful run left, so its next sync covers the whole channel again.
+        // A reverted import has no successful run left, so its next sync covers the whole channel again. A job
+        // without an origin names uid 0, which matches no configuration.
         $this->connectionPool->getConnectionForTable('tx_thuecat_import_configuration')->update(
             'tx_thuecat_import_configuration',
             ['last_successful_run' => 0],

@@ -44,6 +44,8 @@ class DataHandlerPayload
      */
     protected array $transients = [];
 
+    protected bool $transientDrained = false;
+
     /**
      * Translated scalar values, bound to the same (table, remote_id) shape
      * as transients. Inner key is the target sys_language_uid; inner value
@@ -446,6 +448,10 @@ class DataHandlerPayload
             }
         ));
 
+        if (count($filtered) < count($this->transients[$table][$remoteId][$bucket])) {
+            $this->transientDrained = true;
+        }
+
         if ($filtered === []) {
             unset($this->transients[$table][$remoteId][$bucket]);
         } else {
@@ -616,6 +622,17 @@ class DataHandlerPayload
     public function getTransients(): array
     {
         return $this->transients;
+    }
+
+    /**
+     * Whether a transient was removed since the last call. A drain pass that removed none would repeat forever.
+     */
+    public function takeTransientDrained(): bool
+    {
+        $drained = $this->transientDrained;
+        $this->transientDrained = false;
+
+        return $drained;
     }
 
     /**

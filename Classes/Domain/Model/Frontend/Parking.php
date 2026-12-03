@@ -28,8 +28,6 @@ use WerkraumMedia\ThueCat\Service\OpeningHoursFormatter;
 
 class Parking extends AbstractEntity
 {
-    protected string $remoteId = '';
-
     protected string $title = '';
 
     protected string $description = '';
@@ -56,11 +54,6 @@ class Parking extends AbstractEntity
         $this->openingHoursInline = new ObjectStorage();
         $this->specialOpeningHoursInline = new ObjectStorage();
         $this->parkingSpacesInline = new ObjectStorage();
-    }
-
-    public function getRemoteId(): string
-    {
-        return $this->remoteId;
     }
 
     public function getTitle(): string

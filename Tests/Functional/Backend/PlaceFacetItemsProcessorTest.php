@@ -60,6 +60,11 @@ final class PlaceFacetItemsProcessorTest extends AbstractFunctionalTestCase
                 $expected,
             ];
         }
+
+        yield 'every place when the row lacks the facets field' => [
+            ['settings.selectedRecords' => ''],
+            [1, 2, 3, 4, 5],
+        ];
     }
 
     /**

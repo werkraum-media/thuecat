@@ -20,8 +20,11 @@
         "ProtectedVisibility": false,
         "PublicVisibility": {
             // Extbase resolves actions with method_exists() and calls them from inside the controller, so a protected action behaves the same.
+            // Extbase calls initializeObject() only when is_callable() and maps every storage property itself, so a
+            // protected one is skipped without a difference.
             "ignoreSourceCodeByRegex": [
-                "public function \\w+Action\\(.*"
+                "public function \\w+Action\\(.*",
+                "public function initializeObject\\(\\): void"
             ]
         },
         "IncrementInteger": {

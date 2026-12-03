@@ -36,3 +36,4 @@
 ,30,0,2,"categoryMatched","info","test:Other","","","",7,0,""
 ,31,0,2,"eventPlaceMatch","info","test:other","Other log","unmatched","",0,0,""
 ,32,0,2,"referenceUnrelatable","warning","test:other","Other log","","",0,0,""
+,33,0,1,"eventPlaceMatch","info","test:event-3","Name matches several places.","ambiguous","",0,0,""

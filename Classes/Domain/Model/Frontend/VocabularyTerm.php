@@ -25,17 +25,10 @@ use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 class VocabularyTerm extends AbstractEntity
 {
     /** The enum value's CURIE, or the resource of a tourist type. */
-    protected string $remoteId = '';
-
     /** The CURIE of the property the value was delivered under. */
     protected string $property = '';
 
     protected string $title = '';
-
-    public function getRemoteId(): string
-    {
-        return $this->remoteId;
-    }
 
     public function getProperty(): string
     {

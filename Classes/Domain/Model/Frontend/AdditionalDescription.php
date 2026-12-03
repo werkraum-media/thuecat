@@ -24,16 +24,9 @@ use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 class AdditionalDescription extends AbstractEntity
 {
-    protected string $remoteId = '';
-
     protected string $descriptionType = '';
 
     protected string $text = '';
-
-    public function getRemoteId(): string
-    {
-        return $this->remoteId;
-    }
 
     public function getDescriptionType(): string
     {

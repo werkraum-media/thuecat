@@ -25,8 +25,6 @@ use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 class PriceSpecification extends AbstractEntity
 {
-    protected string $remoteId = '';
-
     protected string $title = '';
 
     protected string $description = '';
@@ -42,11 +40,6 @@ class PriceSpecification extends AbstractEntity
     protected ?DateTime $validFrom = null;
 
     protected ?DateTime $validThrough = null;
-
-    public function getRemoteId(): string
-    {
-        return $this->remoteId;
-    }
 
     public function getTitle(): string
     {

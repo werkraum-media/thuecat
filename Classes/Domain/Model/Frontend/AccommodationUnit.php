@@ -25,8 +25,6 @@ use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 
 class AccommodationUnit extends AbstractEntity
 {
-    protected string $remoteId = '';
-
     protected string $title = '';
 
     protected string $description = '';
@@ -51,11 +49,6 @@ class AccommodationUnit extends AbstractEntity
     public function initializeObject(): void
     {
         $this->amenities = new ObjectStorage();
-    }
-
-    public function getRemoteId(): string
-    {
-        return $this->remoteId;
     }
 
     public function getTitle(): string

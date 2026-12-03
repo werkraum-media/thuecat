@@ -97,6 +97,7 @@ final class ImportLogReportsTest extends AbstractFunctionalTestCase
         $this->assertSame([
             'test:event-1: Related by reference.',
             'test:event-2: Name matches no place.',
+            'test:event-3: Name matches several places.',
         ], $this->get(ImportLogReports::class)->forLog(1)->eventPlaceMatches);
     }
 

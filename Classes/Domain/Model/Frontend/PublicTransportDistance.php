@@ -24,18 +24,11 @@ use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 class PublicTransportDistance extends AbstractEntity
 {
-    protected string $remoteId = '';
-
     protected string $meansOfTransport = '';
 
     protected float $distance = 0.0;
 
     protected string $unitCode = '';
-
-    public function getRemoteId(): string
-    {
-        return $this->remoteId;
-    }
 
     public function getMeansOfTransport(): string
     {

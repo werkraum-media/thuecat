@@ -50,8 +50,8 @@ class PlaceFacetItemsProcessor implements ItemsProcessorInterface
 
     public function processItems(SelectItemCollection $items, ItemsProcessorContext $context): SelectItemCollection
     {
-        $facetsField = $context->processorParameters['facetsField'] ?? '';
-        $ticked = is_string($facetsField) ? ($context->row[$facetsField] ?? 0) : 0;
+        $facetsField = $context->processorParameters['facetsField'] ?? null;
+        $ticked = is_string($facetsField) ? ($context->row[$facetsField] ?? null) : null;
         $mask = is_numeric($ticked) ? (int)$ticked : 0;
         if ($mask === 0) {
             return $items;
@@ -78,7 +78,7 @@ class PlaceFacetItemsProcessor implements ItemsProcessorInterface
     {
         $uids = [];
         foreach ($items as $item) {
-            $uids[] = (int)$item->getValue();
+            $uids[] = $item->getValue();
         }
 
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
@@ -105,15 +105,10 @@ class PlaceFacetItemsProcessor implements ItemsProcessorInterface
     }
 
     /**
-     * @return list<string>
+     * @return array<mixed>
      */
     protected function listOf(mixed $value): array
     {
-        $values = is_array($value) ? $value : explode(',', is_scalar($value) ? (string)$value : '');
-
-        return array_values(array_filter(
-            array_map(static fn (mixed $entry): string => is_scalar($entry) ? trim((string)$entry) : '', $values),
-            static fn (string $entry): bool => $entry !== ''
-        ));
+        return is_array($value) ? $value : explode(',', is_string($value) ? $value : '');
     }
 }

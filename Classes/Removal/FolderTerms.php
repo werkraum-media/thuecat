@@ -44,12 +44,13 @@ class FolderTerms
     }
 
     /**
-     * Read before the root is deleted.
+     * Read before the root is deleted, of a root that exists.
      */
     public function folderOf(RootRecord $root): int
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable($root->table);
         $queryBuilder->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        /** @var int $pid */
         $pid = $queryBuilder
             ->select('pid')
             ->from($root->table)
@@ -58,7 +59,7 @@ class FolderTerms
             ->fetchOne()
         ;
 
-        return is_numeric($pid) ? (int)$pid : 0;
+        return $pid;
     }
 
     /**

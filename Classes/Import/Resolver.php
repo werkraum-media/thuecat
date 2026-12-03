@@ -1851,9 +1851,9 @@ class Resolver
     }
 
     /**
-     * Outer loop over remaining transients. Each pass must either drop an @id
-     * or bring new rows in via an API fetch, otherwise we'd spin forever —
-     * throw instead.
+     * Outer loop over remaining transients. Each pass must remove a transient,
+     * a fetched reference included; one that removes none would repeat
+     * forever, so it throws instead.
      *
      * @param array<string, string> $remoteIdToKey
      */
@@ -1863,8 +1863,6 @@ class Resolver
         array &$remoteIdToKey
     ): void {
         while ($payload->getTransients() !== []) {
-            $progress = false;
-
             foreach ($payload->getTransients() as $ownerTable => $rowsByRemoteId) {
                 foreach ($rowsByRemoteId as $ownerRemoteId => $buckets) {
                     foreach ($buckets as $bucket => $references) {
@@ -1895,7 +1893,6 @@ class Resolver
                                     }
                                 }
 
-                                $progress = true;
                                 continue;
                             }
 
@@ -1908,7 +1905,6 @@ class Resolver
                                 // @phpstan-ignore argument.type (bucket name implies the shape)
                                 $references
                             );
-                            $progress = true;
                             continue;
                         }
 
@@ -1927,7 +1923,6 @@ class Resolver
                                 // @phpstan-ignore argument.type (bucket name implies the shape)
                                 $references
                             );
-                            $progress = true;
                             continue;
                         }
 
@@ -1945,7 +1940,6 @@ class Resolver
                                 // @phpstan-ignore argument.type (bucket name implies the shape)
                                 $references
                             );
-                            $progress = true;
                             continue;
                         }
 
@@ -1961,7 +1955,6 @@ class Resolver
                                 // @phpstan-ignore argument.type (bucket name implies the shape)
                                 $references
                             );
-                            $progress = true;
                             continue;
                         }
 
@@ -1975,7 +1968,6 @@ class Resolver
                                 // @phpstan-ignore argument.type (bucket name implies the shape)
                                 $references
                             );
-                            $progress = true;
                             continue;
                         }
 
@@ -1989,7 +1981,6 @@ class Resolver
                                 // @phpstan-ignore argument.type (bucket name implies the shape)
                                 $references
                             );
-                            $progress = true;
                             continue;
                         }
 
@@ -2045,7 +2036,6 @@ class Resolver
                                     $remoteIdToKey[$reference]
                                 );
                                 $payload->removeTransient($ownerTable, $ownerRemoteId, $bucket, $reference);
-                                $progress = true;
                                 continue;
                             }
 
@@ -2063,7 +2053,6 @@ class Resolver
 
                                 if (($context->depthByRemoteId[$ownerRemoteId] ?? 0) >= $this->fetchDepthCapFor($bucket)) {
                                     $payload->removeTransient($ownerTable, $ownerRemoteId, $bucket, $reference);
-                                    $progress = true;
                                     continue;
                                 }
 
@@ -2082,7 +2071,6 @@ class Resolver
                                 }
 
                                 $payload->removeTransient($ownerTable, $ownerRemoteId, $bucket, $reference);
-                                $progress = true;
                                 continue;
                             }
 
@@ -2098,13 +2086,11 @@ class Resolver
                                     $remoteIdToKey[$reference]
                                 );
                                 $payload->removeTransient($ownerTable, $ownerRemoteId, $bucket, $reference);
-                                $progress = true;
                                 continue;
                             }
 
                             if (($context->depthByRemoteId[$ownerRemoteId] ?? 0) >= $this->fetchDepthCapFor($bucket)) {
                                 $payload->removeTransient($ownerTable, $ownerRemoteId, $bucket, $reference);
-                                $progress = true;
                                 continue;
                             }
 
@@ -2119,13 +2105,12 @@ class Resolver
                                 $remoteIdToKey
                             );
                             $payload->removeTransient($ownerTable, $ownerRemoteId, $bucket, $reference);
-                            $progress = true;
                         }
                     }
                 }
             }
 
-            if (!$progress) {
+            if (!$payload->takeTransientDrained()) {
                 throw new RuntimeException(
                     'Resolver made no progress draining transients; remaining: '
                     . json_encode($payload->getTransients()),

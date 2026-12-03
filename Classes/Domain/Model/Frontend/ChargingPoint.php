@@ -24,8 +24,6 @@ use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 class ChargingPoint extends AbstractEntity
 {
-    protected string $remoteId = '';
-
     protected string $plugType = '';
 
     protected float $power = 0.0;
@@ -33,11 +31,6 @@ class ChargingPoint extends AbstractEntity
     protected string $evseId = '';
 
     protected string $publicKey = '';
-
-    public function getRemoteId(): string
-    {
-        return $this->remoteId;
-    }
 
     public function getPlugType(): string
     {

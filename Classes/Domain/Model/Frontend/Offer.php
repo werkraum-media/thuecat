@@ -25,8 +25,6 @@ use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
 
 class Offer extends AbstractEntity
 {
-    protected string $remoteId = '';
-
     protected string $title = '';
 
     protected string $description = '';
@@ -45,11 +43,6 @@ class Offer extends AbstractEntity
     public function initializeObject(): void
     {
         $this->priceSpecificationsInline = new ObjectStorage();
-    }
-
-    public function getRemoteId(): string
-    {
-        return $this->remoteId;
     }
 
     public function getTitle(): string

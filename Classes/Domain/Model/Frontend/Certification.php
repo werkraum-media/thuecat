@@ -25,8 +25,6 @@ use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 class Certification extends AbstractEntity
 {
-    protected string $remoteId = '';
-
     protected string $title = '';
 
     protected string $description = '';
@@ -40,11 +38,6 @@ class Certification extends AbstractEntity
     protected ?DateTime $expires = null;
 
     protected ?DateTime $auditDate = null;
-
-    public function getRemoteId(): string
-    {
-        return $this->remoteId;
-    }
 
     public function getTitle(): string
     {

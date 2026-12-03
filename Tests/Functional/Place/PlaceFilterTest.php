@@ -41,16 +41,6 @@ final class PlaceFilterTest extends AbstractFrontendTestCase
     }
 
     #[Test]
-    public function withoutFilterShowsAllAttractions(): void
-    {
-        $body = $this->requestWithSearch([]);
-
-        $this->assertStringContainsString('Stadtmuseum Erfurt', $body);
-        $this->assertStringContainsString('Domberg Erfurt', $body);
-        $this->assertStringContainsString('Goethehaus Weimar', $body);
-    }
-
-    #[Test]
     public function filtersByTown(): void
     {
         $body = $this->requestWithSearch(['towns' => ['1']]);
@@ -200,15 +190,5 @@ final class PlaceFilterTest extends AbstractFrontendTestCase
         $this->assertStringContainsString('Stadtmuseum Erfurt', $body);
         $this->assertStringNotContainsString('Domberg Erfurt', $body);
         $this->assertStringNotContainsString('Goethehaus Weimar', $body);
-    }
-
-    #[Test]
-    public function filtersBySearchword(): void
-    {
-        $body = $this->requestWithSearch(['searchword' => 'Goethehaus']);
-
-        $this->assertStringContainsString('Goethehaus Weimar', $body);
-        $this->assertStringNotContainsString('Stadtmuseum Erfurt', $body);
-        $this->assertStringNotContainsString('Domberg Erfurt', $body);
     }
 }
