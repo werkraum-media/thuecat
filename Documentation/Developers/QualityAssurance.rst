@@ -270,6 +270,18 @@ The full run
 
 ``INFECTION_THREADS`` sets the number of threads, all cores by default.
 
+Infection counts every failing test process as a kill, also one that died before it tested anything.
+Both runs therefore end with :file:`Build/Scripts/check-fake-kills.php`, which fails when the testing
+framework itself aborted a test.
+
+A control run finds fake kills of any other cause. ``--noop`` leaves the code unchanged, so every
+mutant has to escape and each kill is a fake one. Run it on a file or two after an update of Infection or the
+testing framework, and after a change to the functional test bases:
+
+.. code-block:: shell
+
+   Build/Scripts/infection.sh --full --noop --filter=Classes/Removal/FolderTerms.php
+
 A skipped mutant means its covering tests outran the timeout. The fix is faster tests, never a
 longer timeout.
 

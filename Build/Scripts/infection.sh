@@ -12,6 +12,7 @@
 # With --full: everything, the configured timeout, no threshold; over the whole
 # package (no further options) the totals are checked against
 # Build/quality-baseline.json.
+# Either fails on a fake kill, see check-fake-kills.php.
 # INFECTION_THREADS sets the threads (default max).
 
 cd "$(dirname "$0")/../.." || exit 1
@@ -27,7 +28,8 @@ for argument in "$@"; do
 done
 
 summary="var/infection/summary.json"
-rm -f "${summary}"
+report="var/infection/infection.json"
+rm -f "${summary}" "${report}"
 
 # A mutant is skipped when its covering tests outrun the timeout, leaving it
 # undecided. The gate has few mutants, so it can afford a timeout that lets
@@ -53,6 +55,11 @@ command=(vendor/bin/infection --coverage=.coverage --skip-initial-tests --only-c
 echo "executing ${command[*]}"
 "${command[@]}"
 status=$?
+
+# A kill without a test result raises the MSI for nothing, so no number of this run counts.
+if [[ -f ${report} ]]; then
+  php Build/Scripts/check-fake-kills.php "${report}" || exit $?
+fi
 
 # Skipped mutants are left out of the MSI, so the threshold alone passes them.
 if [[ ${gate} && -f ${summary} ]]; then
