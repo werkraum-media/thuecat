@@ -50,7 +50,8 @@ class AdditionalDescriptionEntity extends AbstractPlaceChildEntity
             return;
         }
 
-        $types = array_values(array_filter((array)($node['@type'] ?? []), is_string(...)));
-        $this->description_type = $types === [] ? '' : $types[array_key_last($types)];
+        /** @var non-empty-list<string> $types */
+        $types = (array)($node['@type'] ?? '');
+        $this->description_type = end($types);
     }
 }

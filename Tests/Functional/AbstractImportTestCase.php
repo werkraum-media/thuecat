@@ -23,10 +23,14 @@ namespace WerkraumMedia\ThueCat\Tests\Functional;
 
 use DateTimeImmutable;
 use GuzzleHttp\Psr7\Response;
+use Psr\Log\NullLogger;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Log\LogLevel;
 use TYPO3\CMS\Core\Log\Writer\FileWriter;
 use WerkraumMedia\ThueCat\Import\FileFolderAccess;
+use WerkraumMedia\ThueCat\Import\Http\ImportClientFactory;
+use WerkraumMedia\ThueCat\Import\Http\RequestLedger;
+use WerkraumMedia\ThueCat\Import\Http\RetryTally;
 use WerkraumMedia\ThueCat\Import\Job\Handler\DeleteRootHandler;
 use WerkraumMedia\ThueCat\Import\Job\Handler\ImportFinishedHandler;
 use WerkraumMedia\ThueCat\Import\Job\Handler\ImportRootHandler;
@@ -37,6 +41,7 @@ use WerkraumMedia\ThueCat\Import\Job\Message\ImportFinished;
 use WerkraumMedia\ThueCat\Import\Job\Message\ImportRoot;
 use WerkraumMedia\ThueCat\Import\Job\Message\ImportStarted;
 use WerkraumMedia\ThueCat\Import\MediaFileDownloader;
+use WerkraumMedia\ThueCat\Import\Settings\ImportSettings;
 use WerkraumMedia\ThueCat\Import\Vocabulary\VocabularyClass;
 use WerkraumMedia\ThueCat\Import\Vocabulary\VocabularyIndex;
 use WerkraumMedia\ThueCat\Import\Vocabulary\VocabularyIndexCache;
@@ -85,6 +90,7 @@ abstract class AbstractImportTestCase extends AbstractBackendTestCase
     protected string $fixtureGuzzleBase = __DIR__ . '/Fixtures/Import/Guzzle';
 
     public const CONFIGURATION = [
+        ...parent::CONFIGURATION,
         'LOG' => [
             'WerkraumMedia' => [
                 'writerConfiguration' => [
@@ -142,6 +148,13 @@ abstract class AbstractImportTestCase extends AbstractBackendTestCase
         parent::setUp();
 
         GuzzleClientFaker::registerClient();
+        // @phpstan-ignore method.notFound (functional test container is the Symfony Container, which has set())
+        $this->getContainer()->set(ImportClientFactory::class, new ImportClientFactoryStub(
+            $this->get(ImportSettings::class),
+            $this->get(RetryTally::class),
+            new NullLogger(),
+            $this->get(RequestLedger::class)
+        ));
         if ($this->stubFileFolderAccess) {
             // @phpstan-ignore method.notFound (functional test container is the Symfony Container, which has set())
             $this->getContainer()->set(FileFolderAccess::class, new FileFolderAccessStub());

@@ -68,7 +68,7 @@ class VocabularyLabelResolver
         return $label === '' ? null : $label;
     }
 
-    protected function stripPrefix(string $value): string
+    public function stripPrefix(string $value): string
     {
         $colon = strpos($value, ':');
         return $colon === false ? $value : substr($value, $colon + 1);

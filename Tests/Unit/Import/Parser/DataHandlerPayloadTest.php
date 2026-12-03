@@ -46,6 +46,37 @@ final class DataHandlerPayloadTest extends TestCase
         $this->assertFalse($payload->takeTransientDrained());
     }
 
+    #[Test]
+    public function mergingAddsTheTermsOfNewOwnersAndKeepsThoseOfKnownOnes(): void
+    {
+        $payload = $this->payloadWithTerms(['test:place-1' => 'test:Own']);
+
+        $payload->mergeFrom($this->payloadWithTerms(['test:place-1' => 'test:Other', 'test:place-2' => 'test:Other']));
+
+        $this->assertEquals(
+            $this->payloadWithTerms(['test:place-1' => 'test:Own', 'test:place-2' => 'test:Other'])->getTerms(),
+            $payload->getTerms()
+        );
+    }
+
+    /**
+     * @param array<string, string> $valueByOwner
+     */
+    protected function payloadWithTerms(array $valueByOwner): DataHandlerPayload
+    {
+        return new class($valueByOwner) extends DataHandlerPayload {
+            /**
+             * @param array<string, string> $valueByOwner
+             */
+            public function __construct(array $valueByOwner)
+            {
+                foreach ($valueByOwner as $owner => $value) {
+                    $this->terms['tx_thuecat_place'][$owner] = [['property' => 'test:property', 'value' => $value, 'reference' => false]];
+                }
+            }
+        };
+    }
+
     /**
      * @param list<string> $references
      */

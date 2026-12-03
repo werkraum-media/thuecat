@@ -34,7 +34,7 @@ class PublicTransportDistanceEntity extends AbstractPlaceChildEntity
 
     protected function configureColumns(array $node, string $language, array $translationLanguages): void
     {
-        $this->means_of_transport = $this->extractCuries($node['thuecat:meansOfTransport'] ?? null);
+        $this->means_of_transport = $this->joinedValues($node['thuecat:meansOfTransport'] ?? null, ',');
         $this->distance = $this->extractValue($node['schema:value'] ?? null, $language);
         $this->unit_code = $this->extractValue($node['schema:unitCode'] ?? null, $language);
     }

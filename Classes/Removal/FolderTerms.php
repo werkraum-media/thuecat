@@ -104,6 +104,7 @@ class FolderTerms
     {
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::PLACE_TABLE);
         $queryBuilder->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        /** @var int|string $count */
         $count = $queryBuilder
             ->count('uid')
             ->from(self::PLACE_TABLE)
@@ -112,6 +113,6 @@ class FolderTerms
             ->fetchOne()
         ;
 
-        return is_numeric($count) && (int)$count > 0;
+        return $count > 0;
     }
 }

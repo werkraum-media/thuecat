@@ -21,6 +21,7 @@
 ,29,83,"done","schedule",0,1795554900,1795555500,1795554900,1795555500,3,0,0,28
 ,30,83,"done","schedule",0,1795468500,1795468560,1795468500,1795468560,3,0,0,29
 ,31,81,"done","schedule",0,1795382100,1795382160,1795382100,1795382160,3,0,0,30
+,32,85,"done","schedule",0,1795468500,1795468560,1795468500,1795468560,3,0,0,31
 "tx_thuecat_import_log"
 ,"uid","pid","configuration","crdate"
 ,20,0,81,1795468500
@@ -34,6 +35,7 @@
 ,28,0,83,1795554900
 ,29,0,83,1795468500
 ,30,0,81,1795382100
+,31,0,85,1795468500
 "tx_thuecat_import_log_entry"
 ,"uid","pid","import_log","type","severity","remote_id","message","kind","table_name","record_uid"
 ,20,0,21,"runFailed","error","","The configured import target folder could not be resolved","","",0

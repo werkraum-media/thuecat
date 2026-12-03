@@ -60,6 +60,22 @@ final class VocabularyTermRemovalTest extends AbstractRemovalTestCase
     }
 
     #[Test]
+    public function removingAHiddenPlaceDeletesTheHiddenTermsOfItsFolder(): void
+    {
+        $this->removeRoot('tx_thuecat_place', 203);
+
+        $this->assertTrue($this->isDeleted('tx_thuecat_vocabulary_term', 220));
+    }
+
+    #[Test]
+    public function theTermsOfAFolderThatKeepsAHiddenPlaceAreKept(): void
+    {
+        $this->removeRoot('tx_thuecat_place', 204);
+
+        $this->assertFalse($this->isDeleted('tx_thuecat_vocabulary_term', 221));
+    }
+
+    #[Test]
     public function theJobCountsTheRemovedTermsAsRelations(): void
     {
         $job = $this->removeRoot('tx_thuecat_place', 200);

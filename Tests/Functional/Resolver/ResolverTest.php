@@ -474,6 +474,20 @@ final class ResolverTest extends AbstractImportTestCase
     }
 
     #[Test]
+    public function relatesNothingForATermThatIsNeitherFetchedNorStored(): void
+    {
+        $this->expectFetch('tourist-type-families.json');
+        $this->expectNotFound('tourist-type-gone');
+        $payload = $this->parseFixture('place-with-tourist-types.json');
+
+        $this->get(Resolver::class)->resolve($payload, new ResolverContext(10, new ParserContext(0)));
+
+        $data = $payload->getDataMap();
+        $places = array_values($data['tx_thuecat_place']);
+        $this->assertSame(array_key_first($data['tx_thuecat_vocabulary_term']), $places[0]['terms']);
+    }
+
+    #[Test]
     public function parkingFacilityFetchesMissingTownViaContainedInPlaceAndLinksViaNewPlaceholder(): void
     {
         // ParkingFacility ocar references town jcyt via containedInPlace; no

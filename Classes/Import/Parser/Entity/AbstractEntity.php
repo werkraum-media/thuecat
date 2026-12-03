@@ -798,22 +798,15 @@ abstract class AbstractEntity implements EntityInterface
     }
 
     /**
-     * URLs keep their colon, which the enum lists strip as a namespace prefix.
-     *
-     * @return list<string>
+     * The untagged values of a property in delivered order, whole: the enum lists strip a namespace prefix, which a
+     * URL or a CURIE keeps.
      */
-    protected function extractUrls(mixed $value, string $language): array
+    protected function joinedValues(mixed $value, string $separator): string
     {
-        if (in_array($value, [null, '', []], true)) {
-            return [];
-        }
-
-        $items = is_array($value) && array_is_list($value) ? $value : [$value];
-
-        return array_values(array_filter(array_map(
-            fn (mixed $item): string => $this->extractValue($item, $language),
-            $items
-        )));
+        return implode($separator, array_map(
+            fn (array $node): string => $this->extractValue($node, ''),
+            $this->nodesOf($value)
+        ));
     }
 
     abstract public function handlesTypes(): array;

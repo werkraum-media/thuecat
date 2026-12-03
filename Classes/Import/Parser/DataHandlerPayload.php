@@ -676,14 +676,11 @@ class DataHandlerPayload
     }
 
     /**
-     * Drop an owner's terms once related, so a further resolve pass does not relate them again.
+     * Drop the terms once related, so a further resolve pass does not relate them again.
      */
-    public function clearTerms(string $table, string $remoteId): void
+    public function clearTerms(): void
     {
-        unset($this->terms[$table][$remoteId]);
-        if (($this->terms[$table] ?? []) === []) {
-            unset($this->terms[$table]);
-        }
+        $this->terms = [];
     }
 
     /**

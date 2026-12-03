@@ -1,0 +1,11 @@
+"tx_thuecat_place"
+,"uid","pid","sys_language_uid","l10n_parent","remote_id","title","terms"
+,1,10,0,0,"https://thuecat.org/resources/place-playground","Alter Spielplatz",2
+"tx_thuecat_vocabulary_term"
+,"uid","pid","disable","sys_language_uid","l18n_parent","remote_id","property","title"
+,1,10,1,0,0,"test:HiddenTerm","schema:paymentAccepted","Verborgener Begriff"
+,2,10,0,0,0,"","schema:paymentAccepted","Begriff der Redaktion"
+"tx_thuecat_place_term_mm"
+,"uid_local","uid_foreign","sorting"
+,1,1,1
+,1,2,2

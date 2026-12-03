@@ -20,9 +20,11 @@ declare(strict_types=1);
 
 namespace WerkraumMedia\ThueCat\Import\Http;
 
+use Closure;
 use GuzzleHttp\Client;
 use GuzzleHttp\HandlerStack;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use TYPO3\CMS\Core\Core\ApplicationContext;
 use TYPO3\CMS\Core\Core\Environment;
 use WerkraumMedia\ThueCat\Import\Settings\ImportSetting;
@@ -35,6 +37,7 @@ use WerkraumMedia\ThueCat\Import\Settings\ImportSettings;
  * Core ships timeout => 0 (unlimited), which is what lets one stalled host hang
  * a run. PSR-18 takes no per-request options, so the bound lives in the client.
  */
+#[Autoconfigure(public: true)]
 class ImportClientFactory
 {
     public function __construct(
@@ -70,13 +73,21 @@ class ImportClientFactory
         $client = new RetryingClient(
             new Client($options),
             $this->settings->resolve(ImportSetting::MaxAttempts, $budget->maxAttempts),
-            null,
+            $this->sleeper(),
             $this->tally
         );
 
         // Outside the retries: one entry per final answer, not per attempt.
         $client = new RequestCountingClient($client, $this->ledger);
         return $context->isDevelopment() ? new DeniedRequestLoggingClient($client, $this->logger) : $client;
+    }
+
+    /**
+     * What a retry waits with, given the seconds; null waits for real.
+     */
+    protected function sleeper(): ?Closure
+    {
+        return null;
     }
 
     /**

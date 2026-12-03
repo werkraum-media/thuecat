@@ -233,7 +233,6 @@ class ImportLogReports
                 $queryBuilder->expr()->eq('type', $queryBuilder->createNamedParameter('effectiveSettings'))
             )
             ->orderBy('uid')
-            ->setMaxResults(1)
             ->executeQuery()
             ->fetchOne()
         ;
@@ -243,10 +242,11 @@ class ImportLogReports
             return [];
         }
 
+        /** @var array<string, mixed> $decoded */
         $settings = [];
         foreach ($decoded as $name => $value) {
             if (is_string($value) || is_int($value)) {
-                $settings[(string)$name] = $value;
+                $settings[$name] = $value;
             }
         }
 
@@ -281,7 +281,8 @@ class ImportLogReports
 
     protected function intOf(mixed $value): int
     {
-        return is_numeric($value) ? (int)$value : 0;
+        /** @var int|string $value counts and uids, which some drivers deliver as strings */
+        return (int)$value;
     }
 
     protected function stringOf(mixed $value): string

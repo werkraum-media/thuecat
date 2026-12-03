@@ -297,7 +297,7 @@ class ImportController
      */
     protected function offeredLogs(ImportConfigurationOverviewRow $row): array
     {
-        $withLog = array_values(array_filter($row->jobs, static fn (ImportJobOverviewRow $job): bool => $job->importLog > 0));
+        $withLog = array_filter($row->jobs, static fn (ImportJobOverviewRow $job): bool => $job->importLog > 0);
 
         return array_map(
             static fn (ImportJobOverviewRow $job): int => $job->uid,

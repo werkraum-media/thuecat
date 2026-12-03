@@ -212,6 +212,9 @@ PHPUnit
 SQLite and need the ``de_DE.UTF-8`` and ``en_GB.UTF-8`` locales. :file:`phpunit_dev.xml.dist` is the
 strict variant: it fails on deprecations, notices and warnings and shows their details.
 
+``AbstractFunctionalTestCase`` turns off SQLite's disk synchronisation, which otherwise takes most of an import test's run
+time. A test class with a ``$configurationToUseInTestInstance`` of its own spreads the ``CONFIGURATION`` of its base.
+
 Paratest runs the suites in parallel, PHPUnit runs a single file more readably.
 
 .. code-block:: shell

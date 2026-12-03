@@ -62,6 +62,22 @@ abstract class AbstractFunctionalTestCase extends FunctionalTestCase
         'werkraummedia/events',
     ];
 
+    /**
+     * DataHandler commits every statement on its own. Waiting for the disk each time took three quarters of an import
+     * test's run time, and a test database need not survive a crash.
+     */
+    public const CONFIGURATION = [
+        'DB' => [
+            'Connections' => [
+                'Default' => [
+                    'initCommands' => "PRAGMA synchronous = OFF\nPRAGMA journal_mode = MEMORY",
+                ],
+            ],
+        ],
+    ];
+
+    protected array $configurationToUseInTestInstance = self::CONFIGURATION;
+
     protected array $coreExtensionsToLoad = self::CORE_EXTENSIONS;
 
     protected array $testExtensionsToLoad = self::TEST_EXTENSIONS;

@@ -44,4 +44,14 @@ final class AdditionalDescriptionEntityTest extends TestCase
 
         $this->assertSame('thuecat:DescriptionCulturePortal', $entity->toArray()['description_type'] ?? null);
     }
+
+    // DEFENSIVE: not observed upstream.
+    #[Test]
+    public function storesASingleTypeThatIsNoList(): void
+    {
+        $entity = new AdditionalDescriptionEntity();
+        $entity->configure(['@type' => 'thuecat:Description'], 'de', [], 'test:place', 0);
+
+        $this->assertSame('thuecat:Description', $entity->toArray()['description_type'] ?? null);
+    }
 }

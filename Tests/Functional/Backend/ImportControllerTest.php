@@ -51,6 +51,7 @@ final class ImportControllerTest extends AbstractBackendTestCase
     private const int LAST_PROGRESS = 1795572000;
 
     protected array $configurationToUseInTestInstance = [
+        ...parent::CONFIGURATION,
         'SYS' => ['phpTimeZone' => 'Europe/Berlin'],
     ];
 
@@ -498,6 +499,7 @@ final class ImportControllerTest extends AbstractBackendTestCase
         yield 'done with errors' => [82, [22, 28], []];
         yield 'failed' => [81, [21, 20], [31]];
         yield 'running after a failure' => [86, [26, 25], []];
+        yield 'stopped before it had a log' => [85, [32], [24]];
     }
 
     /**

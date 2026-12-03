@@ -71,17 +71,6 @@ abstract class AbstractPlaceChildEntity extends AbstractEntity
     }
 
     /**
-     * Enum values that stay on their row: their CURIEs, comma-separated in delivered order.
-     */
-    protected function extractCuries(mixed $value): string
-    {
-        return implode(',', array_filter(array_map(
-            fn (array $item): string => $this->extractValue($item, ''),
-            $this->nodesOf($value)
-        )));
-    }
-
-    /**
      * @param array<string, mixed> $node
      */
     protected function recordChildTerms(array $node, string $property, string $field): void

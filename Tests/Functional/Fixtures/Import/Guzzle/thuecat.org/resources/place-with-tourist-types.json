@@ -19,10 +19,10 @@
             },
             "schema:touristType": [
                 {
-                    "@id": "https://thuecat.org/resources/tourist-type-families"
+                    "@id": "https://thuecat.org/resources/tourist-type-gone"
                 },
                 {
-                    "@id": "https://thuecat.org/resources/tourist-type-gone"
+                    "@id": "https://thuecat.org/resources/tourist-type-families"
                 },
                 {
                     "@id": "https://thuecat.org/resources/tourist-type-families"

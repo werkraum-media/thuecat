@@ -169,6 +169,18 @@ final class RetryingClientTest extends TestCase
         $this->assertGreaterThan($slept[0], $slept[1], 'Backoff grows.');
     }
 
+    // The only test that waits: every other one, the functional suite included, brings a sleeper.
+    #[Test]
+    public function waitsForRealWithoutASleeper(): void
+    {
+        $subject = new RetryingClient($this->clientAnswering(new Response(null, 500), new Response(null, 200)), 2);
+        $start = hrtime(true);
+
+        $subject->sendRequest(new Request('https://example.com/a', 'GET'));
+
+        $this->assertGreaterThan(900_000_000, hrtime(true) - $start);
+    }
+
     #[Test]
     public function singleAttemptConfigurationNeverRetries(): void
     {

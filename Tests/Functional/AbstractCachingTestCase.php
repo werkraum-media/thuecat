@@ -40,6 +40,7 @@ abstract class AbstractCachingTestCase extends AbstractFrontendTestCase
 {
     /** The `tx_thuecat_*` caches are ours and already store; `pages` is core's. */
     public const CONFIGURATION = [
+        ...parent::CONFIGURATION,
         'SYS' => [
             'caching' => [
                 'cacheConfigurations' => [

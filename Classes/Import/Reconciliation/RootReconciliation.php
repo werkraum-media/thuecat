@@ -189,29 +189,24 @@ final readonly class RootReconciliation
             $tcaField = $schema->getField($field);
             if ($tcaField->isType(TableColumnType::CATEGORY)) {
                 $kind = $field === $entity::KEYWORD_FIELD ? AnchorKind::Keyword : AnchorKind::Category;
-                if (!$site instanceof Site || !$this->categoryAnchorResolver->resolvePair($site, $table, $kind)->isSet()) {
-                    continue;
-                }
-
-                $imported = $this->sysCategoryRepository->findRelatedRemoteIds($table, $uid, $field);
+                $anchored = $site instanceof Site && $this->categoryAnchorResolver->resolvePair($site, $table, $kind)->isSet();
+                $imported = $anchored ? $this->sysCategoryRepository->findRelatedRemoteIds($table, $uid, $field) : [];
                 $kept = fn (): array => $this->sysCategoryRepository->findRelatedUidsWithoutRemoteId($table, $uid, $field);
             } else {
                 /** @var array{foreign_table: string, MM: string} $configuration */
                 $configuration = $tcaField->getConfiguration();
                 $related = $this->mmRelatedRemoteIds($configuration, $uid);
-                $imported = array_values(array_filter($related, static fn (string $relatedRemoteId): bool => $relatedRemoteId !== ''));
+                $imported = array_diff($related, ['']);
                 $kept = static fn (): array => array_keys($related, '', true);
-            }
-
-            if ($imported === []) {
-                continue;
             }
 
             foreach ($imported as $relatedRemoteId) {
                 $this->importLogger->recordRemovedUpstream($table, $remoteId, $field, $relatedRemoteId);
             }
 
-            $lists[$field] = implode(',', $kept());
+            if ($imported !== []) {
+                $lists[$field] = implode(',', $kept());
+            }
         }
 
         return $lists;

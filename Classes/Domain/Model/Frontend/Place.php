@@ -953,11 +953,7 @@ class Place extends Base
     public function getMeetingRoomTable(): array
     {
         // Rooms the venue names keep their venue position, so they count as seen before the walk starts.
-        $seen = [];
-        foreach ($this->meetingRooms as $room) {
-            $seen[(int)$room->getUid()] = true;
-        }
-
+        $seen = $this->meetingRooms->toArray();
         $table = [];
         foreach ($this->meetingRooms as $room) {
             $table[] = $room;
@@ -969,17 +965,16 @@ class Place extends Base
 
     /**
      * @param list<MeetingRoom> $table
-     * @param array<int, true> $seen
+     * @param list<MeetingRoom> $seen
      */
     protected function appendRoomsReachedOnlyThrough(MeetingRoom $room, array &$table, array &$seen): void
     {
         foreach ($room->getContainedRooms() as $containedRoom) {
-            $uid = (int)$containedRoom->getUid();
-            if (isset($seen[$uid])) {
+            if (in_array($containedRoom, $seen, true)) {
                 continue;
             }
 
-            $seen[$uid] = true;
+            $seen[] = $containedRoom;
             $table[] = $containedRoom;
             $this->appendRoomsReachedOnlyThrough($containedRoom, $table, $seen);
         }

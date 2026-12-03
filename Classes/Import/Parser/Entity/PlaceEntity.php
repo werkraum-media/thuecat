@@ -224,8 +224,8 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
         'thuecat:additionalDescriptions' => AdditionalDescriptionEntity::class,
     ];
 
-    // Their targets are vocabulary, published as resources rather than as ontology classes.
-    protected const TERM_REFERENCE_PROPERTIES = ['schema:touristType'];
+    // Its targets are vocabulary, published as resources rather than as ontology classes.
+    protected const TERM_REFERENCE_PROPERTY = 'schema:touristType';
 
     // Dropped silently, each with the reason it is.
     public const KNOWN_SKIPPED = [
@@ -392,14 +392,15 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
     public function parse(array $node, string $language, ParserContext $parserContext, array $translationLanguages = []): void
     {
         $this->remote_id = $this->getRemoteId($node);
-        $types = array_values(array_filter((array)($node['@type'] ?? []), is_string(...)));
+        /** @var list<string> $types */
+        $types = (array)($node['@type'] ?? []);
         $this->facets = PlaceFacet::maskForTypes($types);
         $this->reportUnmappedProperties($node, $types, $parserContext);
         $this->extractGeo($node['schema:geo'] ?? null, $language);
         $this->recordMediaTransient($node['schema:photo'] ?? null, $node['schema:image'] ?? null, null);
 
         foreach (self::URLS as $field => $property) {
-            $this->$field = implode("\n", $this->extractUrls($node[$property] ?? null, $language));
+            $this->$field = $this->joinedValues($node[$property] ?? null, "\n");
         }
 
         foreach ([...self::BOOLEANS, ...self::TIMES] as $field => $property) {
@@ -534,7 +535,7 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
             ...array_keys(self::KNOWN_SKIPPED),
             ...array_keys(self::REFERENCES),
             ...self::NAME_FACT_BUCKETS,
-            ...self::TERM_REFERENCE_PROPERTIES,
+            self::TERM_REFERENCE_PROPERTY,
             ...self::OTHER_MAPPED_PROPERTIES,
             ...self::URLS,
             ...self::BOOLEANS,
@@ -601,7 +602,7 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
 
             foreach ($this->nodesOf($values) as $value) {
                 $reference = $value['@id'] ?? null;
-                if (in_array($property, self::TERM_REFERENCE_PROPERTIES, true) && is_string($reference)) {
+                if ($property === self::TERM_REFERENCE_PROPERTY && is_string($reference)) {
                     $this->_terms[] = ['property' => $property, 'value' => $reference, 'reference' => true];
                     continue;
                 }
@@ -670,8 +671,6 @@ class PlaceEntity extends AbstractEntity implements TopLevelEntityInterface, Dec
             $this->latitude = $this->extractValue($geoNode['schema:latitude'], $language);
             $this->longitude = $this->extractValue($geoNode['schema:longitude'], $language);
             $this->elevation = $this->extractValue($geoNode['schema:elevation'] ?? null, $language);
-
-            return;
         }
     }
 

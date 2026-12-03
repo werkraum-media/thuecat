@@ -39,9 +39,23 @@ final class DrainTransientsTest extends AbstractFunctionalTestCase
     public function aPassThatDrainsNoTransientThrowsInsteadOfSpinning(): void
     {
         $payload = new class() extends DataHandlerPayload {
+            protected bool $passEnded = false;
+
             public function __construct()
             {
                 $this->transients['tx_thuecat_place']['test:place'][PlaceEntity::HOSTED_EVENTS_BUCKET] = ['test:event'];
+            }
+
+            // Fails a resolver that spins, which would otherwise run until the timeout.
+            public function takeTransientDrained(): bool
+            {
+                if ($this->passEnded) {
+                    throw new RuntimeException('The resolver started another pass.', 1796290401);
+                }
+
+                $this->passEnded = true;
+
+                return parent::takeTransientDrained();
             }
         };
 

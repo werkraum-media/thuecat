@@ -566,13 +566,8 @@ class Resolver
      */
     protected function relateTerms(DataHandlerPayload $payload, ResolverContext $context): void
     {
-        $termsByTable = $payload->getTerms();
-        if ($termsByTable === []) {
-            return;
-        }
-
         $labels = new VocabularyLabelResolver($this->vocabularyProvider);
-        foreach ($termsByTable as $table => $termsByOwner) {
+        foreach ($payload->getTerms() as $table => $termsByOwner) {
             foreach ($termsByOwner as $ownerRemoteId => $terms) {
                 $ownerKey = $context->remoteIdToKey[$ownerRemoteId] ?? $ownerRemoteId;
                 foreach ($terms as $term) {
@@ -583,7 +578,7 @@ class Resolver
                     if ($titles === null) {
                         $stored = $this->findUidByColumn(self::TERM_TABLE, 'remote_id', $term['value'], [$context->storagePid], ['property' => $term['property']]);
                         if ($stored > 0) {
-                            $payload->setRelationField($table, $ownerKey, $term['field'] ?? self::TERM_FIELD, $stored);
+                            $payload->setRelationField($table, $ownerKey, self::TERM_FIELD, $stored);
                         }
 
                         continue;
@@ -596,10 +591,10 @@ class Resolver
                         $this->termKey($payload, $context, $term['property'], $term['value'], $titles)
                     );
                 }
-
-                $payload->clearTerms($table, $ownerRemoteId);
             }
         }
+
+        $payload->clearTerms();
     }
 
     /**
@@ -615,7 +610,7 @@ class Resolver
         string $value,
         array $titles
     ): string {
-        $identity = $property . ' ' . $value;
+        $identity = sprintf('%s %s', $property, $value);
         $known = $context->termKeyByIdentity[$identity] ?? null;
         if ($known !== null) {
             return $known;
@@ -652,7 +647,7 @@ class Resolver
         $titles = [];
         foreach ([$context->language, ...array_keys($context->translationLanguages)] as $language) {
             $title = $labels->resolve($value, $language, $context->apiKey);
-            $titles[$language] = $title === $value ? substr($value, (int)strpos($value, ':') + 1) : $title;
+            $titles[$language] = $title === $value ? $labels->stripPrefix($value) : $title;
         }
 
         return $titles;
@@ -2182,7 +2177,7 @@ class Resolver
             }
         }
 
-        $this->rekeyRowsAndInjectPid($payload, $context, $context->depthByRemoteId[$ownerRemoteId] ?? 0);
+        $this->rekeyRowsAndInjectPid($payload, $context, $context->depthByRemoteId[$ownerRemoteId]);
     }
 
     /**

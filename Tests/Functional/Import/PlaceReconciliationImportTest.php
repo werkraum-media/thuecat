@@ -87,6 +87,18 @@ final class PlaceReconciliationImportTest extends AbstractImportTestCase
     }
 
     #[Test]
+    public function aTermOfAnEditorStaysWhenAllImportedOnesAreDropped(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/StoredPlaceTermOfAnEditor.csv');
+        $this->expectFetch('place-playground.json');
+
+        $this->importJob(1);
+
+        $this->assertSame([2], $this->fetchMmRelatedUidsByRemoteId(self::TABLE, self::PLAYGROUND, 'terms'));
+        $this->assertSame(['{"field":"terms","value":"test:HiddenTerm"}'], $this->removedUpstreamContexts());
+    }
+
+    #[Test]
     public function droppedImageReferenceIsRemoved(): void
     {
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/StoredPlaceDroppedUpstream.csv');
@@ -125,7 +137,7 @@ final class PlaceReconciliationImportTest extends AbstractImportTestCase
     }
 
     #[Test]
-    public function termWhoseResourceCannotBeFetchedKeepsItsOwnRowNotALookalike(): void
+    public function everyTermRelatesItsOwnRowNotALookalike(): void
     {
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Import/StoredPlaceTermWithLookalikes.csv');
         $this->expectFetch('place-with-tourist-types.json', 'tourist-type-families.json');
@@ -133,7 +145,7 @@ final class PlaceReconciliationImportTest extends AbstractImportTestCase
 
         $this->importJob(2);
 
-        $this->assertSame([3, 4], $this->fetchMmRelatedUidsByRemoteId(self::TABLE, self::TOURIST_TYPES, 'terms'));
+        $this->assertSame([6, 5], $this->fetchMmRelatedUidsByRemoteId(self::TABLE, self::TOURIST_TYPES, 'terms'));
     }
 
     #[Test]

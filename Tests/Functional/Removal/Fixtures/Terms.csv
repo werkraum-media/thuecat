@@ -1,19 +1,26 @@
 "pages"
 ,"uid","pid","title","doktype","perms_everybody"
 ,13,1,"Folder with one place",254,31
+,14,1,"Folder with one hidden place",254,31
+,15,1,"Folder with a hidden place beside another",254,31
 "tx_thuecat_place"
-,"uid","pid","sys_language_uid","l10n_parent","remote_id","title","terms"
-,200,13,0,0,"https://thuecat.org/resources/place-200","Only place of its folder",1
-,201,10,0,0,"https://thuecat.org/resources/place-201","Place among others",1
-,202,10,0,0,"https://thuecat.org/resources/place-202","Relates a term of another folder (DEFENSIVE)",1
+,"uid","pid","sys_language_uid","l10n_parent","remote_id","title","terms","disable"
+,200,13,0,0,"https://thuecat.org/resources/place-200","Only place of its folder",1,0
+,201,10,0,0,"https://thuecat.org/resources/place-201","Place among others",1,0
+,202,10,0,0,"https://thuecat.org/resources/place-202","Relates a term of another folder (DEFENSIVE)",1,0
+,203,14,0,0,"https://thuecat.org/resources/place-203","Only place of its folder, hidden",0,1
+,204,15,0,0,"https://thuecat.org/resources/place-204","Place beside a hidden one",0,0
+,205,15,0,0,"https://thuecat.org/resources/place-205","Hidden place",0,1
 "tx_thuecat_vocabulary_term"
-,"uid","pid","sys_language_uid","l18n_parent","remote_id","title","property"
-,200,13,0,0,"thuecat:EC","EC","schema:paymentAccepted"
-,199,13,1,200,"thuecat:EC","EC (en)","schema:paymentAccepted"
-,202,13,0,0,"thuecat:Toilets","Toilets","thuecat:sanitation"
-,203,13,0,0,"thuecat:Lift","Lift","thuecat:otherService"
-,210,10,0,0,"thuecat:EC","EC","schema:paymentAccepted"
-,211,10,0,0,"thuecat:Toilets","Toilets","thuecat:sanitation"
+,"uid","pid","sys_language_uid","l18n_parent","remote_id","title","property","disable"
+,200,13,0,0,"thuecat:EC","EC","schema:paymentAccepted",0
+,199,13,1,200,"thuecat:EC","EC (en)","schema:paymentAccepted",0
+,202,13,0,0,"thuecat:Toilets","Toilets","thuecat:sanitation",0
+,203,13,0,0,"thuecat:Lift","Lift","thuecat:otherService",0
+,210,10,0,0,"thuecat:EC","EC","schema:paymentAccepted",0
+,211,10,0,0,"thuecat:Toilets","Toilets","thuecat:sanitation",0
+,220,14,0,0,"thuecat:Lift","Lift","thuecat:otherService",1
+,221,15,0,0,"thuecat:Lift","Lift","thuecat:otherService",0
 "tx_thuecat_place_term_mm"
 ,"uid_local","uid_foreign","sorting","sorting_foreign"
 ,200,200,1,1

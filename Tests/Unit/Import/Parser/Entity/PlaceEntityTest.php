@@ -22,6 +22,8 @@ namespace WerkraumMedia\ThueCat\Tests\Unit\Import\Parser\Entity;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use WerkraumMedia\ThueCat\Domain\Model\PlaceFacet;
+use WerkraumMedia\ThueCat\Import\Parser\Entity\AccommodationUnitEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\AddressEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\ChargingPointEntity;
 use WerkraumMedia\ThueCat\Import\Parser\Entity\OpeningHourSpecificationEntity;
@@ -216,6 +218,8 @@ final class PlaceEntityTest extends AbstractImportTestCase
         $entity = new PlaceEntity();
         $this->parsedRow($entity, self::POINT_OF_INTEREST + [
             'schema:paymentAccepted' => [
+                ['@language' => 'de', '@value' => 'Gutschein'],
+                ['@type' => 'schema:Text', '@value' => 'Rechnung'],
                 ['@type' => 'thuecat:PaymentAcceptedEnum', '@value' => 'thuecat:CashPayment'],
                 ['@type' => 'thuecat:PaymentAcceptedEnum', '@value' => 'thuecat:EC'],
             ],
@@ -224,7 +228,7 @@ final class PlaceEntityTest extends AbstractImportTestCase
             'schema:checkinTime' => ['@type' => 'schema:Time', '@value' => '14:00:00'],
             'schema:slogan' => ['@language' => 'de', '@value' => 'thuecat:Highlight'],
             'schema:alternateName' => ['@type' => 'schema:Text', '@value' => 'thuecat: Highlight'],
-            'schema:touristType' => [['@id' => 'test:tourist-type']],
+            'schema:touristType' => [['@id' => 'test:tourist-type'], ['@id' => 'test:other-tourist-type']],
             'schema:containedInPlace' => [['@id' => 'test:town']],
         ]);
 
@@ -233,6 +237,7 @@ final class PlaceEntityTest extends AbstractImportTestCase
             ['property' => 'schema:paymentAccepted', 'value' => 'thuecat:EC', 'reference' => false],
             ['property' => 'schema:medicalSpecialty', 'value' => 'schema:Pulmonary', 'reference' => false],
             ['property' => 'schema:touristType', 'value' => 'test:tourist-type', 'reference' => true],
+            ['property' => 'schema:touristType', 'value' => 'test:other-tourist-type', 'reference' => true],
         ], $entity->getTerms());
     }
 
@@ -504,11 +509,12 @@ final class PlaceEntityTest extends AbstractImportTestCase
                 'broken',
                 [],
                 ['schema:streetAddress' => ['@language' => 'de', '@value' => 'Markt 1']],
+                ['schema:streetAddress' => ['@language' => 'de', '@value' => 'Markt 2']],
             ],
         ]);
 
         $this->assertSame(
-            ['test:place::addr::0'],
+            ['test:place::addr::0', 'test:place::addr::1'],
             array_column($this->childRowsOf($entity, AddressEntity::TABLE), 'remote_id')
         );
     }
@@ -753,5 +759,98 @@ final class PlaceEntityTest extends AbstractImportTestCase
         ], $parserContext);
 
         $this->assertSame([], $parserContext->unmappedProperties);
+    }
+
+    #[Test]
+    public function numbersTheInlineNodesOfAPropertyPastABareReference(): void
+    {
+        $entity = new PlaceEntity();
+        $unit = ['@type' => ['schema:Accommodation'], 'schema:name' => ['@language' => 'de', '@value' => 'Zimmer']];
+
+        $this->parsedRow($entity, [
+            ...self::LODGING,
+            'schema:containsPlace' => [$unit, ['@id' => 'test:meeting-room'], $unit, $unit],
+        ]);
+
+        $remoteIds = array_column($this->childRowsOf($entity, AccommodationUnitEntity::TABLE), 'remote_id');
+        $this->assertSame(
+            array_map(static fn (int $ordinal): string => 'test:place' . AccommodationUnitEntity::SEPARATOR . $ordinal, [0, 1, 2]),
+            $remoteIds
+        );
+    }
+
+    #[Test]
+    public function numbersItsFactsPastAValueOfAnotherLanguage(): void
+    {
+        $entity = new PlaceEntity();
+
+        $this->parsedRow($entity, [
+            ...self::POINT_OF_INTEREST,
+            'schema:slogan' => [
+                ['@id' => 'test:slogan'],
+                ['@language' => 'en', '@value' => 'Since 1890'],
+                ['@language' => 'de', '@value' => 'Seit 1890'],
+            ],
+            'schema:award' => [
+                ['@language' => 'de', '@value' => 'Burg des Jahres'],
+                ['@language' => 'de', '@value' => 'Wanderziel'],
+            ],
+        ]);
+
+        $facts = $this->childRowsOf($entity, PlaceFactEntity::TABLE);
+        $this->assertSame(
+            [
+                'test:place' . PlaceFactEntity::SEPARATOR . '0' => 'Seit 1890',
+                'test:place' . PlaceFactEntity::SEPARATOR . '1' => 'Burg des Jahres',
+                'test:place' . PlaceFactEntity::SEPARATOR . '2' => 'Wanderziel',
+            ],
+            array_column($facts, 'value', 'remote_id')
+        );
+    }
+
+    #[Test]
+    public function aLiteralStoredInAColumnIsNoFact(): void
+    {
+        $entity = new PlaceEntity();
+
+        $this->parsedRow($entity, [
+            ...self::LODGING,
+            'schema:hasMap' => ['@type' => 'schema:URL', '@value' => 'https://example.com/map'],
+            'schema:petsAllowed' => ['@type' => 'schema:Boolean', '@value' => 'true'],
+            'thuecat:seatsInside' => ['@type' => 'schema:Integer', '@value' => '40'],
+            'schema:checkinTime' => ['@type' => 'schema:Time', '@value' => '14:00:00'],
+            'thuecat:distanceFair' => $this->quantity('3', 'thuecat:KMT'),
+        ]);
+
+        $this->assertSame([], $this->childRowsOf($entity, PlaceFactEntity::TABLE));
+    }
+
+    #[Test]
+    public function aNodeReadElsewhereIsNeverUnmapped(): void
+    {
+        $parserContext = new ParserContext(0);
+
+        $this->parsedRow(new PlaceEntity(), [
+            ...self::LODGING,
+            'schema:geo' => ['schema:latitude' => ['@value' => '50.9'], 'schema:longitude' => ['@value' => '11.0']],
+            'schema:photo' => ['@id' => 'test:photo'],
+            'schema:touristType' => ['@id' => 'test:tourist-type'],
+            'schema:containsPlace' => ['schema:name' => ['@language' => 'de', '@value' => 'Zimmer']],
+            'thuecat:additionalDescriptions' => [
+                '@type' => ['schema:TextObject'],
+                'schema:text' => ['@language' => 'de', '@value' => 'Text'],
+            ],
+        ], $parserContext);
+
+        $this->assertSame([], $parserContext->unmappedProperties);
+    }
+
+    // DEFENSIVE: not observed upstream.
+    #[Test]
+    public function writesTheFacetOfASingleTypeThatIsNoList(): void
+    {
+        $row = $this->parsedRow(new PlaceEntity(), ['@id' => 'test:place', '@type' => 'schema:FoodEstablishment']);
+
+        $this->assertSame(PlaceFacet::Gastronomy->bit(), $row['facets']);
     }
 }
