@@ -12,6 +12,7 @@ return (static function (string $tableName): array {
     return [
         'ctrl' => [
             'label' => 'day_of_week',
+            'iconfile' => 'EXT:thuecat/Resources/Public/Icons/' . $tableName . '.svg',
             'label_alt' => 'opens,closes',
             'label_alt_force' => true,
             'default_sortby' => 'valid_from, day_of_week, opens',

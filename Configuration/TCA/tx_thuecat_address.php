@@ -10,6 +10,7 @@ return (static function (string $tableName): array {
     return [
         'ctrl' => [
             'label' => 'street',
+            'iconfile' => 'EXT:thuecat/Resources/Public/Icons/' . $tableName . '.svg',
             'label_alt' => 'zip,city',
             'label_alt_force' => true,
             'tstamp' => 'tstamp',

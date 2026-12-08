@@ -52,6 +52,7 @@ return (static function (string $extensionKey, string $tableName): array {
     return [
         'ctrl' => [
             'label' => 'title',
+            'iconfile' => 'EXT:thuecat/Resources/Public/Icons/' . $tableName . '.svg',
             'default_sortby' => 'title',
             'tstamp' => 'tstamp',
             'crdate' => 'crdate',

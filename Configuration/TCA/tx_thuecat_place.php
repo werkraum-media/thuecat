@@ -388,6 +388,7 @@ return (static function (string $tableName): array {
     return [
         'ctrl' => [
             'label' => 'title',
+            'iconfile' => 'EXT:thuecat/Resources/Public/Icons/' . $tableName . '.svg',
             'sortby' => 'sorting',
             'tstamp' => 'tstamp',
             'crdate' => 'crdate',
